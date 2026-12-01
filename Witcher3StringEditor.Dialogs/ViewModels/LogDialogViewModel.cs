@@ -138,7 +138,7 @@ public sealed partial class LogDialogViewModel
     [RelayCommand]
     private void ReportBug()
     {
-        shellOpenService.Open($"{appSettings.NexusModUrl}?tab=bugs"); // Open the bugs page.
+        shellOpenService.Open($"{appSettings.NexusModsUrl}?tab=bugs"); // Open the bugs page.
         Log.Information("Opened NexusMods bugs page"); // Log that the bugs page has been opened.
     }
 

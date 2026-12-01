@@ -47,6 +47,6 @@ internal partial class MainWindowViewModel
     [RelayCommand]
     private void OpenNexusMods()
     {
-        shellOpenService.Open(AppSettings.NexusModUrl); // Open the NexusMods page
+        shellOpenService.Open(AppSettings.NexusModsUrl); // Open the NexusMods page
     }
 }
