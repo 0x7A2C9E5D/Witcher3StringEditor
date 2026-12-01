@@ -1,7 +1,7 @@
 ﻿using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Witcher3StringEditor.JsonConverters;
+namespace Witcher3StringEditor.Services.JsonConverters;
 
 /// <summary>
 ///     JSON converter for interfaces

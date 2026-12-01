@@ -2,7 +2,7 @@ using System.Globalization;
 using System.IO;
 using Witcher3StringEditor.Contracts.Dictionaries;
 
-namespace Witcher3StringEditor.Dictionary;
+namespace Witcher3StringEditor.Services.Dictionary;
 
 /// <summary>
 ///     A dictionary provider for custom format dictionary files
