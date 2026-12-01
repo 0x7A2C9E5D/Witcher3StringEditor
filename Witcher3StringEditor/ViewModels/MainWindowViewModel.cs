@@ -7,7 +7,6 @@ using Witcher3StringEditor.Contracts.Dictionaries;
 using Witcher3StringEditor.Contracts.RecentFiles;
 using Witcher3StringEditor.Contracts.Settings;
 using Witcher3StringEditor.Contracts.ShellIntegration;
-using Witcher3StringEditor.Factories;
 using Witcher3StringEditor.Models;
 using Witcher3StringEditor.Providers;
 using Witcher3StringEditor.Serializers;
@@ -28,7 +27,6 @@ internal partial class MainWindowViewModel : ObservableObject, IDropTarget
 {
     // Dependency services
     private readonly IDialogService dialogService; // Get dialog service
-    private readonly IDialogViewModelFactory dialogViewModelFactory; // Get dialog view model factory
     private readonly IW3StringSerializerCoordinator iw3StringSerializer; // Get iw3StringSerializer service
     private readonly IRecentFilesService recentFilesService; // Get recent files service
     private readonly IServiceProvider serviceProvider; // Get service provider
@@ -41,7 +39,6 @@ internal partial class MainWindowViewModel : ObservableObject, IDropTarget
     ///     Initializes a new instance of the MainWindowViewModel class
     /// </summary>
     /// <param name="dialogService"></param>
-    /// <param name="dialogViewModelFactory"></param>
     /// <param name="shellOpenService"></param>
     /// <param name="recentFilesService"></param>
     /// <param name="settingsManagerService"></param>
@@ -50,7 +47,6 @@ internal partial class MainWindowViewModel : ObservableObject, IDropTarget
     /// <param name="iw3StringSerializer"></param>
     public MainWindowViewModel(
         IDialogService dialogService,
-        IDialogViewModelFactory dialogViewModelFactory,
         IShellOpenService shellOpenService,
         IRecentFilesService recentFilesService,
         ISettingsManagerService settingsManagerService,
@@ -59,7 +55,6 @@ internal partial class MainWindowViewModel : ObservableObject, IDropTarget
         IW3StringSerializerCoordinator iw3StringSerializer)
     {
         this.dialogService = dialogService;
-        this.dialogViewModelFactory = dialogViewModelFactory;
         this.shellOpenService = shellOpenService;
         this.recentFilesService = recentFilesService;
         this.settingsManagerService = settingsManagerService;

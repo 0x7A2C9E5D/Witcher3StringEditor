@@ -1,11 +1,20 @@
 using System.Runtime.InteropServices;
 using CommunityToolkit.Mvvm.Input;
+using GTranslate.Translators;
+using HanumanInstitute.MvvmDialogs;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyModel;
 using Syncfusion.Data.Extensions;
+using Witcher3StringEditor.Contracts.Backups;
 using Witcher3StringEditor.Contracts.Dictionaries;
+using Witcher3StringEditor.Contracts.Logging;
+using Witcher3StringEditor.Contracts.RecentFiles;
+using Witcher3StringEditor.Contracts.Settings;
+using Witcher3StringEditor.Contracts.ShellIntegration;
 using Witcher3StringEditor.Contracts.W3Strings;
 using Witcher3StringEditor.Dialogs.ViewModels;
+using Witcher3StringEditor.Locales;
+using Witcher3StringEditor.Serializers;
 
 namespace Witcher3StringEditor.ViewModels;
 
@@ -22,7 +31,7 @@ internal partial class MainWindowViewModel
     private async Task ShowBackupDialog()
     {
         await dialogService.ShowDialogAsync(this,
-            dialogViewModelFactory.CreateBackupDialog());
+            CreateBackupDialog());
     }
 
     /// <summary>
@@ -32,7 +41,7 @@ internal partial class MainWindowViewModel
     private async Task ShowSaveDialog()
     {
         await dialogService.ShowDialogAsync(this,
-            dialogViewModelFactory.CreateSaveDialog(W3StringItems!, OutputFolder));
+            CreateSaveDialog(W3StringItems!, OutputFolder));
     }
 
     /// <summary>
@@ -41,7 +50,7 @@ internal partial class MainWindowViewModel
     [RelayCommand]
     private async Task ShowLogDialog()
     {
-        using var logDialogViewModel = dialogViewModelFactory.CreateLogDialog(); // Create log dialog view model
+        using var logDialogViewModel = CreateLogDialog(); // Create log dialog view model
         await dialogService.ShowDialogAsync<LogDialogViewModel>(this, logDialogViewModel); // Show the log dialog
     }
 
@@ -53,7 +62,7 @@ internal partial class MainWindowViewModel
     {
         var names = translatorProvider.GetTranslatorNames(); // Get translator names for the settings dialog
         await dialogService.ShowDialogAsync(this,
-            dialogViewModelFactory.CreateSettingsDialog(names)); // Show the settings dialog
+            CreateSettingsDialog(names)); // Show the settings dialog
     }
 
     /// <summary>
@@ -63,7 +72,7 @@ internal partial class MainWindowViewModel
     private async Task ShowAbout()
     {
         await dialogService.ShowDialogAsync(this, // Show about dialog
-            dialogViewModelFactory.CreateAboutDialog(
+            CreateAboutDialog(
                 new Dictionary<string, object?> // Create view model with application information
                 {
                     { "Version", ThisAssembly.AssemblyInformationalVersion }, // Application version
@@ -87,7 +96,7 @@ internal partial class MainWindowViewModel
     private async Task ShowRecentDialog()
     {
         using var recentDialogViewModel =
-            dialogViewModelFactory.CreateRecentDialog(); // Create recent dialog view model
+            CreateRecentDialog(); // Create recent dialog view model
         await dialogService.ShowDialogAsync(this, recentDialogViewModel); // Show the recent files dialog
     }
 
@@ -113,7 +122,7 @@ internal partial class MainWindowViewModel
         var translator = translatorProvider.GetTranslator(AppSettings.Translator); // Get the configured translator
         var isUseDictionary = AppSettings.Translator == "MicrosoftTranslator";
         var dictionaryService = isUseDictionary ? serviceProvider.GetRequiredService<IDictionaryService>() : null;
-        var translationDialogViewModel = dialogViewModelFactory.CreateTranslationDialog(translator,
+        var translationDialogViewModel = CreateTranslationDialog(translator,
             [.. itemsToUse], selectedIndex, dictionaryService);
         await dialogService.ShowDialogAsync(this, translationDialogViewModel); // Show translation dialog
         if (translator is IDisposable disposable) disposable.Dispose(); // Dispose of the translator if it's disposable
@@ -126,6 +135,85 @@ internal partial class MainWindowViewModel
     private async Task ShowDictionaryDialog()
     {
         await dialogService.ShowDialogAsync(this,
-            dialogViewModelFactory.CreateDictionaryManagerDialog()); // Show the dictionary dialog
+            CreateDictionaryManagerDialog()); // Show the dictionary dialog
+    }
+
+    private static EditDataDialogViewModel CreateEditDialog(ITrackableW3StringItem item)
+    {
+        return new EditDataDialogViewModel(item);
+    }
+
+    private static DeleteDataDialogViewModel CreateDeleteDialog(IEnumerable<IW3StringItem> items)
+    {
+        return new DeleteDataDialogViewModel(items);
+    }
+
+    private BackupDialogViewModel CreateBackupDialog()
+    {
+        return new BackupDialogViewModel(
+            serviceProvider.GetRequiredService<IAppSettings>(),
+            serviceProvider.GetRequiredService<IBackupService>(),
+            serviceProvider.GetRequiredService<IDialogService>());
+    }
+
+    private SaveDialogViewModel CreateSaveDialog(IReadOnlyList<IW3StringItem> items, string outputDirectory)
+    {
+        return new SaveDialogViewModel(
+            serviceProvider.GetRequiredService<IAppSettings>(),
+            serviceProvider.GetRequiredService<IW3StringSerializerCoordinator>(),
+            serviceProvider.GetRequiredService<IDialogService>(),
+            items,
+            outputDirectory);
+    }
+
+    private LogDialogViewModel CreateLogDialog()
+    {
+        return new LogDialogViewModel(
+            serviceProvider.GetRequiredService<ILogAccessService>(),
+            serviceProvider.GetRequiredService<IAppSettings>(),
+            serviceProvider.GetRequiredService<IShellOpenService>(),
+            serviceProvider.GetRequiredService<IDialogService>());
+    }
+
+    private SettingDialogViewModel CreateSettingsDialog(IEnumerable<string> translatorNames)
+    {
+        return new SettingDialogViewModel(
+            serviceProvider.GetRequiredService<IAppSettings>(),
+            serviceProvider.GetRequiredService<IDialogService>(),
+            translatorNames,
+            serviceProvider.GetRequiredService<ICultureResolver>().SupportedCultures,
+            serviceProvider.GetRequiredService<IFileAssociationService>());
+    }
+
+    private static AboutDialogViewModel CreateAboutDialog(IReadOnlyDictionary<string, object?> aboutInfo)
+    {
+        return new AboutDialogViewModel(aboutInfo);
+    }
+
+    private RecentDialogViewModel CreateRecentDialog()
+    {
+        return new RecentDialogViewModel(
+            serviceProvider.GetRequiredService<IRecentFilesService>(),
+            serviceProvider.GetRequiredService<IDialogService>());
+    }
+
+    private TranslationDialogViewModel CreateTranslationDialog(ITranslator translator,
+        IReadOnlyList<ITrackableW3StringItem> items, int index, IDictionaryService? dictionaryService)
+    {
+        return new TranslationDialogViewModel(
+            serviceProvider.GetRequiredService<IAppSettings>(),
+            translator,
+            items,
+            index,
+            serviceProvider.GetRequiredService<IDialogService>(),
+            dictionaryService);
+    }
+
+    private DictionaryManagerDialogViewModel CreateDictionaryManagerDialog()
+    {
+        return new DictionaryManagerDialogViewModel(
+            serviceProvider.GetRequiredService<IDictionaryManager>(),
+            serviceProvider.GetRequiredService<IDictionaryProvider>(),
+            serviceProvider.GetRequiredService<IDialogService>());
     }
 }
