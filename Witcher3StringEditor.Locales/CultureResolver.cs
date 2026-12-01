@@ -90,7 +90,7 @@ public class CultureResolver : ICultureResolver
     public CultureInfo ResolveSupportedCulture()
     {
         // The display culture is what the user reads, and it can differ from the installation culture
-        // (an English install with a Chinese display language), so it decides first; the installation
+        // (an English installation with a Chinese display language), so it decides first; the installation
         // culture is the fallback for a machine where the user set nothing of their own
         return Resolve(CultureInfo.CurrentUICulture)
                ?? Resolve(CultureInfo.InstalledUICulture)
