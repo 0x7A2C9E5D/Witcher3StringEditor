@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Witcher3StringEditor.Contracts.W3Strings;
 
-namespace Witcher3StringEditor.Miscellaneous;
+namespace Witcher3StringEditor.JsonConverters;
 
 /// <summary>
 ///     JSON converter for The Witcher 3 languages
