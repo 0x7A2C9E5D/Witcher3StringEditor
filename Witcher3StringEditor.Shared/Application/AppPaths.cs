@@ -1,4 +1,6 @@
-﻿namespace Witcher3StringEditor.Miscellaneous;
+﻿using System.IO;
+
+namespace Witcher3StringEditor.Shared.Application;
 
 /// <summary>
 ///     A class that provides helper methods for working with paths.

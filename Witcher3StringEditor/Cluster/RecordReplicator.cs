@@ -5,7 +5,7 @@ using System.Text;
 using System.Text.Json;
 using DotNext.Net.Cluster.Consensus.Raft;
 using Serilog;
-using Witcher3StringEditor.Miscellaneous;
+using Witcher3StringEditor.Shared.Application;
 
 namespace Witcher3StringEditor.Cluster;
 

@@ -50,7 +50,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\Witcher3StringEditor.Miscellaneous\Witcher3StringEditor.Miscellaneous.csproj"/>
         <ProjectReference Include="..\Witcher3StringEditor.Locales\Witcher3StringEditor.Locales.csproj"/>
         <ProjectReference Include="..\Witcher3StringEditor.Contracts\Witcher3StringEditor.Contracts.csproj"/>
         <ProjectReference Include="..\Witcher3StringEditor.Dialogs\Witcher3StringEditor.Dialogs.csproj"/>

@@ -3,8 +3,8 @@ using System.Security.Cryptography;
 using CommunityToolkit.Diagnostics;
 using Serilog;
 using Witcher3StringEditor.Contracts.Backups;
-using Witcher3StringEditor.Miscellaneous;
 using Witcher3StringEditor.Models;
+using Witcher3StringEditor.Shared.Application;
 
 namespace Witcher3StringEditor.Services;
 

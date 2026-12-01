@@ -1,4 +1,4 @@
-﻿namespace Witcher3StringEditor.Miscellaneous;
+﻿namespace Witcher3StringEditor.Shared.Application;
 
 /// <summary>
 ///     A helper class for debugging.

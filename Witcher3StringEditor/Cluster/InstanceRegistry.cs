@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using Serilog;
-using Witcher3StringEditor.Miscellaneous;
+using Witcher3StringEditor.Shared.Application;
 
 namespace Witcher3StringEditor.Cluster;
 

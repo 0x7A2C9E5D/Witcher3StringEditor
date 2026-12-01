@@ -3,7 +3,7 @@ using System.IO;
 using Serilog;
 using Witcher3StringEditor.Contracts.Dictionaries;
 using Witcher3StringEditor.Locales;
-using Witcher3StringEditor.Miscellaneous;
+using Witcher3StringEditor.Shared.Application;
 
 namespace Witcher3StringEditor.Dictionary;
 

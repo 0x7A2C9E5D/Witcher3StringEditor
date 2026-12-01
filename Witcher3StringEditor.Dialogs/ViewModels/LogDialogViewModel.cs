@@ -10,7 +10,7 @@ using Witcher3StringEditor.Contracts.Settings;
 using Witcher3StringEditor.Contracts.ShellIntegration;
 using Witcher3StringEditor.Dialogs.Models;
 using Witcher3StringEditor.Locales;
-using Witcher3StringEditor.Miscellaneous;
+using Witcher3StringEditor.Shared.Application;
 using Witcher3StringEditor.Shared.Extensions;
 
 namespace Witcher3StringEditor.Dialogs.ViewModels;

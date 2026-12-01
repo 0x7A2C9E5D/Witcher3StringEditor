@@ -6,6 +6,7 @@ using Witcher3StringEditor.Contracts.Backups;
 using Witcher3StringEditor.Contracts.RecentFiles;
 using Witcher3StringEditor.Miscellaneous;
 using Witcher3StringEditor.Models;
+using Witcher3StringEditor.Shared.Application;
 
 namespace Witcher3StringEditor.Services;
 
