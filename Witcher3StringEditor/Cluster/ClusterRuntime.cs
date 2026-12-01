@@ -2,7 +2,6 @@ using System.Net;
 using System.Net.Sockets;
 using DotNext.Net.Cluster;
 using Serilog;
-using Witcher3StringEditor.Services;
 
 namespace Witcher3StringEditor.Cluster;
 
@@ -21,7 +20,7 @@ internal interface IClusterRuntime
 ///     Orchestration only: each concern lives in its own component.
 /// </summary>
 internal sealed class ClusterRuntime(
-    ISharedRecordsService state,
+    ISharedRecordsCoordinator state,
     IInstanceRegistry registry,
     IClusterLeadership leadership) : IClusterRuntime, ISharedRecordPublisher, IDisposable
 {

@@ -1,5 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using Serilog;
+using Witcher3StringEditor.Cluster;
 using Witcher3StringEditor.Contracts.RecentFiles;
 
 namespace Witcher3StringEditor.Services;
@@ -8,7 +9,7 @@ namespace Witcher3StringEditor.Services;
 ///     Provides access to the recent files, backed by the replicated shared records state.
 /// </summary>
 /// <param name="sharedRecords">Shared records bridge.</param>
-internal class RecentFilesService(ISharedRecordsService sharedRecords) : IRecentFilesService
+internal class RecentFilesService(ISharedRecordsCoordinator sharedRecords) : IRecentFilesService
 {
     /// <summary>
     ///     Gets the collection of recent files.

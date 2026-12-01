@@ -2,18 +2,18 @@ using System.Collections.ObjectModel;
 using System.Text;
 using System.Windows;
 using Serilog;
-using Witcher3StringEditor.Cluster;
 using Witcher3StringEditor.Contracts.Backups;
 using Witcher3StringEditor.Contracts.RecentFiles;
 using Witcher3StringEditor.Contracts.Settings;
 using Witcher3StringEditor.Models;
+using Witcher3StringEditor.Services;
 
-namespace Witcher3StringEditor.Services;
+namespace Witcher3StringEditor.Cluster;
 
 /// <summary>
 ///     Bridge between the application settings collections and the replicated shared record log.
 /// </summary>
-internal interface ISharedRecordsService
+internal interface ISharedRecordsCoordinator
 {
     ObservableCollection<IRecentFileEntry> RecentItems { get; }
 
@@ -43,11 +43,11 @@ internal interface ISharedRecordsService
 ///     immediately and are handed to the publisher; replicated snapshots are materialized
 ///     idempotently on the UI thread.
 /// </summary>
-internal sealed class SharedRecordsService(
+internal sealed class SharedRecordsCoordinator(
     IAppSettings appSettings,
     ISettingsPersistenceService settingsPersistence,
     IClusterLeadership leadership)
-    : ISharedRecordsService
+    : ISharedRecordsCoordinator
 {
     private static readonly TimeSpan SaveDebounce = TimeSpan.FromSeconds(2);
     private readonly Lock flushLock = new();

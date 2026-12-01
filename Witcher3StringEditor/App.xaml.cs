@@ -309,7 +309,7 @@ public sealed partial class App : IDisposable
             .AddSingleton<IStartupFileService, StartupFileService>()
             .AddSingleton<IInstanceRegistry, InstanceRegistry>()
             .AddSingleton<IClusterLeadership, ClusterLeadership>()
-            .AddSingleton<ISharedRecordsService, SharedRecordsService>()
+            .AddSingleton<ISharedRecordsCoordinator, SharedRecordsCoordinator>()
             .AddSingleton<IClusterRuntime, ClusterRuntime>()
             .AddScoped<IPlayGameService, PlayGameService>()
             .AddScoped<ICheckUpdateService, CheckUpdateService>()

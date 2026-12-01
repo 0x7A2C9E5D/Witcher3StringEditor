@@ -2,6 +2,7 @@
 using System.Security.Cryptography;
 using CommunityToolkit.Diagnostics;
 using Serilog;
+using Witcher3StringEditor.Cluster;
 using Witcher3StringEditor.Contracts.Backups;
 using Witcher3StringEditor.Models;
 using Witcher3StringEditor.Shared.Application;
@@ -11,7 +12,7 @@ namespace Witcher3StringEditor.Services;
 /// <summary>
 ///     Provides backup functionality for files, with records replicated across instances.
 /// </summary>
-internal class BackupService(ISharedRecordsService sharedRecords) : IBackupService
+internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupService
 {
     /// <summary>
     ///     Creates a backup of the specified file.
