@@ -12,7 +12,7 @@ namespace Witcher3StringEditor.Services.Dictionary;
 /// </summary>
 internal class DictionaryManager : IDictionaryManager
 {
-    private readonly ICultureMatcher cultureMatcher; // Culture matcher
+    private readonly ICultureResolver cultureResolver; // Culture resolver
 
     private readonly List<DictionaryInfo> dictionaries = []; // Dictionaries
 
@@ -21,11 +21,11 @@ internal class DictionaryManager : IDictionaryManager
     /// <summary>
     ///     Dictionary service
     /// </summary>
-    /// <param name="matcher"></param>
+    /// <param name="cultureResolver"></param>
     /// <param name="provider"></param>
-    public DictionaryManager(ICultureMatcher matcher, IDictionaryProvider provider)
+    public DictionaryManager(ICultureResolver cultureResolver, IDictionaryProvider provider)
     {
-        cultureMatcher = matcher; // Culture matcher
+        this.cultureResolver = cultureResolver; // Culture resolver
         dictionaryProvider = provider; // Dictionary provider
         Directory.CreateDirectory(AppPaths.DictionaryDirectory); // Create dictionary directory if it doesn't exist
         LoadDictionariesFromDirectory(AppPaths.DictionaryDirectory); // Load dictionaries from directory
@@ -76,12 +76,13 @@ internal class DictionaryManager : IDictionaryManager
     {
         if (language is null) return dictionaries; // If no language specified, return all dictionaries
 
-        // Get all target languages and find matches using culture matcher
+        // Find the single best matching target language
         var languages = dictionaries.Select(x => x.TargetLanguage).ToList();
-        var matchedLanguages = cultureMatcher.Matches(language, languages).ToHashSet();
+        var matchedLanguage = cultureResolver.Match(language, languages);
 
-        // Return dictionaries with matched target languages
-        return dictionaries.Where(d => matchedLanguages.Contains(d.TargetLanguage));
+        return matchedLanguage is null
+            ? []
+            : dictionaries.Where(d => Equals(d.TargetLanguage, matchedLanguage));
     }
 
     /// <summary>

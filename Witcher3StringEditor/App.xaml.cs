@@ -162,7 +162,7 @@ public sealed partial class App : IDisposable
         // before any window exists, so an unusable name falls back to the system language instead, and the
         // fallback is written back so the bad value does not outlive this run.
         var cultureInfo = TryResolveCulture(appSettings.Language) ??
-                          Ioc.Default.GetRequiredService<ICultureResolver>().ResolveSupportedCulture();
+                          Ioc.Default.GetRequiredService<ICultureResolver>().ResolveCurrentCulture();
         if (appSettings.Language != cultureInfo.Name)
             appSettings.Language = cultureInfo.Name;
         I18NExtension.Culture = cultureInfo;
@@ -313,7 +313,6 @@ public sealed partial class App : IDisposable
             .AddSingleton<IClusterRuntime, ClusterRuntime>()
             .AddScoped<IPlayGameService, PlayGameService>()
             .AddScoped<ICheckUpdateService, CheckUpdateService>()
-            .AddTransient<ICultureMatcher, CultureMatcher>()
             .AddTransient<ISettingsManagerService, SettingsManagerService>()
             .AddTransient<ITranslator, MicrosoftTranslator>()
             .AddTransient<ITranslator, GoogleTranslator2>()
