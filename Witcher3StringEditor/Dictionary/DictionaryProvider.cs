@@ -1,22 +1,8 @@
-﻿using System.Globalization;
+using System.Globalization;
+using System.IO;
+using Witcher3StringEditor.Contracts;
 
 namespace Witcher3StringEditor.Dictionary;
-
-/// <summary>
-///     A service that provides dictionary information and entries.
-/// </summary>
-public interface IDictionaryProvider
-{
-    /// <summary>
-    ///     Gets the dictionary information for the specified file path.
-    /// </summary>
-    Task<DictionaryInfo> GetDictionaryInfo(string filePath);
-
-    /// <summary>
-    ///     Gets the entries for the specified dictionary.
-    /// </summary>
-    Task<Dictionary<string, string>> GetEntries(DictionaryInfo dictionary);
-}
 
 /// <summary>
 ///     A dictionary provider for custom format dictionary files
@@ -24,7 +10,7 @@ public interface IDictionaryProvider
 ///     Line 1: ;Dictionary Name|SourceLang|TargetLang
 ///     Line 2+: ;Note|... or KEY|VALUE
 /// </summary>
-public class DictionaryProvider : IDictionaryProvider
+internal class DictionaryProvider : IDictionaryProvider
 {
     private const string CommentPrefix = ";"; // Comment prefix
     private const char Separator = '|'; // Separator between key and value

@@ -3,7 +3,6 @@ using HanumanInstitute.MvvmDialogs;
 using Microsoft.Extensions.DependencyInjection;
 using Witcher3StringEditor.Contracts;
 using Witcher3StringEditor.Dialogs.ViewModels;
-using Witcher3StringEditor.Dictionary;
 using Witcher3StringEditor.Locales;
 using Witcher3StringEditor.Serializers;
 

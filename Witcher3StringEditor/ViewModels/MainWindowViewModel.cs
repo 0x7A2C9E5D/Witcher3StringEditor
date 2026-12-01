@@ -4,7 +4,6 @@ using HanumanInstitute.MvvmDialogs;
 using iNKORE.UI.WPF.DragDrop;
 using Microsoft.Extensions.DependencyInjection;
 using Witcher3StringEditor.Contracts;
-using Witcher3StringEditor.Dictionary;
 using Witcher3StringEditor.Factories;
 using Witcher3StringEditor.Models;
 using Witcher3StringEditor.Providers;

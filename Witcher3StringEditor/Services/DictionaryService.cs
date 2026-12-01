@@ -1,5 +1,5 @@
 ﻿using System.Globalization;
-using Witcher3StringEditor.Dictionary;
+using Witcher3StringEditor.Contracts;
 
 namespace Witcher3StringEditor.Services;
 
@@ -9,7 +9,7 @@ namespace Witcher3StringEditor.Services;
 /// <param name="provider"></param>
 /// <param name="dictionaryManager"></param>
 /// <param name="dynamicDictionaryReplacer"></param>
-public class DictionaryService(
+internal class DictionaryService(
     IDictionaryProvider provider,
     IDictionaryManager dictionaryManager,
     IDynamicDictionaryReplacer dynamicDictionaryReplacer)

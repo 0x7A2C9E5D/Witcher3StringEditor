@@ -1,7 +1,6 @@
 <Solution>
     <Project Path="Witcher3StringEditor.Contracts/Witcher3StringEditor.Contracts.csproj" />
     <Project Path="Witcher3StringEditor.Dialogs/Witcher3StringEditor.Dialogs.csproj" />
-    <Project Path="Witcher3StringEditor.Dictionary/Witcher3StringEditor.Dictionary.csproj" />
     <Project Path="Witcher3StringEditor.Locales/Witcher3StringEditor.Locales.csproj" />
     <Project Path="Witcher3StringEditor.Miscellaneous/Witcher3StringEditor.Miscellaneous.csproj" />
     <Project Path="Witcher3StringEditor.NexusIntegration/Witcher3StringEditor.NexusIntegration.csproj" />

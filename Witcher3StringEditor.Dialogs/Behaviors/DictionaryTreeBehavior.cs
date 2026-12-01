@@ -1,7 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Xaml.Behaviors;
-using Witcher3StringEditor.Dictionary;
+using Witcher3StringEditor.Contracts;
 
 namespace Witcher3StringEditor.Dialogs.Behaviors;
 

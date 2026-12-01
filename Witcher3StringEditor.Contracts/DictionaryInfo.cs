@@ -1,6 +1,6 @@
-﻿using System.Globalization;
+using System.Globalization;
 
-namespace Witcher3StringEditor.Dictionary;
+namespace Witcher3StringEditor.Contracts;
 
 /// <summary>
 ///     A class that represents a dictionary info.
