@@ -161,7 +161,7 @@ public sealed partial class App : IDisposable
         // written by a build that shipped a language this build dropped. Creating such a culture throws
         // before any window exists, so an unusable name falls back to the system language instead, and the
         // fallback is written back so the bad value does not outlive this run.
-        var cultureInfo = TryResolveCulture(appSettings.Language) ??
+        var cultureInfo = ResolveConfiguredCulture(appSettings.Language) ??
                           Ioc.Default.GetRequiredService<ICultureResolver>().ResolveCurrentCulture();
         if (appSettings.Language != cultureInfo.Name)
             appSettings.Language = cultureInfo.Name;
@@ -169,19 +169,22 @@ public sealed partial class App : IDisposable
     }
 
     /// <summary>
-    ///     Resolves a culture from its stored name, treating anything unusable as absent
+    ///     Resolves the culture for the language name stored in the settings
     /// </summary>
-    /// <param name="name">The stored culture name, which may be empty, null or unknown</param>
-    /// <returns>The culture, or null when the name cannot be resolved</returns>
-    private static CultureInfo? TryResolveCulture(string? name)
+    /// <param name="language">The language name stored in the settings</param>
+    /// <returns>The culture, or <c>null</c> when the name is empty, null or unknown</returns>
+    private static CultureInfo? ResolveConfiguredCulture(string? language)
     {
-        if (string.IsNullOrWhiteSpace(name)) return null;
+        if (string.IsNullOrWhiteSpace(language))
+            return null;
+
         try
         {
-            return CultureInfo.GetCultureInfo(name);
+            return CultureInfo.GetCultureInfo(language);
         }
-        catch (CultureNotFoundException)
+        catch (CultureNotFoundException ex)
         {
+            Log.Warning(ex, "Configured language {Language} is unknown; falling back", language);
             return null;
         }
     }
