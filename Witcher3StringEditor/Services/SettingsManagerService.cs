@@ -6,7 +6,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using CommunityToolkit.Mvvm.Messaging.Messages;
 using HanumanInstitute.MvvmDialogs;
 using Serilog;
-using Witcher3StringEditor.Contracts;
+using Witcher3StringEditor.Contracts.Settings;
 using Witcher3StringEditor.Locales;
 using Witcher3StringEditor.Shared.Extensions;
 using Witcher3StringEditor.Shared.Messaging;

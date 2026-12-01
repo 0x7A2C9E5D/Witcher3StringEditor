@@ -1,7 +1,7 @@
 using System.Globalization;
 using JetBrains.Annotations;
 
-namespace Witcher3StringEditor.Contracts;
+namespace Witcher3StringEditor.Contracts.W3Strings;
 
 /// <summary>
 ///     A language a container can be written for

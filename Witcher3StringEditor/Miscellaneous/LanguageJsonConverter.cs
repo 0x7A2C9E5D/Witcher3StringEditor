@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Witcher3StringEditor.Contracts;
+using Witcher3StringEditor.Contracts.W3Strings;
 
 namespace Witcher3StringEditor.Miscellaneous;
 

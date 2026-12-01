@@ -1,4 +1,4 @@
-namespace Witcher3StringEditor.Contracts;
+namespace Witcher3StringEditor.Contracts.Dictionaries;
 
 /// <summary>
 ///     A service that provides dynamic dictionary functionality.

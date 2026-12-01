@@ -2,7 +2,8 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Serilog;
-using Witcher3StringEditor.Contracts;
+using Witcher3StringEditor.Contracts.Backups;
+using Witcher3StringEditor.Contracts.RecentFiles;
 using Witcher3StringEditor.Miscellaneous;
 using Witcher3StringEditor.Models;
 

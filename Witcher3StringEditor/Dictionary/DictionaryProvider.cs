@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.IO;
-using Witcher3StringEditor.Contracts;
+using Witcher3StringEditor.Contracts.Dictionaries;
 
 namespace Witcher3StringEditor.Dictionary;
 

@@ -1,4 +1,4 @@
-﻿namespace Witcher3StringEditor.Contracts;
+﻿namespace Witcher3StringEditor.Contracts.ShellIntegration;
 
 /// <summary>
 ///     Defines a contract for opening paths in Windows Explorer

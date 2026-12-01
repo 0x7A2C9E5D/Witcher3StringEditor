@@ -1,7 +1,13 @@
 using GTranslate.Translators;
 using HanumanInstitute.MvvmDialogs;
 using Microsoft.Extensions.DependencyInjection;
-using Witcher3StringEditor.Contracts;
+using Witcher3StringEditor.Contracts.Backups;
+using Witcher3StringEditor.Contracts.Dictionaries;
+using Witcher3StringEditor.Contracts.Logging;
+using Witcher3StringEditor.Contracts.RecentFiles;
+using Witcher3StringEditor.Contracts.Settings;
+using Witcher3StringEditor.Contracts.ShellIntegration;
+using Witcher3StringEditor.Contracts.W3Strings;
 using Witcher3StringEditor.Dialogs.ViewModels;
 using Witcher3StringEditor.Locales;
 using Witcher3StringEditor.Serializers;

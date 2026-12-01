@@ -1,7 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 using System.Globalization;
 using Syncfusion.Data.Extensions;
-using Witcher3StringEditor.Contracts;
+using Witcher3StringEditor.Contracts.Dictionaries;
 
 namespace Witcher3StringEditor.Dialogs.Models;
 

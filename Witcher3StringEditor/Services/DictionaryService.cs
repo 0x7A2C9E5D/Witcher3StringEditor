@@ -1,5 +1,5 @@
 ﻿using System.Globalization;
-using Witcher3StringEditor.Contracts;
+using Witcher3StringEditor.Contracts.Dictionaries;
 
 namespace Witcher3StringEditor.Services;
 

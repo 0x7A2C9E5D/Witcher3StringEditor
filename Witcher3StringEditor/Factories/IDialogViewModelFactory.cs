@@ -1,5 +1,6 @@
 using GTranslate.Translators;
-using Witcher3StringEditor.Contracts;
+using Witcher3StringEditor.Contracts.Dictionaries;
+using Witcher3StringEditor.Contracts.W3Strings;
 using Witcher3StringEditor.Dialogs.ViewModels;
 
 namespace Witcher3StringEditor.Factories;

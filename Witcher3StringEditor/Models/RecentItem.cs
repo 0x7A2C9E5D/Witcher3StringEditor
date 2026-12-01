@@ -1,5 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using Witcher3StringEditor.Contracts;
+using Witcher3StringEditor.Contracts.RecentFiles;
 
 namespace Witcher3StringEditor.Models;
 

@@ -1,5 +1,5 @@
 ﻿using System.Diagnostics;
-using Witcher3StringEditor.Contracts;
+using Witcher3StringEditor.Contracts.ShellIntegration;
 
 namespace Witcher3StringEditor.Services;
 

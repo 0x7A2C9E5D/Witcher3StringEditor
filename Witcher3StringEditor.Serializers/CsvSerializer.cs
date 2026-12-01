@@ -1,7 +1,8 @@
 using CommunityToolkit.Diagnostics;
 using Cysharp.Text;
 using Serilog;
-using Witcher3StringEditor.Contracts;
+using Witcher3StringEditor.Contracts.Backups;
+using Witcher3StringEditor.Contracts.W3Strings;
 using Witcher3StringEditor.Serializers.Abstractions;
 
 namespace Witcher3StringEditor.Serializers;

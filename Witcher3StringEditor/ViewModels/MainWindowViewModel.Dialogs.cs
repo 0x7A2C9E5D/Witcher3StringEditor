@@ -3,7 +3,8 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyModel;
 using Syncfusion.Data.Extensions;
-using Witcher3StringEditor.Contracts;
+using Witcher3StringEditor.Contracts.Dictionaries;
+using Witcher3StringEditor.Contracts.W3Strings;
 using Witcher3StringEditor.Dialogs.ViewModels;
 
 namespace Witcher3StringEditor.ViewModels;

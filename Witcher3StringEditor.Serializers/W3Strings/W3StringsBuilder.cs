@@ -1,6 +1,6 @@
 using System.Globalization;
 using Serilog;
-using Witcher3StringEditor.Contracts;
+using Witcher3StringEditor.Contracts.W3Strings;
 
 namespace Witcher3StringEditor.Serializers.W3Strings;
 

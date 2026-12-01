@@ -1,6 +1,6 @@
 ﻿using Serilog.Events;
 
-namespace Witcher3StringEditor.Contracts;
+namespace Witcher3StringEditor.Contracts.Logging;
 
 /// <summary>
 ///     Defines a contract for logging access service operations

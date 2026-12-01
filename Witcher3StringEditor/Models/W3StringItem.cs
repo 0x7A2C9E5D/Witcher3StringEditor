@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Witcher3StringEditor.Contracts;
+using Witcher3StringEditor.Contracts.W3Strings;
 
 namespace Witcher3StringEditor.Models;
 

@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.IO;
 using Serilog;
-using Witcher3StringEditor.Contracts;
+using Witcher3StringEditor.Contracts.Dictionaries;
 using Witcher3StringEditor.Locales;
 using Witcher3StringEditor.Miscellaneous;
 

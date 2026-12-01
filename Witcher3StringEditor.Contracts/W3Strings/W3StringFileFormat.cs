@@ -1,4 +1,4 @@
-namespace Witcher3StringEditor.Contracts;
+namespace Witcher3StringEditor.Contracts.W3Strings;
 
 /// <summary>
 ///     The file formats The Witcher 3 string items can be read from and written to

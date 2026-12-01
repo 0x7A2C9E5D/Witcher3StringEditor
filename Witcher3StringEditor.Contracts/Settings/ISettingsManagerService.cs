@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace Witcher3StringEditor.Contracts;
+namespace Witcher3StringEditor.Contracts.Settings;
 
 /// <summary>
 ///     Defines a contract for settings management operations

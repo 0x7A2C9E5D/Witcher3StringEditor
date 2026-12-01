@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Serilog;
-using Witcher3StringEditor.Contracts;
+using Witcher3StringEditor.Contracts.Backups;
+using Witcher3StringEditor.Contracts.RecentFiles;
 
 namespace Witcher3StringEditor.Cluster;
 

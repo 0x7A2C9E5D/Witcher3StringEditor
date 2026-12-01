@@ -1,6 +1,6 @@
 ﻿using JetBrains.Annotations;
 
-namespace Witcher3StringEditor.Contracts;
+namespace Witcher3StringEditor.Contracts.RecentFiles;
 
 /// <summary>
 ///     Defines a contract for recent item information

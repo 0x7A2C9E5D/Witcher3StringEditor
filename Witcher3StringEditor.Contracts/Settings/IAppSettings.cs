@@ -1,7 +1,10 @@
 using System.Collections.ObjectModel;
 using System.Text;
+using Witcher3StringEditor.Contracts.Backups;
+using Witcher3StringEditor.Contracts.RecentFiles;
+using Witcher3StringEditor.Contracts.W3Strings;
 
-namespace Witcher3StringEditor.Contracts;
+namespace Witcher3StringEditor.Contracts.Settings;
 
 /// <summary>
 ///     Defines a contract for application settings management

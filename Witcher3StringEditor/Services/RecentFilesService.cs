@@ -1,6 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using Serilog;
-using Witcher3StringEditor.Contracts;
+using Witcher3StringEditor.Contracts.RecentFiles;
 
 namespace Witcher3StringEditor.Services;
 

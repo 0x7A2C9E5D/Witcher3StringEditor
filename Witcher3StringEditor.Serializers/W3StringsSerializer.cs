@@ -1,6 +1,7 @@
 using System.Text;
 using Serilog;
-using Witcher3StringEditor.Contracts;
+using Witcher3StringEditor.Contracts.Backups;
+using Witcher3StringEditor.Contracts.W3Strings;
 using Witcher3StringEditor.Serializers.Abstractions;
 using Witcher3StringEditor.Serializers.W3Strings;
 

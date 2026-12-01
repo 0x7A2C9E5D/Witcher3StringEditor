@@ -1,4 +1,4 @@
-﻿namespace Witcher3StringEditor.Contracts;
+﻿namespace Witcher3StringEditor.Contracts.W3Strings;
 
 /// <summary>
 ///     Defines a contract for trackable The Witcher 3 string items

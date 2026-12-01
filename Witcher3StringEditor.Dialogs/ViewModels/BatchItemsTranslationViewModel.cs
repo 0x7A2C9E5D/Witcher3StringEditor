@@ -4,8 +4,10 @@ using GTranslate;
 using GTranslate.Translators;
 using HanumanInstitute.MvvmDialogs;
 using Serilog;
-using Witcher3StringEditor.Contracts;
+using Witcher3StringEditor.Contracts.Settings;
+using Witcher3StringEditor.Contracts.W3Strings;
 using Witcher3StringEditor.Dialogs.ViewModels.States;
+using IDictionaryService = Witcher3StringEditor.Contracts.Dictionaries.IDictionaryService;
 
 namespace Witcher3StringEditor.Dialogs.ViewModels;
 

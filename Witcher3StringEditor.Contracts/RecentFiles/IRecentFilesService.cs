@@ -1,6 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 
-namespace Witcher3StringEditor.Contracts;
+namespace Witcher3StringEditor.Contracts.RecentFiles;
 
 /// <summary>
 ///     Defines a contract for recent files service operations

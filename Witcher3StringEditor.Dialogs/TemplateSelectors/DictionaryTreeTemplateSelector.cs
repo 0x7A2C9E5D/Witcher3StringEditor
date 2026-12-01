@@ -1,7 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
+using Witcher3StringEditor.Contracts.Dictionaries;
 using Witcher3StringEditor.Dialogs.Models;
-using Witcher3StringEditor.Contracts;
 
 namespace Witcher3StringEditor.Dialogs.TemplateSelectors;
 

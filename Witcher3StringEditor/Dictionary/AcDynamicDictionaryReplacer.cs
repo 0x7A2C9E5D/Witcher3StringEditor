@@ -3,7 +3,7 @@ using System.Net;
 using System.Text;
 using NReco.Text;
 using Serilog;
-using Witcher3StringEditor.Contracts;
+using Witcher3StringEditor.Contracts.Dictionaries;
 
 namespace Witcher3StringEditor.Dictionary;
 
