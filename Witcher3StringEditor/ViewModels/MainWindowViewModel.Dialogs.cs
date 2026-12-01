@@ -60,7 +60,7 @@ internal partial class MainWindowViewModel
     [RelayCommand]
     private async Task ShowSettingsDialog()
     {
-        var names = translatorProvider.GetTranslatorNames(); // Get translator names for the settings dialog
+        var names = translatorService.GetTranslatorNames(); // Get translator names for the settings dialog
         await dialogService.ShowDialogAsync(this,
             CreateSettingsDialog(names)); // Show the settings dialog
     }
@@ -119,7 +119,7 @@ internal partial class MainWindowViewModel
         var itemsToUse = PagedSource ?? W3StringItems!; // Use filtered items if available
         var selectedIndex =
             selectedItem is not null ? itemsToUse.IndexOf(selectedItem) : 0; // Get the index of the selected item
-        var translator = translatorProvider.GetTranslator(AppSettings.Translator); // Get the configured translator
+        var translator = translatorService.GetTranslator(AppSettings.Translator); // Get the configured translator
         var isUseDictionary = AppSettings.Translator == "MicrosoftTranslator";
         var dictionaryService = isUseDictionary ? serviceProvider.GetRequiredService<IDictionaryService>() : null;
         var translationDialogViewModel = CreateTranslationDialog(translator,

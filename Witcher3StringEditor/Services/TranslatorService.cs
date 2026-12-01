@@ -1,7 +1,32 @@
 using GTranslate.Translators;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Witcher3StringEditor.Providers;
+namespace Witcher3StringEditor.Services;
+
+/// <summary>
+///     Provides access to the registered translation services
+///     Translators are registered as transient: each instance returned by <see cref="ITranslatorService.GetTranslator" />
+///     is a fresh instance that the caller must dispose after use
+/// </summary>
+internal interface ITranslatorService
+{
+    /// <summary>
+    ///     Gets the display names of all registered translators
+    ///     Used by the settings dialog to present the available translator options
+    /// </summary>
+    /// <returns>The display names of the registered translators</returns>
+    IReadOnlyList<string> GetTranslatorNames();
+
+    /// <summary>
+    ///     Resolves the translator instance matching the specified settings name
+    /// </summary>
+    /// <param name="name">The translator name stored in settings (e.g. "MicrosoftTranslator")</param>
+    /// <returns>
+    ///     A transient translator instance matching the name
+    ///     The caller is responsible for disposing the returned instance
+    /// </returns>
+    ITranslator GetTranslator(string name);
+}
 
 /// <summary>
 ///     Resolves translator instances from the dependency injection container on demand
@@ -9,7 +34,7 @@ namespace Witcher3StringEditor.Providers;
 ///     a fresh instance that the caller must dispose after use
 /// </summary>
 /// <param name="serviceProvider">The service provider used to resolve translators</param>
-internal sealed class TranslatorProvider(IServiceProvider serviceProvider) : ITranslatorProvider
+internal sealed class TranslatorService(IServiceProvider serviceProvider) : ITranslatorService
 {
     /// <summary>
     ///     Gets the display names of all registered translators

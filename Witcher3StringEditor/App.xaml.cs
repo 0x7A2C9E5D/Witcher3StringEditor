@@ -23,7 +23,6 @@ using Witcher3StringEditor.Dialogs.ViewModels;
 using Witcher3StringEditor.Dialogs.Views;
 using Witcher3StringEditor.Locales;
 using Witcher3StringEditor.Models;
-using Witcher3StringEditor.Providers;
 using Witcher3StringEditor.Serializers;
 using Witcher3StringEditor.Serializers.Abstractions;
 using Witcher3StringEditor.Services;
@@ -319,7 +318,7 @@ public sealed partial class App : IDisposable
             .AddTransient<ITranslator, MicrosoftTranslator>()
             .AddTransient<ITranslator, GoogleTranslator2>()
             .AddTransient<ITranslator, YandexTranslator>()
-            .AddSingleton<ITranslatorProvider, TranslatorProvider>()
+            .AddSingleton<ITranslatorService, TranslatorService>()
             .AddTransient<IDynamicDictionaryReplacer, AcDynamicDictionaryReplacer>()
             .AddTransient<IDictionaryService, DictionaryService>()
             .AddSingleton<IAppDiagnosticsService, AppDiagnosticsService>()
