@@ -67,6 +67,9 @@
     <data name="AboutBtnLabel" xml:space="preserve">
     <value>Про додаток</value>
   </data>
+    <data name="HomePageBtnLabel" xml:space="preserve">
+    <value>Головна сторінка</value>
+  </data>
     <data name="FileFormatSupported" xml:space="preserve">
     <value>Всі підтримувані формати</value>
   </data>

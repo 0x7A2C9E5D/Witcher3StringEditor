@@ -67,6 +67,9 @@
     <data name="AboutBtnLabel" xml:space="preserve">
     <value>Rólunk</value>
   </data>
+    <data name="HomePageBtnLabel" xml:space="preserve">
+    <value>Kezdőlap</value>
+  </data>
     <data name="FileFormatSupported" xml:space="preserve">
     <value>Összes támogatott formátum</value>
   </data>

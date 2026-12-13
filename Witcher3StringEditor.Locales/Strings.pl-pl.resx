@@ -67,6 +67,9 @@
     <data name="AboutBtnLabel" xml:space="preserve">
     <value>O programie</value>
   </data>
+    <data name="HomePageBtnLabel" xml:space="preserve">
+    <value>Strona główna</value>
+  </data>
     <data name="FileFormatSupported" xml:space="preserve">
     <value>Wszystkie obsługiwane formaty</value>
   </data>

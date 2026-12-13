@@ -583,6 +583,15 @@ namespace Witcher3StringEditor.Locales {
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string similar to Home Page.
+        /// </summary>
+        public static string HomePageBtnLabel {
+            get {
+                return ResourceManager.GetString("HomePageBtnLabel", resourceCulture);
+            }
+        }
+
 
 
         
