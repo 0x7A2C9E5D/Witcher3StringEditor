@@ -1,7 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
-using System.Reactive;
 using System.Reflection;
 using System.Windows;
 using CommunityToolkit.Mvvm.DependencyInjection;
@@ -10,7 +9,6 @@ using HanumanInstitute.MvvmDialogs;
 using HanumanInstitute.MvvmDialogs.Wpf;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
-using Serilog.Events;
 using Syncfusion.Licensing;
 using Witcher3StringEditor.Cluster;
 using Witcher3StringEditor.Contracts.Backups;
@@ -206,8 +204,8 @@ public sealed partial class App
 
         Log.Logger = new LoggerConfiguration().WriteTo.File(Path.Combine(AppPaths.LogDirectory, "log.txt"),
                 rollingInterval: RollingInterval.Day, formatProvider: CultureInfo.InvariantCulture)
-            .WriteTo.Sink(new ObserverLogEventSink(
-                new AnonymousObserver<LogEvent>(Ioc.Default.GetRequiredService<ILogAccessService>().Add)))
+            .WriteTo.Sink(new DelegateLogEventSink(
+                Ioc.Default.GetRequiredService<ILogAccessService>().Add))
             .CreateLogger();
     }
 
