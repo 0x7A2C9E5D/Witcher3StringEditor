@@ -64,13 +64,19 @@ internal sealed class RaftNodeHost
         {
             raftNode = new RaftCluster(new RaftCluster.TcpConfiguration(localEndpoint)
             {
+                GracefulShutdownTimeout = TimeSpan.FromSeconds(2)
+            })
+            {
                 ColdStart = coldStart,
                 ConfigurationStorage = null, // in-memory membership, rebuilt from the instance registry
-                LowerElectionTimeout = 500,
-                UpperElectionTimeout = 1200,
+                ElectionTimeoutBoundaries = new ElectionTimeout
+                {
+                    LowerValue = 500,
+                    UpperValue = 1200
+                },
                 RequestTimeout = TimeSpan.FromSeconds(5),
-                GracefulShutdownTimeout = TimeSpan.FromSeconds(2)
-            }) { AuditTrail = wal };
+                AuditTrail = wal
+            };
             raftNode.LeaderChanged += OnLeaderChanged;
 
             await raftNode.StartAsync(token).ConfigureAwait(false);
