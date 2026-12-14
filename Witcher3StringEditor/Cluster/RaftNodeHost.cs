@@ -85,7 +85,7 @@ internal sealed class RaftNodeHost
         {
             // A failed start leaves the log handles and the snapshot subscription behind;
             // releasing them keeps a later start from hitting a file this process still holds.
-            if (raftNode is not null) raftNode.LeaderChanged -= OnLeaderChanged;
+            raftNode?.LeaderChanged -= OnLeaderChanged;
             machine.SnapshotProduced -= OnSnapshotProduced;
             stateMachine = null;
             await wal.DisposeAsync().ConfigureAwait(false);
@@ -117,8 +117,7 @@ internal sealed class RaftNodeHost
             }
         }
 
-        if (stateMachine is not null)
-            stateMachine.SnapshotProduced -= OnSnapshotProduced;
+        stateMachine?.SnapshotProduced -= OnSnapshotProduced;
 
         var wal = Interlocked.Exchange(ref auditTrail, null);
         if (wal is not null)
