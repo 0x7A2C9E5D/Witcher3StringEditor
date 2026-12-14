@@ -1,5 +1,4 @@
 using CommunityToolkit.Diagnostics;
-using Cysharp.Text;
 using Serilog;
 using Witcher3StringEditor.Contracts.Backups;
 using Witcher3StringEditor.Contracts.W3Strings;
@@ -77,7 +76,8 @@ public class CsvSerializer(IBackupService backupService) : IW3StringFileSerializ
                 ? "cleartext" // Special case: unobfuscated languages
                 : languageName; // Default: use language name
             await WriteFileWithBackup(Path.Combine(options.OutputDirectory, $"{languageName}.csv"),
-                BuildCsvContent(w3StringItems, csvLanguageIdentifier)); // WriteAsync CSV with backup
+                writer => WriteCsvContentAsync(writer, w3StringItems,
+                    csvLanguageIdentifier)); // Stream CSV to disk with backup
             return true; // Return success
         }
         catch (Exception ex)
@@ -91,29 +91,30 @@ public class CsvSerializer(IBackupService backupService) : IW3StringFileSerializ
     ///     Writes content to a file with backup creation if the file already exists
     /// </summary>
     /// <param name="filePath">The path to the file to write</param>
-    /// <param name="content">The content to write to the file</param>
+    /// <param name="writeContentAsync">Writes the content to the opened writer</param>
     /// <returns>A task that represents the asynchronous write operation</returns>
-    private async Task WriteFileWithBackup(string filePath, string content)
+    private async Task WriteFileWithBackup(string filePath, Func<TextWriter, Task> writeContentAsync)
     {
         if (File.Exists(filePath)) // If file exists
             Guard.IsTrue(await backupService.Backup(filePath)); // Create backup
-        await File.WriteAllTextAsync(filePath, content); // WriteAsync file
+        await using var writer = new StreamWriter(filePath); // Stream file; no whole-file buffer to retain
+        await writeContentAsync(writer); // Write CSV lines
     }
 
     /// <summary>
-    ///     Builds the CSV content from a collection of The Witcher 3 string items
+    ///     Writes the CSV content line by line from a collection of The Witcher 3 string items
     /// </summary>
+    /// <param name="writer">The writer receiving the lines</param>
     /// <param name="w3StringItems">The Witcher 3 string items to include in the CSV content</param>
     /// <param name="lang">The language identifier for the CSV metadata</param>
-    /// <returns>The complete CSV content as a string</returns>
-    private static string BuildCsvContent(IReadOnlyCollection<IW3StringItem> w3StringItems, string lang)
+    /// <returns>A task that represents the asynchronous write operation</returns>
+    private static async Task WriteCsvContentAsync(TextWriter writer, IReadOnlyCollection<IW3StringItem> w3StringItems,
+        string lang)
     {
-        using var stringBuilder = ZString.CreateStringBuilder(); // Efficient CSV content builder
-        stringBuilder.AppendLine($";meta[language={lang}]"); // W3Language metadata header
-        stringBuilder.AppendLine("; id      |key(hex)|key(str)| text"); // CSV column headers
+        await writer.WriteLineAsync($";meta[language={lang}]"); // W3Language metadata header
+        await writer.WriteLineAsync("; id      |key(hex)|key(str)| text"); // CSV column headers
         foreach (var w3StringItem in w3StringItems) // Process each string item
-            stringBuilder.AppendLine(
+            await writer.WriteLineAsync(
                 $"{w3StringItem.StrId}|{w3StringItem.KeyHex}|{w3StringItem.KeyName}|{w3StringItem.Text}"); // CSV row format: StrId|KeyHex|KeyName|Text
-        return stringBuilder.ToString(); // Return complete CSV content
     }
 }
