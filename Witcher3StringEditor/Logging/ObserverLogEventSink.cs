@@ -11,15 +11,15 @@ internal sealed class ObserverLogEventSink(ObserverBase<LogEvent> observer) : IL
 {
     private bool _disposed;
 
+    public void Dispose()
+    {
+        Dispose(true);
+    }
+
     public void Emit(LogEvent logEvent)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         observer.OnNext(logEvent);
-    }
-
-    public void Dispose()
-    {
-        Dispose(true);
     }
 
     private void Dispose(bool disposing)

@@ -384,5 +384,4 @@ public sealed partial class App
         var configService = Ioc.Default.GetRequiredService<ISettingsPersistenceService>();
         configService.Save(appSettings);
     }
-
 }
