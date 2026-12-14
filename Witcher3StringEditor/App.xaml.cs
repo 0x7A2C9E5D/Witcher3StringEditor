@@ -22,6 +22,7 @@ using Witcher3StringEditor.Contracts.ShellIntegration;
 using Witcher3StringEditor.Dialogs.ViewModels;
 using Witcher3StringEditor.Dialogs.Views;
 using Witcher3StringEditor.Locales;
+using Witcher3StringEditor.Logging;
 using Witcher3StringEditor.Models;
 using Witcher3StringEditor.Serializers;
 using Witcher3StringEditor.Serializers.Abstractions;
@@ -38,20 +39,10 @@ namespace Witcher3StringEditor;
 ///     Interaction logic for App.xaml
 ///     Main application class that handles startup, initialization, and shutdown processes
 /// </summary>
-public sealed partial class App : IDisposable
+public sealed partial class App
 {
-    private bool disposedValue; // Flag to indicate whether the object has been disposed
     private bool initialized; // Flag to indicate whether the startup got as far as holding resources to release
-    private ObserverBase<LogEvent>? logObserver; // Observer for log events
     private bool startupFailureReported; // Flag to indicate that a startup failure was already shown to the user
-
-    /// <summary>
-    ///     Disposes of the resources used by the application
-    /// </summary>
-    public void Dispose()
-    {
-        Dispose(true);
-    }
 
     /// <summary>
     ///     Handles the startup of the application.
@@ -205,7 +196,7 @@ public sealed partial class App : IDisposable
     ///     Initializes the logging system
     ///     Sets up observers to capture log events
     /// </summary>
-    private void InitializeLogging()
+    private static void InitializeLogging()
     {
         // The early logger writes to the same file, and a file sink keeps its log file open for
         // itself: the sink configured below cannot open it and would silently write nothing, so
@@ -213,17 +204,10 @@ public sealed partial class App : IDisposable
         // first flushes what it captured and hands the file over.
         Log.CloseAndFlush();
 
-        // Get log access service from the IoC container
-        var logAccessService = Ioc.Default.GetRequiredService<ILogAccessService>();
-
-        // Create observer to forward log events to the log access service, which serializes them
-        // itself: the observer is invoked on whichever thread writes the log event
-        logObserver = new AnonymousObserver<LogEvent>(logAccessService.Add);
-
-        // Configure Serilog with multiple outputs: file, debug, and observer
         Log.Logger = new LoggerConfiguration().WriteTo.File(Path.Combine(AppPaths.LogDirectory, "log.txt"),
                 rollingInterval: RollingInterval.Day, formatProvider: CultureInfo.InvariantCulture)
-            .WriteTo.Observers(observable => observable.Subscribe(logObserver))
+            .WriteTo.Sink(new ObserverLogEventSink(
+                new AnonymousObserver<LogEvent>(Ioc.Default.GetRequiredService<ILogAccessService>().Add)))
             .CreateLogger();
     }
 
@@ -354,7 +338,7 @@ public sealed partial class App : IDisposable
 
     /// <summary>
     ///     Handles the application exit event
-    ///     Saves settings, flushes logs, and disposes resources
+    ///     Saves settings and flushes logs
     /// </summary>
     /// <param name="e">Exit event arguments</param>
     protected override void OnExit(ExitEventArgs e)
@@ -369,7 +353,6 @@ public sealed partial class App : IDisposable
 
         Log.Information("Application exited"); // Log application exit
         Log.CloseAndFlush(); // Flush logs
-        Dispose(); // Dispose of resources
     }
 
     /// <summary>
@@ -402,15 +385,4 @@ public sealed partial class App : IDisposable
         configService.Save(appSettings);
     }
 
-    /// <summary>
-    ///     Disposes of the resources used by the application
-    /// </summary>
-    /// <param name="disposing">True if called from Dispose(), false if called from finalizer</param>
-    private void Dispose(bool disposing)
-    {
-        if (disposedValue) return;
-        if (disposing)
-            logObserver?.Dispose();
-        disposedValue = true;
-    }
 }
