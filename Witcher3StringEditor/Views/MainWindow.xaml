@@ -237,7 +237,8 @@
                 </ui:AppBarButton.Icon>
             </ui:AppBarButton>
             <!-- Nexus Mods button -->
-            <ui:AppBarButton Command="{Binding OpenNexusModsCommand}" Label="{I18N {x:Static l:LangKeys.HomePageBtnLabel}}">
+            <ui:AppBarButton Command="{Binding OpenNexusModsCommand}"
+                             Label="{I18N {x:Static l:LangKeys.HomePageBtnLabel}}">
                 <ui:AppBarButton.Icon>
                     <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Link}" />
                 </ui:AppBarButton.Icon>
