@@ -32,7 +32,7 @@ internal partial class MainWindowViewModel : ObservableObject, IDropTarget
     private readonly IServiceProvider serviceProvider; // Get service provider
     private readonly ISettingsManagerService settingsManagerService; // Get settings manager service
     private readonly IShellOpenService shellOpenService; // Get explorer service
-    private readonly ITranslatorService translatorService; // Get translator service
+    private readonly ITranslatorProviderService translatorProviderService; // Get translator provider service
 
 
     /// <summary>
@@ -43,7 +43,7 @@ internal partial class MainWindowViewModel : ObservableObject, IDropTarget
     /// <param name="recentFilesService"></param>
     /// <param name="settingsManagerService"></param>
     /// <param name="serviceProvider"></param>
-    /// <param name="translatorService"></param>
+    /// <param name="translatorProviderService"></param>
     /// <param name="iw3StringSerializer"></param>
     public MainWindowViewModel(
         IDialogService dialogService,
@@ -51,7 +51,7 @@ internal partial class MainWindowViewModel : ObservableObject, IDropTarget
         IRecentFilesService recentFilesService,
         ISettingsManagerService settingsManagerService,
         IServiceProvider serviceProvider,
-        ITranslatorService translatorService,
+        ITranslatorProviderService translatorProviderService,
         IW3StringSerializerCoordinator iw3StringSerializer)
     {
         this.dialogService = dialogService;
@@ -59,7 +59,7 @@ internal partial class MainWindowViewModel : ObservableObject, IDropTarget
         this.recentFilesService = recentFilesService;
         this.settingsManagerService = settingsManagerService;
         this.serviceProvider = serviceProvider;
-        this.translatorService = translatorService;
+        this.translatorProviderService = translatorProviderService;
         this.iw3StringSerializer = iw3StringSerializer;
         // Resolve the dictionary manager at startup so the dictionary directory is scanned while the window is opening
         _ = serviceProvider.GetRequiredService<IDictionaryManager>();

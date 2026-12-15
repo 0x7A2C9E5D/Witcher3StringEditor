@@ -4,11 +4,11 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Witcher3StringEditor.Services;
 
 /// <summary>
-///     Provides access to the registered translation services
-///     Translators are registered as transient: each instance returned by <see cref="ITranslatorService.GetTranslator" />
+///     Provides access to the registered translators
+///     Translators are registered as transient: each instance returned by <see cref="ITranslatorProviderService.GetTranslator" />
 ///     is a fresh instance that the caller must dispose after use
 /// </summary>
-internal interface ITranslatorService
+internal interface ITranslatorProviderService
 {
     /// <summary>
     ///     Gets the display names of all registered translators
@@ -34,7 +34,7 @@ internal interface ITranslatorService
 ///     a fresh instance that the caller must dispose after use
 /// </summary>
 /// <param name="serviceProvider">The service provider used to resolve translators</param>
-internal sealed class TranslatorService(IServiceProvider serviceProvider) : ITranslatorService
+internal sealed class TranslatorProviderService(IServiceProvider serviceProvider) : ITranslatorProviderService
 {
     /// <summary>
     ///     Gets the display names of all registered translators

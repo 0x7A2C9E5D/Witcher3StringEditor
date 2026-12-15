@@ -302,7 +302,7 @@ public sealed partial class App
             .AddTransient<ITranslator, MicrosoftTranslator>()
             .AddTransient<ITranslator, GoogleTranslator2>()
             .AddTransient<ITranslator, YandexTranslator>()
-            .AddSingleton<ITranslatorService, TranslatorService>()
+            .AddSingleton<ITranslatorProviderService, TranslatorProviderService>()
             .AddTransient<IDynamicDictionaryReplacer, AcDynamicDictionaryReplacer>()
             .AddTransient<IDictionaryService, DictionaryService>()
             .AddSingleton<IAppDiagnosticsService, AppDiagnosticsService>()
