@@ -119,7 +119,8 @@ internal partial class MainWindowViewModel
         var itemsToUse = PagedSource ?? W3StringItems!; // Use filtered items if available
         var selectedIndex =
             selectedItem is not null ? itemsToUse.IndexOf(selectedItem) : 0; // Get the index of the selected item
-        var translator = translatorProviderService.GetTranslator(AppSettings.Translator); // Get the configured translator
+        var translator =
+            translatorProviderService.GetTranslator(AppSettings.Translator); // Get the configured translator
         var translationDialogViewModel = CreateTranslationDialog(translator,
             [.. itemsToUse], selectedIndex);
         await dialogService.ShowDialogAsync(this, translationDialogViewModel); // Show translation dialog

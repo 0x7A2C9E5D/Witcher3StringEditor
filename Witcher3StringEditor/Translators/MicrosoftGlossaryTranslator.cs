@@ -21,12 +21,17 @@ internal sealed class MicrosoftGlossaryTranslator(
     IDictionaryService dictionaryService,
     IDynamicDictionaryReplacer dynamicDictionaryReplacer) : GlossaryTranslator, IDisposable
 {
-    private ITranslator Translator => microsoftTranslator;
-
     private bool glossaryEnabled;
+    private ITranslator Translator => microsoftTranslator;
 
     /// <inheritdoc />
     public override string Name => Translator.Name;
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        microsoftTranslator.Dispose();
+    }
 
     /// <inheritdoc />
     public override Task<ITranslationResult> TranslateAsync(
@@ -100,12 +105,6 @@ internal sealed class MicrosoftGlossaryTranslator(
     protected override void OnGlossaryCleared()
     {
         glossaryEnabled = false;
-    }
-
-    /// <inheritdoc />
-    public void Dispose()
-    {
-        microsoftTranslator.Dispose();
     }
 
     private string ApplyGlossary(string text)

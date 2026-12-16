@@ -28,11 +28,6 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     private protected readonly IDialogService DialogService;
 
     /// <summary>
-    ///     The glossary-capable translator, when the current translator provides it
-    /// </summary>
-    private readonly IGlossaryTranslator? glossaryTranslator;
-
-    /// <summary>
     ///     The translation service used for translating text
     /// </summary>
     private protected readonly ITranslator Translator;
@@ -46,6 +41,11 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     ///     The translation activity state machine shared by single-item and batch translation
     /// </summary>
     private readonly TranslationActivityStateMachine activityStateMachine = new();
+
+    /// <summary>
+    ///     The glossary-capable translator, when the current translator provides it
+    /// </summary>
+    private readonly IGlossaryTranslator? glossaryTranslator;
 
     /// <summary>
     ///     The cancellation token source for managing translation operation cancellation
@@ -64,7 +64,8 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     {
         Translator = translator; // Initialize the translator
         DialogService = dialogService; // Initialize the dialog service
-        glossaryTranslator = translator as IGlossaryTranslator; // Enable glossary support when the translator provides it
+        glossaryTranslator =
+            translator as IGlossaryTranslator; // Enable glossary support when the translator provides it
         W3StringItems = w3StringItems; // Initialize the collection of items to translate
         Languages = GetSupportedLanguages(
             translator); // Get the supported languages for the translator and set the Languages property
@@ -309,7 +310,8 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
         var targetLanguage =
             CultureInfo.GetCultureInfo(ToLanguage.ISO6391); // Get the culture info for the target language
         var matchingDictionaries =
-            glossaryTranslator!.FindGlossaries(targetLanguage).ToArray(); // Find matching glossaries for the target language
+            glossaryTranslator!.FindGlossaries(targetLanguage)
+                .ToArray(); // Find matching glossaries for the target language
         AddMatchingDictionaries(matchingDictionaries); // Add matching dictionaries to the collection
 
         Log.Information(

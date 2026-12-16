@@ -50,13 +50,6 @@ internal abstract class GlossaryTranslator : IGlossaryTranslator
         return SupportsGlossary(sourceLanguage);
     }
 
-    /// <summary>
-    ///     Determines whether the concrete translator supports glossaries for the given source language.
-    /// </summary>
-    /// <param name="sourceLanguage">The validated source language</param>
-    /// <returns>True when glossary support is available, false otherwise</returns>
-    protected abstract bool SupportsGlossary(CultureInfo sourceLanguage);
-
     /// <inheritdoc />
     public abstract IEnumerable<DictionaryInfo> FindGlossaries(CultureInfo? targetLanguage);
 
@@ -68,6 +61,13 @@ internal abstract class GlossaryTranslator : IGlossaryTranslator
     {
         OnGlossaryCleared();
     }
+
+    /// <summary>
+    ///     Determines whether the concrete translator supports glossaries for the given source language.
+    /// </summary>
+    /// <param name="sourceLanguage">The validated source language</param>
+    /// <returns>True when glossary support is available, false otherwise</returns>
+    protected abstract bool SupportsGlossary(CultureInfo sourceLanguage);
 
     /// <summary>
     ///     Clears the selected glossary in the concrete implementation.
