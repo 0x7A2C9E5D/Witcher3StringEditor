@@ -62,6 +62,7 @@ public partial class GlossaryManagerDialogViewModel : ObservableObject, IModalDi
     ///     The selected glossary.
     /// </summary>
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RemoveGlossaryCommand))]
     public partial GlossaryInfo? SelectedGlossary { get; set; }
 
     /// <summary>
@@ -184,10 +185,19 @@ public partial class GlossaryManagerDialogViewModel : ObservableObject, IModalDi
     }
 
     /// <summary>
+    ///     Determines whether the RemoveGlossary command can be executed
+    /// </summary>
+    /// <returns></returns>
+    private bool CanRemoveGlossary()
+    {
+        return SelectedGlossary is not null;
+    }
+
+    /// <summary>
     ///     Removes the specified glossary.
     /// </summary>
     /// <param name="glossary"></param>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanRemoveGlossary))]
     private async Task RemoveGlossary(GlossaryInfo? glossary)
     {
         if (glossary is null) return; // If no glossary is selected, do nothing
