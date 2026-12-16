@@ -1,25 +1,25 @@
 using System.IO;
 using CommunityToolkit.Mvvm.Messaging;
 using CommunityToolkit.Mvvm.Messaging.Messages;
-using Witcher3StringEditor.Contracts.ShellIntegration;
 using Witcher3StringEditor.Shared.Messaging;
 
 namespace Witcher3StringEditor.Services;
 
 /// <summary>
-///     Handles the file a launch was asked to open (for example through "Open with")
+///     Handles the file a launch was asked to open (for example through "Open with").
+///     Resolves the supported file passed on the command line and requests the application to open it.
 /// </summary>
-internal sealed class StartupFileService : IStartupFileService
+internal sealed class StartupFileService
 {
     // The file extensions a command-line path may carry (for example through "Open with")
     private static readonly string[] SupportedExtensions = [".csv", ".w3strings", ".xlsx"];
 
     /// <summary>
-    ///     Gets the startup file from the command-line arguments.
+    ///     Gets the supported file path passed on the command line.
     /// </summary>
     /// <param name="args">The command-line arguments.</param>
     /// <returns>
-    ///     Returns the first supported file path found in the arguments, or null if none is found.
+    ///     The first existing argument with a supported extension, or null when there is none.
     /// </returns>
     public string? GetStartupFile(string[] args)
     {
@@ -29,9 +29,9 @@ internal sealed class StartupFileService : IStartupFileService
     }
 
     /// <summary>
-    ///     Opens the specified file.
+    ///     Requests the main window to open the specified file.
     /// </summary>
-    /// <param name="filePath">The file path to open.</param>
+    /// <param name="filePath">The path of the file to open.</param>
     public void OpenFile(string filePath)
     {
         // Opening a file is a notification: the main window owns the load and reports its own failures
