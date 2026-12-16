@@ -105,7 +105,7 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     [ObservableProperty]
     public partial ILanguage ToLanguage { get; set; }
 
-    private protected DictionaryInfo NoneDictionary { get; } = new(
+    private DictionaryInfo NoneDictionary { get; } = new(
         string.Empty,
         Strings.NoDictionary,
         string.Empty,
@@ -294,7 +294,7 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     /// </summary>
     private void UpdateDictionaryAvailability()
     {
-        if (ToLanguage is null || glossaryTranslator is null) return; // If target language is null, exit early
+        if (glossaryTranslator is null) return; // If glossaryTranslator is null, exit early
         IsDictionarySupported = IsDictionaryAvailable(); // Update dictionary availability
         if (!IsDictionarySupported) return; // If dictionary is not supported, exit early
         LoadDictionaries(); // Load dictionaries for the current language
