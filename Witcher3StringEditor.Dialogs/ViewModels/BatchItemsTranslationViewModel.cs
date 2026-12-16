@@ -7,7 +7,6 @@ using Serilog;
 using Witcher3StringEditor.Contracts.Settings;
 using Witcher3StringEditor.Contracts.W3Strings;
 using Witcher3StringEditor.Dialogs.ViewModels.States;
-using IDictionaryService = Witcher3StringEditor.Contracts.Dictionaries.IDictionaryService;
 
 namespace Witcher3StringEditor.Dialogs.ViewModels;
 
@@ -27,12 +26,10 @@ public sealed partial class BatchItemsTranslationViewModel : TranslationViewMode
     /// <param name="w3StringItems">Collection of items to translate</param>
     /// <param name="startIndex">Initial start index for translation</param>
     /// <param name="dialogService">Dialog service used to inform or question the user</param>
-    /// <param name="dictionaryService">Dictionary service</param>
     public BatchItemsTranslationViewModel(IAppSettings appSettings, ITranslator translator,
         IReadOnlyList<ITrackableW3StringItem> w3StringItems, int startIndex,
-        IDialogService dialogService,
-        IDictionaryService? dictionaryService = null) : base(appSettings, translator,
-        w3StringItems, dialogService, dictionaryService)
+        IDialogService dialogService) : base(appSettings, translator,
+        w3StringItems, dialogService)
     {
         StartIndex = startIndex; // Set start index
         EndIndex = MaxValue = W3StringItems.Count; // Set end index and maximum value
@@ -189,7 +186,7 @@ public sealed partial class BatchItemsTranslationViewModel : TranslationViewMode
     /// <param name="fromLanguage">The source language code of the original text</param>
     /// <param name="cancellationToken">Cancellation token to monitor for cancellation requests during processing</param>
     /// <remarks>
-    ///     This method binds the dictionary if needed before processing.
+    ///     This method applies the selected glossary before processing.
     ///     It updates SuccessCount, FailureCount, and PendingCount properties as each item is processed.
     ///     Throws OperationCanceledException if cancellation is requested.
     /// </remarks>
@@ -199,7 +196,7 @@ public sealed partial class BatchItemsTranslationViewModel : TranslationViewMode
     {
         try
         {
-            await BindDictionaryIfNeeded();
+            await BindSelectedGlossaryAsync();
 
             foreach (var item in items)
             {
@@ -224,7 +221,7 @@ public sealed partial class BatchItemsTranslationViewModel : TranslationViewMode
 
     /// <summary>
     ///     Processes a single item for translation with cancellation support
-    ///     Applies dictionary replacement if ready, translates the text, and updates the item
+    ///     Translates the text and updates the item
     /// </summary>
     /// <param name="item">The trackable string item to translate</param>
     /// <param name="toLanguage">The target language for translation</param>
@@ -238,7 +235,7 @@ public sealed partial class BatchItemsTranslationViewModel : TranslationViewMode
         ILanguage fromLanguage,
         CancellationToken cancellationToken)
     {
-        var text = DictionaryService?.IsReady == true ? DictionaryService.Replace(item.Text) : item.Text;
+        var text = item.Text;
 
         try
         {
@@ -291,20 +288,6 @@ public sealed partial class BatchItemsTranslationViewModel : TranslationViewMode
 
         LogEmptyTranslationResult(translator.Name);
         return (false, string.Empty);
-    }
-
-    /// <summary>
-    ///     Binds the selected dictionary to the dynamic dictionary service if supported and needed
-    /// </summary>
-    private async Task BindDictionaryIfNeeded()
-    {
-        if (SelectedDictionary is null || SelectedDictionary == NoneDictionary)
-            return; // No dictionary selected, skip binding
-        if (DictionaryService!.CurrentDictionary !=
-            SelectedDictionary) // Check if the current dictionary is different from the selected one
-            await DictionaryService
-                .Bind(SelectedDictionary); // Bind the selected dictionary and update the readiness flag
-        Log.Information("Dictionary readiness after binding: {IsReady}", DictionaryService.IsReady);
     }
 
     /// <summary>

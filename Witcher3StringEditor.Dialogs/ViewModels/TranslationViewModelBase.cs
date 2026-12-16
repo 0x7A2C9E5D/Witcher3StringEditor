@@ -8,6 +8,7 @@ using Serilog;
 using Syncfusion.Data.Extensions;
 using Witcher3StringEditor.Contracts.Dictionaries;
 using Witcher3StringEditor.Contracts.Settings;
+using Witcher3StringEditor.Contracts.Translators;
 using Witcher3StringEditor.Contracts.W3Strings;
 using Witcher3StringEditor.Dialogs.ViewModels.States;
 using Witcher3StringEditor.Locales;
@@ -27,9 +28,9 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     private protected readonly IDialogService DialogService;
 
     /// <summary>
-    ///     The dictionary service used for managing dictionaries
+    ///     The glossary-enabled translator, when the current translator supports glossaries
     /// </summary>
-    private protected readonly IDictionaryService? DictionaryService;
+    private readonly IGlossaryTranslator? glossaryTranslator;
 
     /// <summary>
     ///     The translation service used for translating text
@@ -58,14 +59,12 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     /// <param name="translator">Translation service</param>
     /// <param name="w3StringItems">Collection of items to translate</param>
     /// <param name="dialogService">Dialog service used to inform or question the user</param>
-    /// <param name="dictionaryService">Dictionary service</param>
     protected TranslationViewModelBase(IAppSettings appSettings, ITranslator translator,
-        IReadOnlyList<ITrackableW3StringItem> w3StringItems, IDialogService dialogService,
-        IDictionaryService? dictionaryService = null)
+        IReadOnlyList<ITrackableW3StringItem> w3StringItems, IDialogService dialogService)
     {
         Translator = translator; // Initialize the translator
         DialogService = dialogService; // Initialize the dialog service
-        DictionaryService = dictionaryService; // Initialize the dictionary service (optional)
+        glossaryTranslator = translator as IGlossaryTranslator; // Enable glossary support when the translator provides it
         W3StringItems = w3StringItems; // Initialize the collection of items to translate
         Languages = GetSupportedLanguages(
             translator); // Get the supported languages for the translator and set the Languages property
@@ -132,6 +131,7 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     public async ValueTask DisposeAsync()
     {
         GC.SuppressFinalize(this);
+        glossaryTranslator?.ClearGlossary(); // Do not carry a batch glossary into another view model
         if (CancellationTokenSource is not null)
         {
             if (!CancellationTokenSource.IsCancellationRequested)
@@ -146,6 +146,22 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     protected void BeginTranslation()
     {
         activityStateMachine.Begin();
+    }
+
+    /// <summary>
+    ///     Applies the currently selected glossary to the translator before translating.
+    /// </summary>
+    /// <returns>A task representing the asynchronous bind operation</returns>
+    protected async Task BindSelectedGlossaryAsync()
+    {
+        if (glossaryTranslator is null || SelectedDictionary is null) return;
+        if (!IsDictionarySupported || SelectedDictionary == NoneDictionary)
+        {
+            glossaryTranslator.ClearGlossary();
+            return;
+        }
+
+        await glossaryTranslator.UseGlossaryAsync(SelectedDictionary).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -211,36 +227,8 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     /// </returns>
     private bool IsDictionaryAvailable()
     {
-        // Dictionary is only supported for Microsoft Translator when the source language is English
-        return Translator is MicrosoftTranslator && IsEnglishCulture(FormLanguage);
-    }
-
-    /// <summary>
-    ///     Checks if a given language is English
-    /// </summary>
-    /// <param name="language"></param>
-    /// <returns>
-    ///     <code>true</code> if the language is English, <code>false</code> otherwise.
-    /// </returns>
-    private static bool IsEnglishCulture(ILanguage language)
-    {
-        var culture = CultureInfo.GetCultureInfo(language.ISO6391); // Get the culture info for the given language
-        return IsEnglishCulture(culture); // Check if the culture is English using the helper method
-    }
-
-    /// <summary>
-    ///     Checks if a given culture is English
-    /// </summary>
-    /// <param name="culture"></param>
-    /// <returns>
-    ///     <code>true</code> if the culture is English, <code>false</code> otherwise.
-    /// </returns>
-    private static bool IsEnglishCulture(CultureInfo culture)
-    {
-        var enCultureName = CultureInfo.GetCultureInfo("en").Name; // Get the culture name for English
-        return culture.Name == enCultureName ||
-               culture.Parent.Name ==
-               enCultureName; // Check if the culture is English or has English as its parent culture
+        var sourceLanguage = CultureInfo.GetCultureInfo(FormLanguage.ISO6391);
+        return glossaryTranslator?.IsGlossarySupported(sourceLanguage) == true;
     }
 
     /// <summary>
@@ -306,9 +294,8 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     /// </summary>
     private void UpdateDictionaryAvailability()
     {
-        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
-        if (ToLanguage is null || DictionaryService is null) return; // If target language is null, exit early
-        IsDictionarySupported = IsDictionaryAvailable(); // Update dictionary availability 
+        if (ToLanguage is null || glossaryTranslator is null) return; // If target language is null, exit early
+        IsDictionarySupported = IsDictionaryAvailable(); // Update dictionary availability
         if (!IsDictionarySupported) return; // If dictionary is not supported, exit early
         LoadDictionaries(); // Load dictionaries for the current language
     }
@@ -322,7 +309,7 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
         var targetLanguage =
             CultureInfo.GetCultureInfo(ToLanguage.ISO6391); // Get the culture info for the target language
         var matchingDictionaries =
-            DictionaryService!.Find(targetLanguage).ToArray(); // Find matching dictionaries for the target language
+            glossaryTranslator!.FindGlossaries(targetLanguage).ToArray(); // Find matching glossaries for the target language
         AddMatchingDictionaries(matchingDictionaries); // Add matching dictionaries to the collection
 
         Log.Information(

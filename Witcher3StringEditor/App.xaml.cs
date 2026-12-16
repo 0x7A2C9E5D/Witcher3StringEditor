@@ -27,6 +27,7 @@ using Witcher3StringEditor.Serializers.Abstractions;
 using Witcher3StringEditor.Services;
 using Witcher3StringEditor.Services.Dictionary;
 using Witcher3StringEditor.Shared.Application;
+using Witcher3StringEditor.Translators;
 using Witcher3StringEditor.ViewModels;
 using Witcher3StringEditor.Views;
 using MessageBox = iNKORE.UI.WPF.Modern.Controls.MessageBox;
@@ -299,9 +300,10 @@ public sealed partial class App
             .AddScoped<IPlayGameService, PlayGameService>()
             .AddScoped<ICheckUpdateService, CheckUpdateService>()
             .AddTransient<ISettingsManagerService, SettingsManagerService>()
-            .AddTransient<ITranslator, MicrosoftTranslator>()
+            .AddTransient<ITranslator, MicrosoftGlossaryTranslator>()
             .AddTransient<ITranslator, GoogleTranslator2>()
             .AddTransient<ITranslator, YandexTranslator>()
+            .AddTransient<MicrosoftTranslator>()
             .AddSingleton<ITranslatorProviderService, TranslatorProviderService>()
             .AddTransient<IDynamicDictionaryReplacer, AcDynamicDictionaryReplacer>()
             .AddTransient<IDictionaryService, DictionaryService>()

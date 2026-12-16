@@ -20,7 +20,7 @@ namespace Witcher3StringEditor.ViewModels;
 
 /// <summary>
 ///     Dialog commands: each opens one dialog and hands it what it needs. The translation dialog also resolves its
-///     own translator and dictionary service, and disposes the translator when the dialog closes.
+///     own translator, which owns any glossary support, and disposes the translator when the dialog closes.
 /// </summary>
 internal partial class MainWindowViewModel
 {
@@ -120,10 +120,8 @@ internal partial class MainWindowViewModel
         var selectedIndex =
             selectedItem is not null ? itemsToUse.IndexOf(selectedItem) : 0; // Get the index of the selected item
         var translator = translatorProviderService.GetTranslator(AppSettings.Translator); // Get the configured translator
-        var isUseDictionary = AppSettings.Translator == "MicrosoftTranslator";
-        var dictionaryService = isUseDictionary ? serviceProvider.GetRequiredService<IDictionaryService>() : null;
         var translationDialogViewModel = CreateTranslationDialog(translator,
-            [.. itemsToUse], selectedIndex, dictionaryService);
+            [.. itemsToUse], selectedIndex);
         await dialogService.ShowDialogAsync(this, translationDialogViewModel); // Show translation dialog
         if (translator is IDisposable disposable) disposable.Dispose(); // Dispose of the translator if it's disposable
     }
@@ -198,15 +196,14 @@ internal partial class MainWindowViewModel
     }
 
     private TranslationDialogViewModel CreateTranslationDialog(ITranslator translator,
-        IReadOnlyList<ITrackableW3StringItem> items, int index, IDictionaryService? dictionaryService)
+        IReadOnlyList<ITrackableW3StringItem> items, int index)
     {
         return new TranslationDialogViewModel(
             serviceProvider.GetRequiredService<IAppSettings>(),
             translator,
             items,
             index,
-            serviceProvider.GetRequiredService<IDialogService>(),
-            dictionaryService);
+            serviceProvider.GetRequiredService<IDialogService>());
     }
 
     private DictionaryManagerDialogViewModel CreateDictionaryManagerDialog()

@@ -9,7 +9,6 @@ using Witcher3StringEditor.Contracts.Settings;
 using Witcher3StringEditor.Contracts.W3Strings;
 using Witcher3StringEditor.Locales;
 using Witcher3StringEditor.Shared.Extensions;
-using IDictionaryService = Witcher3StringEditor.Contracts.Dictionaries.IDictionaryService;
 
 namespace Witcher3StringEditor.Dialogs.ViewModels;
 
@@ -31,11 +30,6 @@ public partial class TranslationDialogViewModel : ObservableObject, IModalDialog
     private readonly IDialogService dialogService;
 
     /// <summary>
-    ///     The dictionary service
-    /// </summary>
-    private readonly IDictionaryService? dictionaryService;
-
-    /// <summary>
     ///     The translation service
     /// </summary>
     private readonly ITranslator translator;
@@ -53,16 +47,13 @@ public partial class TranslationDialogViewModel : ObservableObject, IModalDialog
     /// <param name="w3StringItems">Collection of items to translate</param>
     /// <param name="index">Starting index for translation</param>
     /// <param name="dialogService">Dialog service used to inform or question the user</param>
-    /// <param name="dictionaryService">Dictionary service</param>
     public TranslationDialogViewModel(IAppSettings appSettings, ITranslator translator,
-        IReadOnlyList<ITrackableW3StringItem> w3StringItems, int index, IDialogService dialogService,
-        IDictionaryService? dictionaryService)
+        IReadOnlyList<ITrackableW3StringItem> w3StringItems, int index, IDialogService dialogService)
     {
         this.translator = translator;
         this.appSettings = appSettings;
         this.w3StringItems = w3StringItems;
         this.dialogService = dialogService;
-        this.dictionaryService = dictionaryService;
         Log.Information("Translation dialog opened: {Count} item(s) to translate, starting at index {Index}",
             this.w3StringItems.Count, index);
         CurrentViewModel =
@@ -111,7 +102,7 @@ public partial class TranslationDialogViewModel : ObservableObject, IModalDialog
                         ((BatchItemsTranslationViewModel)CurrentViewModel).StartIndex - 1, dialogService)
                     : new BatchItemsTranslationViewModel(appSettings, translator,
                         w3StringItems, ((SingleItemTranslationViewModel)CurrentViewModel).CurrentItemIndex + 1,
-                        dialogService, dictionaryService);
+                        dialogService);
                 CurrentViewModel.FormLanguage = formLanguage; // Restore source language
                 CurrentViewModel.ToLanguage = toLanguage; // Restore target language
                 Title = CurrentViewModel is BatchItemsTranslationViewModel // Update dialog title
