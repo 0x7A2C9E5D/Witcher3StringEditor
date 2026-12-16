@@ -1,17 +1,11 @@
-using System.Collections.ObjectModel;
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GTranslate;
 using GTranslate.Translators;
 using HanumanInstitute.MvvmDialogs;
 using Serilog;
-using Syncfusion.Data.Extensions;
-using Witcher3StringEditor.Contracts.Dictionaries;
 using Witcher3StringEditor.Contracts.Settings;
-using Witcher3StringEditor.Contracts.Translators;
 using Witcher3StringEditor.Contracts.W3Strings;
 using Witcher3StringEditor.Dialogs.ViewModels.States;
-using Witcher3StringEditor.Locales;
 
 namespace Witcher3StringEditor.Dialogs.ViewModels;
 
@@ -43,11 +37,6 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     private readonly TranslationActivityStateMachine activityStateMachine = new();
 
     /// <summary>
-    ///     The glossary-capable translator, when the current translator provides it
-    /// </summary>
-    private readonly IGlossaryTranslator? glossaryTranslator;
-
-    /// <summary>
     ///     The cancellation token source for managing translation operation cancellation
     /// </summary>
     private protected CancellationTokenSource? CancellationTokenSource;
@@ -64,8 +53,6 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     {
         Translator = translator; // Initialize the translator
         DialogService = dialogService; // Initialize the dialog service
-        glossaryTranslator =
-            translator as IGlossaryTranslator; // Enable glossary support when the translator provides it
         W3StringItems = w3StringItems; // Initialize the collection of items to translate
         Languages = GetSupportedLanguages(
             translator); // Get the supported languages for the translator and set the Languages property
@@ -83,22 +70,10 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     public partial ILanguage FormLanguage { get; set; }
 
     /// <summary>
-    ///     Gets or sets a value indicating whether the dictionary service is supported
-    /// </summary>
-    [ObservableProperty]
-    public partial bool IsDictionarySupported { get; set; }
-
-    /// <summary>
     ///     Gets or sets the collection of supported languages for the current translator
     /// </summary>
     [ObservableProperty]
     public partial IEnumerable<ILanguage> Languages { get; private set; }
-
-    /// <summary>
-    ///     Gets or sets the selected dictionary for translation
-    /// </summary>
-    [ObservableProperty]
-    public partial DictionaryInfo? SelectedDictionary { get; set; }
 
     /// <summary>
     ///     Gets or sets the target language for translation
@@ -106,33 +81,18 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     [ObservableProperty]
     public partial ILanguage ToLanguage { get; set; }
 
-    private DictionaryInfo NoneDictionary { get; } = new(
-        string.Empty,
-        Strings.NoDictionary,
-        string.Empty,
-        CultureInfo.GetCultureInfo("en"),
-        CultureInfo.GetCultureInfo("en"),
-        0);
-
-    /// <summary>
-    ///     Updates the availability of the dictionary service
-    /// </summary>
-    public ObservableCollection<DictionaryInfo> Dictionaries { get; } = [];
-
     /// <summary>
     ///     Gets a value indicating whether a translation operation is currently in progress
     /// </summary>
     public bool IsBusy => activityStateMachine.Current.IsBusy();
 
-
     /// <summary>
     ///     Gets a value indicating whether the translation operation is busy
     /// </summary>
     /// <returns>A ValueTask representing the asynchronous dispose operation</returns>
-    public async ValueTask DisposeAsync()
+    public virtual async ValueTask DisposeAsync()
     {
         GC.SuppressFinalize(this);
-        glossaryTranslator?.ClearGlossary(); // Do not carry a batch glossary into another view model
         if (CancellationTokenSource is not null)
         {
             if (!CancellationTokenSource.IsCancellationRequested)
@@ -147,22 +107,6 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     protected void BeginTranslation()
     {
         activityStateMachine.Begin();
-    }
-
-    /// <summary>
-    ///     Applies the currently selected glossary to the translator before translating.
-    /// </summary>
-    /// <returns>A task representing the asynchronous bind operation</returns>
-    protected async Task BindSelectedGlossaryAsync()
-    {
-        if (glossaryTranslator is null || SelectedDictionary is null) return;
-        if (!IsDictionarySupported || SelectedDictionary == NoneDictionary)
-        {
-            glossaryTranslator.ClearGlossary();
-            return;
-        }
-
-        await glossaryTranslator.UseGlossaryAsync(SelectedDictionary).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -221,18 +165,6 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     }
 
     /// <summary>
-    ///     Checks if the current language is supported by the dictionary service
-    /// </summary>
-    /// <returns>
-    ///     <code>true</code> if the language is supported, <code>false</code> otherwise.
-    /// </returns>
-    private bool IsDictionaryAvailable()
-    {
-        var sourceLanguage = CultureInfo.GetCultureInfo(FormLanguage.ISO6391);
-        return glossaryTranslator?.IsGlossarySupported(sourceLanguage) == true;
-    }
-
-    /// <summary>
     ///     Called after the translation activity state changed
     /// </summary>
     /// <param name="previous">The previous activity state</param>
@@ -250,6 +182,24 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
         if (previous.IsBusy() != current.IsBusy())
             OnPropertyChanged(nameof(IsBusy)); // Keep the IsBusy binding in the translation template in sync
         OnTranslationStateChanged(previous, current);
+    }
+
+    /// <summary>
+    ///     Called when the FormLanguage property changes
+    /// </summary>
+    /// <param name="value">The new source language value</param>
+    partial void OnFormLanguageChanged(ILanguage value)
+    {
+        Log.Debug("The source language has been changed to: {Name}", value.Name);
+    }
+
+    /// <summary>
+    ///     Called when the ToLanguage property changes
+    /// </summary>
+    /// <param name="value">The new target language value</param>
+    partial void OnToLanguageChanged(ILanguage value)
+    {
+        Log.Debug("The target language has been changed to: {Name}", value.Name);
     }
 
     /// <summary>
@@ -276,80 +226,5 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     {
         var cultureCode = appSettings.PreferredW3Language.CultureCode; // Get culture code for preferred language
         return cultureCode == "es-MX" ? new Language("es") : new Language(cultureCode); // Return preferred language
-    }
-
-    /// <summary>
-    ///     Called when the FormLanguage property changes
-    ///     Logs the change in source language
-    /// </summary>
-    /// <param name="value">The new source language value</param>
-    partial void OnFormLanguageChanged(ILanguage value)
-    {
-        UpdateDictionaryAvailability(); // Update dictionary availability based on the new source language
-        Log.Debug("The source language has been changed to: {Name}",
-            value.Name); // Log the change in source language
-    }
-
-    /// <summary>
-    ///     Updates the availability of the dictionary service
-    /// </summary>
-    private void UpdateDictionaryAvailability()
-    {
-        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
-        if (ToLanguage is null || glossaryTranslator is null) return; // Ignore callbacks raised before initialization completes
-        IsDictionarySupported = IsDictionaryAvailable(); // Update dictionary availability
-        if (!IsDictionarySupported) return; // If dictionary is not supported, exit early
-        LoadDictionaries(); // Load dictionaries for the current language
-    }
-
-    /// <summary>
-    ///     Loads dictionaries for the current target language.
-    /// </summary>
-    private void LoadDictionaries()
-    {
-        ResetDictionaries(); // Initialize the dictionary collection
-        var targetLanguage =
-            CultureInfo.GetCultureInfo(ToLanguage.ISO6391); // Get the culture info for the target language
-        var matchingDictionaries =
-            glossaryTranslator!.FindGlossaries(targetLanguage)
-                .ToArray(); // Find matching glossaries for the target language
-        AddMatchingDictionaries(matchingDictionaries); // Add matching dictionaries to the collection
-
-        Log.Information(
-            "Dictionary availability has been updated. Is supported: {IsSupported}. Found {Count} matching dictionaries for target language: {W3Language}",
-            IsDictionarySupported, matchingDictionaries.Length,
-            ToLanguage.Name); // Log the updated dictionary availability
-    }
-
-    /// <summary>
-    ///     Initializes the dictionary collection with default values.
-    /// </summary>
-    private void ResetDictionaries()
-    {
-        if (Dictionaries.Count >= 1)
-            Dictionaries.Clear(); // Clear the dictionary collection if it already contains items
-        Dictionaries.Add(NoneDictionary); // Add the "None" dictionary to the collection
-        SelectedDictionary = NoneDictionary; // Set the selected dictionary to "None"
-    }
-
-    /// <summary>
-    ///     Adds matching dictionaries to the collection.
-    /// </summary>
-    /// <param name="matchingDictionaries">The dictionaries to add.</param>
-    private void AddMatchingDictionaries(DictionaryInfo[] matchingDictionaries)
-    {
-        matchingDictionaries.ForEach(x => Dictionaries.Add(x));
-    }
-
-    /// <summary>
-    ///     Called when the ToLanguage property changes
-    ///     Logs the change in target language
-    /// </summary>
-    /// <param name="value">The new target language value</param>
-    partial void OnToLanguageChanged(ILanguage value)
-    {
-        UpdateDictionaryAvailability(); // Update dictionary availability based on the new target language
-        Log.Debug("The target language has been changed to: {Name}",
-            value.Name); // Log the change in target language
     }
 }
