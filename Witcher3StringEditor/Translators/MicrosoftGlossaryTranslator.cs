@@ -24,75 +24,127 @@ internal sealed class MicrosoftGlossaryTranslator(
     private bool glossaryEnabled;
     private ITranslator Translator => microsoftTranslator;
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Gets the display name of the Microsoft translator
+    /// </summary>
     public override string Name => Translator.Name;
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Releases the underlying Microsoft translator
+    /// </summary>
     public void Dispose()
     {
         microsoftTranslator.Dispose();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Translates the specified text, applying the selected glossary when available
+    /// </summary>
+    /// <param name="text">The text to translate</param>
+    /// <param name="toLanguage">The target language code</param>
+    /// <param name="fromLanguage">The optional source language code</param>
+    /// <returns>A task that represents the asynchronous translation operation</returns>
     public override Task<ITranslationResult> TranslateAsync(
         string text, string toLanguage, string? fromLanguage = null)
     {
         return Translator.TranslateAsync(ApplyGlossary(text), toLanguage, fromLanguage);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Translates the specified text into the target language, applying the selected glossary when available
+    /// </summary>
+    /// <param name="text">The text to translate</param>
+    /// <param name="toLanguage">The target language</param>
+    /// <param name="fromLanguage">The optional source language</param>
+    /// <returns>A task that represents the asynchronous translation operation</returns>
     public override Task<ITranslationResult> TranslateAsync(
         string text, ILanguage toLanguage, ILanguage? fromLanguage = null)
     {
         return Translator.TranslateAsync(ApplyGlossary(text), toLanguage, fromLanguage);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Transliterates the specified text into the target language
+    /// </summary>
+    /// <param name="text">The text to transliterate</param>
+    /// <param name="toLanguage">The target language code</param>
+    /// <param name="fromLanguage">The optional source language code</param>
+    /// <returns>A task that represents the asynchronous transliteration operation</returns>
     public override Task<ITransliterationResult> TransliterateAsync(
         string text, string toLanguage, string? fromLanguage = null)
     {
         return Translator.TransliterateAsync(text, toLanguage, fromLanguage);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Transliterates the specified text into the target language
+    /// </summary>
+    /// <param name="text">The text to transliterate</param>
+    /// <param name="toLanguage">The target language</param>
+    /// <param name="fromLanguage">The optional source language</param>
+    /// <returns>A task that represents the asynchronous transliteration operation</returns>
     public override Task<ITransliterationResult> TransliterateAsync(
         string text, ILanguage toLanguage, ILanguage? fromLanguage = null)
     {
         return Translator.TransliterateAsync(text, toLanguage, fromLanguage);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Detects the language of the specified text
+    /// </summary>
+    /// <param name="text">The text whose language is to be detected</param>
+    /// <returns>A task that resolves to the detected language</returns>
     public override Task<ILanguage> DetectLanguageAsync(string text)
     {
         return Translator.DetectLanguageAsync(text);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Determines whether the Microsoft translator supports the specified language
+    /// </summary>
+    /// <param name="language">The language code to check</param>
+    /// <returns>True when the language is supported, false otherwise</returns>
     public override bool IsLanguageSupported(string language)
     {
         return Translator.IsLanguageSupported(language);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Determines whether the Microsoft translator supports the specified language
+    /// </summary>
+    /// <param name="language">The language to check</param>
+    /// <returns>True when the language is supported, false otherwise</returns>
     public override bool IsLanguageSupported(ILanguage language)
     {
         return Translator.IsLanguageSupported(language);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Determines whether the Microsoft implementation supports glossaries for the given source language
+    /// </summary>
+    /// <param name="sourceLanguage">The validated source language</param>
+    /// <returns>True when the source language is English, false otherwise</returns>
     protected override bool SupportsGlossary(CultureInfo sourceLanguage)
     {
         var englishName = CultureInfo.GetCultureInfo("en").Name;
         return sourceLanguage.Name == englishName || sourceLanguage.Parent.Name == englishName;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Finds glossaries available for the given target language
+    /// </summary>
+    /// <param name="targetLanguage">The target language to match</param>
+    /// <returns>The available glossaries</returns>
     public override IEnumerable<GlossaryInfo> FindGlossaries(CultureInfo? targetLanguage)
     {
         return glossaryService.Find(targetLanguage);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Binds the selected glossary to the dynamic dictionary replacer and enables it when binding succeeds
+    /// </summary>
+    /// <param name="glossary">The glossary to use</param>
+    /// <returns>A task that represents the asynchronous selection operation</returns>
     public override async Task UseGlossaryAsync(GlossaryInfo glossary)
     {
         if (!dynamicDictionaryReplacer.IsReady || dynamicDictionaryReplacer.CurrentDictionary != glossary)
@@ -101,7 +153,9 @@ internal sealed class MicrosoftGlossaryTranslator(
         glossaryEnabled = dynamicDictionaryReplacer.IsReady;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Disables glossary replacement for subsequent translations
+    /// </summary>
     protected override void OnGlossaryCleared()
     {
         glossaryEnabled = false;

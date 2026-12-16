@@ -102,7 +102,10 @@ public sealed partial class BatchItemsTranslationViewModel : TranslationViewMode
         CancelCommand.NotifyCanExecuteChanged();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Disposes the view model, unsubscribing from property changes and clearing the selected glossary
+    /// </summary>
+    /// <returns>A task that represents the asynchronous dispose operation</returns>
     public override async ValueTask DisposeAsync()
     {
         PropertyChanged -= OnTranslationPropertyChanged;

@@ -33,7 +33,10 @@ public sealed class LogAccessService : ILogAccessService
     /// </summary>
     private readonly List<LogEvent> logs = new(MaxLogCount);
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Adds a log event, keeping only the most recent ones
+    /// </summary>
+    /// <param name="logEvent">The log event to add</param>
     public void Add(LogEvent logEvent)
     {
         lock (gate)
@@ -49,7 +52,16 @@ public sealed class LogAccessService : ILogAccessService
         }
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Registers a handler for new log events and returns the events logged before the subscription
+    /// </summary>
+    /// <remarks>
+    ///     The history and the registration are taken atomically: an event is either in the returned history or
+    ///     passed to the handler, never both and never neither. Handlers are invoked under the service lock, so a
+    ///     handler must not call back into this service synchronously
+    /// </remarks>
+    /// <param name="handler">The handler to invoke for every new log event</param>
+    /// <returns>The log events logged before the handler was registered</returns>
     public LogEvent[] Subscribe(Action<LogEvent> handler)
     {
         lock (gate)
@@ -59,7 +71,10 @@ public sealed class LogAccessService : ILogAccessService
         }
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Unregisters a handler registered by <see cref="Subscribe" />
+    /// </summary>
+    /// <param name="handler">The handler to unregister</param>
     public void Unsubscribe(Action<LogEvent> handler)
     {
         lock (gate)

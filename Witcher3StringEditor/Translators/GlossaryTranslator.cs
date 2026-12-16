@@ -15,48 +15,100 @@ namespace Witcher3StringEditor.Translators;
 /// </remarks>
 internal abstract class GlossaryTranslator : IGlossaryTranslator
 {
-    /// <inheritdoc />
+    /// <summary>
+    ///     Gets the display name of the translator
+    /// </summary>
     public abstract string Name { get; }
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Translates the specified text into the target language
+    /// </summary>
+    /// <param name="text">The text to translate</param>
+    /// <param name="toLanguage">The target language code</param>
+    /// <param name="fromLanguage">The optional source language code</param>
+    /// <returns>A task that represents the asynchronous translation operation</returns>
     public abstract Task<ITranslationResult> TranslateAsync(
         string text, string toLanguage, string? fromLanguage = null);
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Translates the specified text into the target language
+    /// </summary>
+    /// <param name="text">The text to translate</param>
+    /// <param name="toLanguage">The target language</param>
+    /// <param name="fromLanguage">The optional source language</param>
+    /// <returns>A task that represents the asynchronous translation operation</returns>
     public abstract Task<ITranslationResult> TranslateAsync(
         string text, ILanguage toLanguage, ILanguage? fromLanguage = null);
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Transliterates the specified text into the target language
+    /// </summary>
+    /// <param name="text">The text to transliterate</param>
+    /// <param name="toLanguage">The target language code</param>
+    /// <param name="fromLanguage">The optional source language code</param>
+    /// <returns>A task that represents the asynchronous transliteration operation</returns>
     public abstract Task<ITransliterationResult> TransliterateAsync(
         string text, string toLanguage, string? fromLanguage = null);
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Transliterates the specified text into the target language
+    /// </summary>
+    /// <param name="text">The text to transliterate</param>
+    /// <param name="toLanguage">The target language</param>
+    /// <param name="fromLanguage">The optional source language</param>
+    /// <returns>A task that represents the asynchronous transliteration operation</returns>
     public abstract Task<ITransliterationResult> TransliterateAsync(
         string text, ILanguage toLanguage, ILanguage? fromLanguage = null);
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Detects the language of the specified text
+    /// </summary>
+    /// <param name="text">The text whose language is to be detected</param>
+    /// <returns>A task that resolves to the detected language</returns>
     public abstract Task<ILanguage> DetectLanguageAsync(string text);
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Determines whether the translator supports the specified language
+    /// </summary>
+    /// <param name="language">The language code to check</param>
+    /// <returns>True when the language is supported, false otherwise</returns>
     public abstract bool IsLanguageSupported(string language);
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Determines whether the translator supports the specified language
+    /// </summary>
+    /// <param name="language">The language to check</param>
+    /// <returns>True when the language is supported, false otherwise</returns>
     public abstract bool IsLanguageSupported(ILanguage language);
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Determines whether glossary support is available for the given source language
+    /// </summary>
+    /// <param name="sourceLanguage">The source language of the text</param>
+    /// <returns>True when glossary support is available, false otherwise</returns>
     public bool IsGlossarySupported(CultureInfo sourceLanguage)
     {
         ArgumentNullException.ThrowIfNull(sourceLanguage);
         return SupportsGlossary(sourceLanguage);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Finds glossaries available for the given target language
+    /// </summary>
+    /// <param name="targetLanguage">The target language to match</param>
+    /// <returns>The available glossaries</returns>
     public abstract IEnumerable<GlossaryInfo> FindGlossaries(CultureInfo? targetLanguage);
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Selects the glossary to use for subsequent translations
+    /// </summary>
+    /// <param name="glossary">The glossary to use</param>
+    /// <returns>A task that represents the asynchronous selection operation</returns>
     public abstract Task UseGlossaryAsync(GlossaryInfo glossary);
 
-    /// <inheritdoc />
+    /// <summary>
+    ///     Disables glossary replacement for subsequent translations
+    /// </summary>
     public void ClearGlossary()
     {
         OnGlossaryCleared();
