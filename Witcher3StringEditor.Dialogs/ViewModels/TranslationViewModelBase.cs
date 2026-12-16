@@ -28,7 +28,7 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     private protected readonly IDialogService DialogService;
 
     /// <summary>
-    ///     The glossary-enabled translator, when the current translator supports glossaries
+    ///     The glossary-capable translator, when the current translator provides it
     /// </summary>
     private readonly IGlossaryTranslator? glossaryTranslator;
 

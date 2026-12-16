@@ -4,15 +4,13 @@ using Witcher3StringEditor.Contracts.Dictionaries;
 namespace Witcher3StringEditor.Services;
 
 /// <summary>
-///     A service that provides dictionary information and entries.
+///     A service that reads and manages local dictionary files.
 /// </summary>
 /// <param name="provider"></param>
 /// <param name="dictionaryManager"></param>
-/// <param name="dynamicDictionaryReplacer"></param>
 internal class DictionaryService(
     IDictionaryProvider provider,
-    IDictionaryManager dictionaryManager,
-    IDynamicDictionaryReplacer dynamicDictionaryReplacer)
+    IDictionaryManager dictionaryManager)
     : IDictionaryService
 {
     public Task<DictionaryInfo> GetDictionaryInfo(string filePath)
@@ -43,19 +41,5 @@ internal class DictionaryService(
     public IEnumerable<DictionaryInfo> Find(CultureInfo? language)
     {
         return dictionaryManager.Find(language);
-    }
-
-    public bool IsReady => dynamicDictionaryReplacer.IsReady;
-
-    public DictionaryInfo? CurrentDictionary => dynamicDictionaryReplacer.CurrentDictionary;
-
-    public async Task Bind(DictionaryInfo dictionary)
-    {
-        await dynamicDictionaryReplacer.Bind(dictionary);
-    }
-
-    public string Replace(string text)
-    {
-        return dynamicDictionaryReplacer.Replace(text);
     }
 }

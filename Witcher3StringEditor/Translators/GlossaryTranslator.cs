@@ -44,7 +44,18 @@ internal abstract class GlossaryTranslator : IGlossaryTranslator
     public abstract bool IsLanguageSupported(ILanguage language);
 
     /// <inheritdoc />
-    public abstract bool IsGlossarySupported(CultureInfo sourceLanguage);
+    public bool IsGlossarySupported(CultureInfo sourceLanguage)
+    {
+        ArgumentNullException.ThrowIfNull(sourceLanguage);
+        return SupportsGlossary(sourceLanguage);
+    }
+
+    /// <summary>
+    ///     Determines whether the concrete translator supports glossaries for the given source language.
+    /// </summary>
+    /// <param name="sourceLanguage">The validated source language</param>
+    /// <returns>True when glossary support is available, false otherwise</returns>
+    protected abstract bool SupportsGlossary(CultureInfo sourceLanguage);
 
     /// <inheritdoc />
     public abstract IEnumerable<DictionaryInfo> FindGlossaries(CultureInfo? targetLanguage);

@@ -1,9 +1,15 @@
-namespace Witcher3StringEditor.Contracts.Dictionaries;
+using Witcher3StringEditor.Contracts.Dictionaries;
+
+namespace Witcher3StringEditor.Translators;
 
 /// <summary>
 ///     A service that provides dynamic dictionary functionality.
 /// </summary>
-public interface IDynamicDictionaryReplacer
+/// <remarks>
+///     The replacement syntax is specific to Microsoft Translator. This service is an implementation detail of
+///     glossary support, not the glossary contract itself.
+/// </remarks>
+internal interface IDynamicDictionaryReplacer
 {
     /// <summary>
     ///     Indicates whether the service is ready to use.

@@ -7,13 +7,19 @@ using Witcher3StringEditor.Contracts.Dictionaries;
 namespace Witcher3StringEditor.Translators;
 
 /// <summary>
-///     A Microsoft translator that applies the selected local term glossary while translating.
+///     A Microsoft translator that supports glossaries through the local dynamic dictionary mechanism.
 /// </summary>
+/// <remarks>
+///     The dynamic dictionary is an implementation detail: local dictionary entries are converted into the
+///     Microsoft-specific markup before the text is sent to the translator.
+/// </remarks>
 /// <param name="microsoftTranslator">The translator that performs the actual translation</param>
-/// <param name="dictionaryService">The local dictionary service that supplies glossary replacements</param>
+/// <param name="dictionaryService">The service that reads and manages local dictionary files</param>
+/// <param name="dynamicDictionaryReplacer">The service that applies Microsoft dynamic dictionary markup</param>
 internal sealed class MicrosoftGlossaryTranslator(
     MicrosoftTranslator microsoftTranslator,
-    IDictionaryService dictionaryService) : GlossaryTranslator, IDisposable
+    IDictionaryService dictionaryService,
+    IDynamicDictionaryReplacer dynamicDictionaryReplacer) : GlossaryTranslator, IDisposable
 {
     private ITranslator Translator => microsoftTranslator;
 
@@ -69,9 +75,8 @@ internal sealed class MicrosoftGlossaryTranslator(
     }
 
     /// <inheritdoc />
-    public override bool IsGlossarySupported(CultureInfo sourceLanguage)
+    protected override bool SupportsGlossary(CultureInfo sourceLanguage)
     {
-        ArgumentNullException.ThrowIfNull(sourceLanguage);
         var englishName = CultureInfo.GetCultureInfo("en").Name;
         return sourceLanguage.Name == englishName || sourceLanguage.Parent.Name == englishName;
     }
@@ -85,10 +90,10 @@ internal sealed class MicrosoftGlossaryTranslator(
     /// <inheritdoc />
     public override async Task UseGlossaryAsync(DictionaryInfo glossary)
     {
-        if (!dictionaryService.IsReady || dictionaryService.CurrentDictionary != glossary)
-            await dictionaryService.Bind(glossary).ConfigureAwait(false);
+        if (!dynamicDictionaryReplacer.IsReady || dynamicDictionaryReplacer.CurrentDictionary != glossary)
+            await dynamicDictionaryReplacer.Bind(glossary).ConfigureAwait(false);
 
-        glossaryEnabled = dictionaryService.IsReady;
+        glossaryEnabled = dynamicDictionaryReplacer.IsReady;
     }
 
     /// <inheritdoc />
@@ -105,6 +110,8 @@ internal sealed class MicrosoftGlossaryTranslator(
 
     private string ApplyGlossary(string text)
     {
-        return glossaryEnabled && dictionaryService.IsReady ? dictionaryService.Replace(text) : text;
+        return glossaryEnabled && dynamicDictionaryReplacer.IsReady
+            ? dynamicDictionaryReplacer.Replace(text)
+            : text;
     }
 }

@@ -5,7 +5,7 @@ using NReco.Text;
 using Serilog;
 using Witcher3StringEditor.Contracts.Dictionaries;
 
-namespace Witcher3StringEditor.Services.Dictionary;
+namespace Witcher3StringEditor.Translators;
 
 /// <summary>
 ///     A service that provides dynamic dictionary functionality.
