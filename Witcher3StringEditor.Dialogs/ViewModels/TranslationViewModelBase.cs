@@ -295,7 +295,8 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     /// </summary>
     private void UpdateDictionaryAvailability()
     {
-        if (glossaryTranslator is null) return; // If glossaryTranslator is null, exit early
+        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
+        if (ToLanguage is null || glossaryTranslator is null) return; // Ignore callbacks raised before initialization completes
         IsDictionarySupported = IsDictionaryAvailable(); // Update dictionary availability
         if (!IsDictionarySupported) return; // If dictionary is not supported, exit early
         LoadDictionaries(); // Load dictionaries for the current language
