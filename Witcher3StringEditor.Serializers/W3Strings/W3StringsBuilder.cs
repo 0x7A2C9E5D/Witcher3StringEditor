@@ -125,15 +125,20 @@ internal static class W3StringsBuilder
     }
 
     /// <summary>
-    ///     Checks whether the items hold duplicate string ids.
+    ///     Checks whether the items hold duplicate string ids and logs each conflicting id.
     /// </summary>
     /// <param name="items">The items to check.</param>
     /// <returns>True when two items share a string id.</returns>
     private static bool HasDuplicateStrIds(IReadOnlyList<IW3StringItem> items)
     {
-        if (items.DistinctBy(x => x.StrId).Count() >= items.Count) return false;
-        Log.Error("The container has multiple items with the same string id");
-        return true;
+        var found = false;
+        foreach (var group in items.GroupBy(x => x.StrId).Where(g => g.Count() > 1))
+        {
+            found = true;
+            Log.Error("The container has multiple items with string ID {StringId}", group.Key);
+        }
+
+        return found;
     }
 
     /// <summary>
