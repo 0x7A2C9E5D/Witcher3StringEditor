@@ -8,6 +8,10 @@ namespace Witcher3StringEditor.Cluster;
 /// <summary>
 ///     Serializable payload of a recently opened file stored in the replicated log.
 /// </summary>
+/// <param name="FilePath">The path of the recently opened file</param>
+/// <param name="OpenedTime">The time the file was opened</param>
+/// <param name="IsMarked">Whether the entry is marked as a favorite</param>
+/// <param name="IsDeleted">Whether the entry is a tombstone</param>
 internal sealed record RecentFilePayload(
     string FilePath,
     DateTime OpenedTime,
@@ -17,6 +21,12 @@ internal sealed record RecentFilePayload(
 /// <summary>
 ///     Serializable payload of a backup record stored in the replicated log.
 /// </summary>
+/// <param name="FileName">The name of the backed-up file</param>
+/// <param name="Hash">The hash of the backed-up file</param>
+/// <param name="OriginPath">The original path of the backed-up file</param>
+/// <param name="BackupPath">The path of the backup file</param>
+/// <param name="BackupTime">The time the backup was created</param>
+/// <param name="IsDeleted">Whether the entry is a tombstone</param>
 internal sealed record BackupPayload(
     string FileName,
     string Hash,
@@ -28,6 +38,8 @@ internal sealed record BackupPayload(
 /// <summary>
 ///     Point-in-time view of the replicated records, keyed by normalized record keys.
 /// </summary>
+/// <param name="RecentFiles">The encoded recent file entries</param>
+/// <param name="Backups">The encoded backup entries</param>
 internal sealed record SharedRecordsSnapshot(
     IReadOnlyDictionary<string, string> RecentFiles,
     IReadOnlyDictionary<string, string> Backups);
@@ -36,17 +48,24 @@ internal sealed record SharedRecordsSnapshot(
 ///     A record mutation broadcast to the other application instances. Upserts and tombstones
 ///     share the same shape; tombstones carry an <c>IsDeleted</c> flag inside the encoded value.
 /// </summary>
+/// <param name="Key">The normalized key of the record</param>
+/// <param name="Value">The encoded record value</param>
+/// <param name="IsBackup">True for a backup record, false for a recent file</param>
 internal sealed record SharedRecordCommand(string Key, string Value, bool IsBackup);
 
 /// <summary>
 ///     Conflict resolution metadata of an encoded record.
 /// </summary>
+/// <param name="Timestamp">The business time of the record or its deletion</param>
+/// <param name="IsDeleted">Whether the record is a tombstone</param>
 internal readonly record struct SharedRecordVersion(long Timestamp, bool IsDeleted)
 {
     /// <summary>
     ///     Returns <see langword="true" /> when this version supersedes <paramref name="other" />.
     ///     A tombstone wins against a live record created at the same instant.
     /// </summary>
+    /// <param name="other">The version to compare against</param>
+    /// <returns>True when this version wins, false otherwise</returns>
     public bool Supersedes(SharedRecordVersion other)
     {
         return Timestamp > other.Timestamp || (Timestamp == other.Timestamp && IsDeleted && !other.IsDeleted);
@@ -62,22 +81,42 @@ internal static class SharedRecordCodec
     private const string RecentPrefix = "recent:";
     private const string BackupPrefix = "backup:";
 
+    /// <summary>
+    ///     Builds the normalized replication key for a recent file record.
+    /// </summary>
+    /// <param name="filePath">The path of the recently opened file</param>
+    /// <returns>The normalized recent file key</returns>
     public static string RecentKey(string filePath)
     {
         return RecentPrefix + filePath.Trim().ToLowerInvariant();
     }
 
+    /// <summary>
+    ///     Builds the normalized replication key for a backup record.
+    /// </summary>
+    /// <param name="backupPath">The path of the backup file</param>
+    /// <returns>The normalized backup key</returns>
     public static string BackupKey(string backupPath)
     {
         return BackupPrefix + backupPath.Trim().ToLowerInvariant();
     }
 
+    /// <summary>
+    ///     Encodes a recent file entry for replication.
+    /// </summary>
+    /// <param name="entry">The recent file entry to encode</param>
+    /// <returns>The serialized recent file payload</returns>
     public static string EncodeRecent(IRecentFileEntry entry)
     {
         return JsonSerializer.Serialize(new RecentFilePayload(
             entry.FilePath, entry.OpenedTime, entry.IsMarked));
     }
 
+    /// <summary>
+    ///     Encodes a backup entry for replication.
+    /// </summary>
+    /// <param name="item">The backup item to encode</param>
+    /// <returns>The serialized backup payload</returns>
     public static string EncodeBackup(IBackupItem item)
     {
         return JsonSerializer.Serialize(new BackupPayload(
@@ -88,6 +127,8 @@ internal static class SharedRecordCodec
     ///     Tombstone for a deleted recent file. Kept as a normal value so late joiners
     ///     receive a versioned deletion instead of re-seeding a stale record from disk.
     /// </summary>
+    /// <param name="filePath">The path of the deleted recent file</param>
+    /// <returns>The serialized tombstone payload</returns>
     public static string EncodeDeletedRecent(string filePath)
     {
         return JsonSerializer.Serialize(new RecentFilePayload(
@@ -97,17 +138,29 @@ internal static class SharedRecordCodec
     /// <summary>
     ///     Tombstone for a deleted backup record.
     /// </summary>
+    /// <param name="item">The backup item that was deleted</param>
+    /// <returns>The serialized tombstone payload</returns>
     public static string EncodeDeletedBackup(IBackupItem item)
     {
         return JsonSerializer.Serialize(new BackupPayload(
             item.FileName, item.Hash, item.OrginPath, item.BackupPath, DateTime.UtcNow, true));
     }
 
+    /// <summary>
+    ///     Decodes a replicated recent file payload.
+    /// </summary>
+    /// <param name="value">The serialized payload</param>
+    /// <returns>The decoded payload, or null when it could not be read</returns>
     public static RecentFilePayload? DecodeRecent(string value)
     {
         return TryDecode<RecentFilePayload>(value);
     }
 
+    /// <summary>
+    ///     Decodes a replicated backup payload.
+    /// </summary>
+    /// <param name="value">The serialized payload</param>
+    /// <returns>The decoded payload, or null when it could not be read</returns>
     public static BackupPayload? DecodeBackup(string value)
     {
         return TryDecode<BackupPayload>(value);
@@ -117,6 +170,9 @@ internal static class SharedRecordCodec
     ///     Conflict resolution version: the business time for live records and the deletion
     ///     time for tombstones.
     /// </summary>
+    /// <param name="isBackup">True for a backup record, false for a recent file</param>
+    /// <param name="value">The encoded record value</param>
+    /// <returns>The conflict resolution metadata of the record</returns>
     public static SharedRecordVersion GetVersion(bool isBackup, string value)
     {
         if (isBackup)
@@ -133,6 +189,12 @@ internal static class SharedRecordCodec
             : new SharedRecordVersion(recent.OpenedTime.ToUniversalTime().Ticks, recent.IsDeleted);
     }
 
+    /// <summary>
+    ///     Deserializes a replicated payload, ignoring values that cannot be read.
+    /// </summary>
+    /// <typeparam name="T">The payload type to decode</typeparam>
+    /// <param name="value">The serialized payload</param>
+    /// <returns>The decoded payload, or the default value when it could not be read</returns>
     private static T? TryDecode<T>(string value)
     {
         try

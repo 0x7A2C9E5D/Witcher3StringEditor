@@ -24,10 +24,21 @@ internal interface IClusterLeadership
 /// </summary>
 internal sealed class ClusterLeadership : IClusterLeadership
 {
+    /// <summary>
+    ///     Resolves the current leadership from the attached cluster runtime
+    /// </summary>
     private volatile Func<bool>? leaderResolver;
 
+    /// <summary>
+    ///     Gets a value indicating whether this instance currently owns the shared resources.
+    ///     Without a running cluster the instance is on its own and remains the owner.
+    /// </summary>
     public bool IsLeader => leaderResolver?.Invoke() ?? true;
 
+    /// <summary>
+    ///     Registers the resolver that reports the role of the cluster runtime on demand.
+    /// </summary>
+    /// <param name="isLeader">Returns true when this instance is the Raft leader</param>
     public void Attach(Func<bool> isLeader)
     {
         leaderResolver = isLeader;

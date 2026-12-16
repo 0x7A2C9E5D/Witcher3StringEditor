@@ -15,26 +15,70 @@ namespace Witcher3StringEditor.Cluster;
 /// </summary>
 internal interface ISharedRecordsCoordinator
 {
+    /// <summary>
+    ///     Gets the recent file entries shown in the application.
+    /// </summary>
     ObservableCollection<IRecentFileEntry> RecentItems { get; }
 
+    /// <summary>
+    ///     Gets the backup entries shown in the application.
+    /// </summary>
     ObservableCollection<IBackupItem> BackupItems { get; }
 
+    /// <summary>
+    ///     Creates a point-in-time view of the current shared records.
+    /// </summary>
+    /// <returns>The encoded recent file and backup records</returns>
     SharedRecordsSnapshot CreateCurrentSnapshot();
 
+    /// <summary>
+    ///     Registers the publisher that receives local record mutations.
+    /// </summary>
+    /// <param name="publisher">The publisher to receive local mutations</param>
     void AttachPublisher(ISharedRecordPublisher publisher);
 
+    /// <summary>
+    ///     Adds or updates a recent file entry.
+    /// </summary>
+    /// <param name="filePath">The path of the recently opened file</param>
+    /// <param name="openedTime">The time the file was opened</param>
     void UpsertRecentFile(string filePath, DateTime openedTime);
 
+    /// <summary>
+    ///     Deletes a recent file entry and replicates its tombstone.
+    /// </summary>
+    /// <param name="entry">The recent file entry to delete</param>
     void DeleteRecentFile(IRecentFileEntry entry);
 
+    /// <summary>
+    ///     Adds or updates a backup entry.
+    /// </summary>
+    /// <param name="item">The backup item to store</param>
     void UpsertBackup(IBackupItem item);
 
+    /// <summary>
+    ///     Deletes a backup entry and replicates its tombstone.
+    /// </summary>
+    /// <param name="item">The backup item to delete</param>
     void DeleteBackup(IBackupItem item);
 
+    /// <summary>
+    ///     Applies a replicated snapshot to the settings collections.
+    /// </summary>
+    /// <param name="snapshot">The replicated shared records snapshot</param>
     void ApplySnapshot(SharedRecordsSnapshot snapshot);
 
+    /// <summary>
+    ///     Marks a replicated mutation as committed.
+    /// </summary>
+    /// <param name="key">The normalized key of the committed record</param>
     void NotifyUpdateCompleted(string key);
 
+    /// <summary>
+    ///     Waits until all pending local mutations have been committed.
+    /// </summary>
+    /// <param name="timeout">The maximum time to wait</param>
+    /// <returns>A task that completes when pending mutations are committed or the timeout elapses</returns>
     Task FlushAsync(TimeSpan timeout);
 }
 
@@ -43,6 +87,9 @@ internal interface ISharedRecordsCoordinator
 ///     immediately and are handed to the publisher; replicated snapshots are materialized
 ///     idempotently on the UI thread.
 /// </summary>
+/// <param name="appSettings">The application settings that own the visible collections</param>
+/// <param name="settingsPersistence">The service that persists the settings file</param>
+/// <param name="leadership">The process-wide leadership state</param>
 internal sealed class SharedRecordsCoordinator(
     IAppSettings appSettings,
     ISettingsPersistenceService settingsPersistence,
@@ -58,15 +105,29 @@ internal sealed class SharedRecordsCoordinator(
     private ISharedRecordPublisher? recordPublisher;
     private CancellationTokenSource? saveDebounceSource;
 
+    /// <summary>
+    ///     Gets the recent file entries shown in the application.
+    /// </summary>
     public ObservableCollection<IRecentFileEntry> RecentItems => appSettings.RecentItems;
 
+    /// <summary>
+    ///     Gets the backup entries shown in the application.
+    /// </summary>
     public ObservableCollection<IBackupItem> BackupItems => appSettings.BackupItems;
 
+    /// <summary>
+    ///     Registers the publisher that receives local record mutations.
+    /// </summary>
+    /// <param name="publisher">The publisher to receive local mutations</param>
     public void AttachPublisher(ISharedRecordPublisher publisher)
     {
         Volatile.Write(ref recordPublisher, publisher);
     }
 
+    /// <summary>
+    ///     Creates a point-in-time view of the current shared records.
+    /// </summary>
+    /// <returns>The encoded recent file and backup records</returns>
     public SharedRecordsSnapshot CreateCurrentSnapshot()
     {
         var recent = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -83,6 +144,11 @@ internal sealed class SharedRecordsCoordinator(
         return new SharedRecordsSnapshot(recent, backups);
     }
 
+    /// <summary>
+    ///     Adds or updates a recent file entry.
+    /// </summary>
+    /// <param name="filePath">The path of the recently opened file</param>
+    /// <param name="openedTime">The time the file was opened</param>
     public void UpsertRecentFile(string filePath, DateTime openedTime)
     {
         var value = string.Empty;
@@ -107,6 +173,10 @@ internal sealed class SharedRecordsCoordinator(
         ScheduleSave();
     }
 
+    /// <summary>
+    ///     Deletes a recent file entry and replicates its tombstone.
+    /// </summary>
+    /// <param name="entry">The recent file entry to delete</param>
     public void DeleteRecentFile(IRecentFileEntry entry)
     {
         InvokeOnUiThread(() => RecentItems.Remove(entry));
@@ -116,6 +186,10 @@ internal sealed class SharedRecordsCoordinator(
         ScheduleSave();
     }
 
+    /// <summary>
+    ///     Adds or updates a backup entry.
+    /// </summary>
+    /// <param name="item">The backup item to store</param>
     public void UpsertBackup(IBackupItem item)
     {
         InvokeOnUiThread(() =>
@@ -138,6 +212,10 @@ internal sealed class SharedRecordsCoordinator(
         ScheduleSave();
     }
 
+    /// <summary>
+    ///     Deletes a backup entry and replicates its tombstone.
+    /// </summary>
+    /// <param name="item">The backup item to delete</param>
     public void DeleteBackup(IBackupItem item)
     {
         InvokeOnUiThread(() =>
@@ -156,6 +234,7 @@ internal sealed class SharedRecordsCoordinator(
     ///     Materializes the replicated state on the UI thread. Keys with a local write that has
     ///     not reached the log yet are kept, because the snapshot may still be one step behind.
     /// </summary>
+    /// <param name="snapshot">The replicated shared records snapshot</param>
     public void ApplySnapshot(SharedRecordsSnapshot snapshot)
     {
         InvokeOnUiThread(() =>
@@ -166,6 +245,10 @@ internal sealed class SharedRecordsCoordinator(
         ScheduleSave();
     }
 
+    /// <summary>
+    ///     Marks a replicated mutation as committed.
+    /// </summary>
+    /// <param name="key">The normalized key of the committed record</param>
     public void NotifyUpdateCompleted(string key)
     {
         lock (pendingKeys)
@@ -189,6 +272,11 @@ internal sealed class SharedRecordsCoordinator(
         }
     }
 
+    /// <summary>
+    ///     Waits until all pending local mutations have been committed.
+    /// </summary>
+    /// <param name="timeout">The maximum time to wait</param>
+    /// <returns>A task that completes when pending mutations are committed or the timeout elapses</returns>
     public Task FlushAsync(TimeSpan timeout)
     {
         if (Volatile.Read(ref pendingWrites) <= 0) return Task.CompletedTask;
@@ -208,6 +296,7 @@ internal sealed class SharedRecordsCoordinator(
     ///     untouched: the replicated state keeps tombstones forever, so an absent key means this
     ///     instance simply has not received it yet, not that the record was deleted.
     /// </summary>
+    /// <param name="snapshot">The encoded recent file records from the replicated snapshot</param>
     private void MaterializeRecent(IReadOnlyDictionary<string, string> snapshot)
     {
         foreach (var pair in snapshot)
@@ -239,6 +328,10 @@ internal sealed class SharedRecordsCoordinator(
         }
     }
 
+    /// <summary>
+    ///     Applies the replicated backup records to the visible backup collection.
+    /// </summary>
+    /// <param name="snapshot">The encoded backup records from the replicated snapshot</param>
     private void MaterializeBackups(IReadOnlyDictionary<string, string> snapshot)
     {
         foreach (var pair in snapshot)
@@ -300,6 +393,9 @@ internal sealed class SharedRecordsCoordinator(
         }, source.Token);
     }
 
+    /// <summary>
+    ///     Persists the shared settings from the leader when the records actually changed.
+    /// </summary>
     private void SaveSettings()
     {
         if (!leadership.IsLeader) return; // A follower never writes the shared settings file
@@ -319,6 +415,10 @@ internal sealed class SharedRecordsCoordinator(
         }
     }
 
+    /// <summary>
+    ///     Builds a signature of the current shared records to detect redundant saves.
+    /// </summary>
+    /// <returns>A deterministic signature of the recent file and backup collections</returns>
     private string CreateSignature()
     {
         var builder = new StringBuilder();
@@ -331,6 +431,10 @@ internal sealed class SharedRecordsCoordinator(
         return builder.ToString();
     }
 
+    /// <summary>
+    ///     Hands a local mutation to the publisher and tracks it until it is committed.
+    /// </summary>
+    /// <param name="command">The record mutation to publish</param>
     private void Publish(SharedRecordCommand command)
     {
         var target = Volatile.Read(ref recordPublisher);
@@ -344,6 +448,10 @@ internal sealed class SharedRecordsCoordinator(
         target.Publish(command);
     }
 
+    /// <summary>
+    ///     Runs an action on the UI thread, or immediately when no dispatcher is available.
+    /// </summary>
+    /// <param name="action">The action to run</param>
     private static void InvokeOnUiThread(Action action)
     {
         var dispatcher = Application.Current?.Dispatcher;

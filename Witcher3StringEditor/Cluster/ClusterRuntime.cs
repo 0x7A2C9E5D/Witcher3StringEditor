@@ -10,8 +10,15 @@ namespace Witcher3StringEditor.Cluster;
 /// </summary>
 internal interface IClusterRuntime
 {
+    /// <summary>
+    ///     Starts the local cluster and begins replicating shared records.
+    /// </summary>
     void Start();
 
+    /// <summary>
+    ///     Flushes pending records and stops the local cluster.
+    /// </summary>
+    /// <returns>A task that represents the asynchronous stop operation</returns>
     Task StopAsync();
 }
 
@@ -19,6 +26,9 @@ internal interface IClusterRuntime
 ///     Composes the Raft node host, record replicator and membership manager into one runtime.
 ///     Orchestration only: each concern lives in its own component.
 /// </summary>
+/// <param name="state">The coordinator that owns the replicated shared records</param>
+/// <param name="registry">The registry of live application instances</param>
+/// <param name="leadership">The process-wide leadership state</param>
 internal sealed class ClusterRuntime(
     ISharedRecordsCoordinator state,
     IInstanceRegistry registry,
@@ -31,6 +41,9 @@ internal sealed class ClusterRuntime(
     private ClusterMembership? membership;
     private RecordReplicator? replicator;
 
+    /// <summary>
+    ///     Starts the local cluster and begins replicating shared records.
+    /// </summary>
     public void Start()
     {
         instanceId = Guid.NewGuid();
@@ -66,6 +79,10 @@ internal sealed class ClusterRuntime(
         _ = Task.Run(() => RunAsync(coldStart, token), token);
     }
 
+    /// <summary>
+    ///     Flushes pending records and stops the local cluster.
+    /// </summary>
+    /// <returns>A task that represents the asynchronous stop operation</returns>
     public async Task StopAsync()
     {
         try
@@ -88,6 +105,9 @@ internal sealed class ClusterRuntime(
         lifetime = null;
     }
 
+    /// <summary>
+    ///     Releases the lifetime and replication resources owned by the runtime.
+    /// </summary>
     public void Dispose()
     {
         lifetime?.Dispose();
@@ -99,11 +119,17 @@ internal sealed class ClusterRuntime(
     /// <summary>
     ///     Queues a local record mutation for replication.
     /// </summary>
+    /// <param name="command">The record mutation to replicate</param>
     public void Publish(SharedRecordCommand command)
     {
         replicator?.Publish(command);
     }
 
+    /// <summary>
+    ///     Starts the Raft node and runs the replication and membership loops until canceled.
+    /// </summary>
+    /// <param name="coldStart">True when this instance bootstraps a new cluster</param>
+    /// <param name="token">Token that signals runtime shutdown</param>
     private async Task RunAsync(bool coldStart, CancellationToken token)
     {
         try
@@ -128,6 +154,11 @@ internal sealed class ClusterRuntime(
         }
     }
 
+    /// <summary>
+    ///     Starts the Raft node, publishes the current records and registers the reachable address.
+    /// </summary>
+    /// <param name="coldStart">True when this instance bootstraps a new cluster</param>
+    /// <param name="token">Token that signals runtime shutdown</param>
     private async Task StartCoreAsync(bool coldStart, CancellationToken token)
     {
         await host.StartAsync(instanceId, localEndpoint!, coldStart, token).ConfigureAwait(false);
@@ -139,6 +170,11 @@ internal sealed class ClusterRuntime(
             instanceId, host.GetLocalAddress(), coldStart);
     }
 
+    /// <summary>
+    ///     Tracks leadership changes and re-publishes local records after joining a remote leader.
+    /// </summary>
+    /// <param name="sender">The cluster whose leadership changed</param>
+    /// <param name="leader">The new leader, or null when no leader is available</param>
     private void OnLeaderChanged(ICluster sender, IClusterMember? leader)
     {
         membership?.RecordLeaderSeen(leader);
@@ -167,6 +203,10 @@ internal sealed class ClusterRuntime(
         }, token);
     }
 
+    /// <summary>
+    ///     Applies a replicated snapshot to the shared record coordinator on the UI thread.
+    /// </summary>
+    /// <param name="snapshot">The replicated snapshot to apply</param>
     private void OnSnapshotProduced(SharedRecordsSnapshot snapshot)
     {
         try
@@ -179,6 +219,10 @@ internal sealed class ClusterRuntime(
         }
     }
 
+    /// <summary>
+    ///     Restarts this node as a standalone cluster after it becomes isolated from the leader.
+    /// </summary>
+    /// <returns>A task that represents the asynchronous restart operation</returns>
     private async Task RestartAsStandaloneAsync()
     {
         await host.StopAsync().ConfigureAwait(false);
@@ -189,6 +233,10 @@ internal sealed class ClusterRuntime(
         registry.Register(instanceId, host.GetLocalAddress());
     }
 
+    /// <summary>
+    ///     Reserves a free loopback endpoint for the local Raft node.
+    /// </summary>
+    /// <returns>The reserved loopback endpoint</returns>
     private static IPEndPoint ReserveLoopbackEndpoint()
     {
         using var listener = new TcpListener(IPAddress.Loopback, 0);

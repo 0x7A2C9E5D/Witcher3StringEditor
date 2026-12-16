@@ -12,11 +12,24 @@ namespace Witcher3StringEditor.Cluster;
 ///     persists them as a snapshot. Every mutation is resolved with last-writer-wins, so the
 ///     state converges even when the same record is changed on different instances.
 /// </summary>
+/// <param name="location">The directory that stores state machine snapshots</param>
 internal sealed class SharedRecordsStateMachine(DirectoryInfo location) : SimpleStateMachine(location)
 {
     private const int SnapshotInterval = 256;
+
+    /// <summary>
+    ///     The encoded backup records, keyed by normalized record key
+    /// </summary>
     private readonly Dictionary<string, string> backups = new(StringComparer.Ordinal);
+
+    /// <summary>
+    ///     The encoded recent file records, keyed by normalized record key
+    /// </summary>
     private readonly Dictionary<string, string> recent = new(StringComparer.Ordinal);
+
+    /// <summary>
+    ///     Guards the replicated maps while they are read or mutated
+    /// </summary>
     private readonly Lock sync = new();
 
     /// <summary>
@@ -24,6 +37,10 @@ internal sealed class SharedRecordsStateMachine(DirectoryInfo location) : Simple
     /// </summary>
     public event Action<SharedRecordsSnapshot>? SnapshotProduced;
 
+    /// <summary>
+    ///     Captures a consistent copy of the current replicated state.
+    /// </summary>
+    /// <returns>The recent file and backup maps</returns>
     private SharedRecordsSnapshot CreateSnapshot()
     {
         lock (sync)
@@ -42,6 +59,12 @@ internal sealed class SharedRecordsStateMachine(DirectoryInfo location) : Simple
         RaiseSnapshotProduced(CreateSnapshot());
     }
 
+    /// <summary>
+    ///     Restores the replicated maps from a persisted snapshot file.
+    /// </summary>
+    /// <param name="snapshotFile">The snapshot file to read</param>
+    /// <param name="token">Token that signals the operation should be canceled</param>
+    /// <returns>A completed task when the restore attempt finishes</returns>
     protected override ValueTask RestoreAsync(FileInfo snapshotFile, CancellationToken token)
     {
         try
@@ -65,6 +88,12 @@ internal sealed class SharedRecordsStateMachine(DirectoryInfo location) : Simple
         return ValueTask.CompletedTask;
     }
 
+    /// <summary>
+    ///     Serializes the current replicated maps into a snapshot stream.
+    /// </summary>
+    /// <param name="writer">The writer that receives the snapshot payload</param>
+    /// <param name="token">Token that signals the operation should be canceled</param>
+    /// <returns>A task that represents the asynchronous persist operation</returns>
     protected override ValueTask PersistAsync(IAsyncBinaryWriter writer, CancellationToken token)
     {
         SnapshotDocument document;
@@ -79,6 +108,12 @@ internal sealed class SharedRecordsStateMachine(DirectoryInfo location) : Simple
         return writer.WriteAsync(payload, null, token);
     }
 
+    /// <summary>
+    ///     Applies one replicated command to the appropriate record map.
+    /// </summary>
+    /// <param name="entry">The replicated log entry to apply</param>
+    /// <param name="token">Token that signals the operation should be canceled</param>
+    /// <returns>True when a new snapshot should be taken, false otherwise</returns>
     protected override ValueTask<bool> ApplyAsync(LogEntry entry, CancellationToken token)
     {
         // Raft appends an empty entry when a new leader takes over and configuration entries
@@ -113,6 +148,12 @@ internal sealed class SharedRecordsStateMachine(DirectoryInfo location) : Simple
         return new ValueTask<bool>(entry.Index % SnapshotInterval == 0L);
     }
 
+    /// <summary>
+    ///     Applies one command to a replicated map using last-writer-wins resolution.
+    /// </summary>
+    /// <param name="map">The map holding records of the same kind</param>
+    /// <param name="command">The replicated record mutation</param>
+    /// <returns>True when the map changed, false when the incoming value was stale</returns>
     private static bool ApplyTo(Dictionary<string, string> map, SharedRecordCommand command)
     {
         if (!map.TryGetValue(command.Key, out var current))
@@ -129,6 +170,10 @@ internal sealed class SharedRecordsStateMachine(DirectoryInfo location) : Simple
         return true;
     }
 
+    /// <summary>
+    ///     Notifies subscribers that the replicated state changed, isolating them from handler failures.
+    /// </summary>
+    /// <param name="snapshot">The updated shared records snapshot</param>
     private void RaiseSnapshotProduced(SharedRecordsSnapshot snapshot)
     {
         try
@@ -141,6 +186,11 @@ internal sealed class SharedRecordsStateMachine(DirectoryInfo location) : Simple
         }
     }
 
+    /// <summary>
+    ///     Serializable form of the replicated maps persisted in a snapshot.
+    /// </summary>
+    /// <param name="RecentFiles">The encoded recent file records</param>
+    /// <param name="Backups">The encoded backup records</param>
     private sealed record SnapshotDocument(
         Dictionary<string, string> RecentFiles,
         Dictionary<string, string> Backups);

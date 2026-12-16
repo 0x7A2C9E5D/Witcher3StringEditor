@@ -14,6 +14,9 @@ namespace Witcher3StringEditor.Cluster;
 ///     a follower forwards mutations to the leader over a local named pipe because Raft writes
 ///     are leader-only.
 /// </summary>
+/// <param name="getNode">Returns the local Raft node, or null before it has started</param>
+/// <param name="resolveEndpointOwner">Resolves the instance that hosts a Raft endpoint</param>
+/// <param name="refreshPeers">Refreshes the known live instances</param>
 internal sealed class RecordReplicator(
     Func<RaftCluster?> getNode,
     Func<string, Guid?> resolveEndpointOwner,
@@ -25,6 +28,9 @@ internal sealed class RecordReplicator(
     private readonly SemaphoreSlim publishSignal = new(0, int.MaxValue);
     private Guid instanceId = Guid.Empty;
 
+    /// <summary>
+    ///     Releases the semaphore used to signal queued mutations.
+    /// </summary>
     public void Dispose()
     {
         publishSignal.Dispose();
@@ -33,6 +39,7 @@ internal sealed class RecordReplicator(
     /// <summary>
     ///     Sets the instance identifier used to derive the named pipe endpoint.
     /// </summary>
+    /// <param name="id">The identifier of the current instance</param>
     public void Attach(Guid id)
     {
         instanceId = id;
@@ -41,6 +48,7 @@ internal sealed class RecordReplicator(
     /// <summary>
     ///     Queues a single mutation for replication.
     /// </summary>
+    /// <param name="command">The record mutation to replicate</param>
     public void Publish(SharedRecordCommand command)
     {
         pending[command.Key] = command;
@@ -50,6 +58,7 @@ internal sealed class RecordReplicator(
     /// <summary>
     ///     Queues a full snapshot, replacing stale pending entries with current values.
     /// </summary>
+    /// <param name="snapshot">The point-in-time view of all replicated records</param>
     public void PublishAll(SharedRecordsSnapshot snapshot)
     {
         foreach (var pair in snapshot.RecentFiles)
@@ -62,6 +71,9 @@ internal sealed class RecordReplicator(
     /// <summary>
     ///     Drains queued mutations until canceled. Failed writes stay queued for the next tick.
     /// </summary>
+    /// <param name="onCommitted">Called for every key whose mutation was committed</param>
+    /// <param name="token">Token that signals the publishing loop should stop</param>
+    /// <returns>A task that represents the asynchronous publishing loop</returns>
     public async Task RunPublishLoopAsync(Action<string> onCommitted, CancellationToken token)
     {
         while (!token.IsCancellationRequested)
@@ -94,6 +106,8 @@ internal sealed class RecordReplicator(
     /// <summary>
     ///     Serves mutations forwarded by follower instances to this (leader) node.
     /// </summary>
+    /// <param name="token">Token that signals the pipe server should stop</param>
+    /// <returns>A task that represents the asynchronous pipe server loop</returns>
     public async Task RunPipeServerAsync(CancellationToken token)
     {
         var name = PipeName(instanceId);
@@ -122,6 +136,12 @@ internal sealed class RecordReplicator(
         }
     }
 
+    /// <summary>
+    ///     Replicates a command locally when this node is the leader, or forwards it otherwise.
+    /// </summary>
+    /// <param name="command">The record mutation to replicate</param>
+    /// <param name="token">Token that signals the operation should be canceled</param>
+    /// <returns>True when the command was committed by the leader, false otherwise</returns>
     private async Task<bool> TryPublishAsync(SharedRecordCommand command, CancellationToken token)
     {
         var node = getNode();
@@ -151,6 +171,13 @@ internal sealed class RecordReplicator(
         }
     }
 
+    /// <summary>
+    ///     Forwards a command to the leader through the pipe of the instance that hosts it.
+    /// </summary>
+    /// <param name="node">The local Raft cluster node</param>
+    /// <param name="payload">The serialized record mutation</param>
+    /// <param name="token">Token that signals the operation should be canceled</param>
+    /// <returns>True when the leader acknowledged the command, false otherwise</returns>
     private async Task<bool> ForwardToLeaderAsync(
         IRaftCluster node, ReadOnlyMemory<byte> payload, CancellationToken token)
     {
@@ -169,6 +196,13 @@ internal sealed class RecordReplicator(
         return ownerId is { } id && await SendToPipeAsync(id, payload, token).ConfigureAwait(false);
     }
 
+    /// <summary>
+    ///     Sends a serialized command to another instance and waits for its acknowledgement.
+    /// </summary>
+    /// <param name="target">The identifier of the target instance</param>
+    /// <param name="payload">The serialized record mutation</param>
+    /// <param name="token">Token that signals the operation should be canceled</param>
+    /// <returns>True when the target acknowledged the command, false otherwise</returns>
     private static async Task<bool> SendToPipeAsync(
         Guid target, ReadOnlyMemory<byte> payload, CancellationToken token)
     {
@@ -198,6 +232,11 @@ internal sealed class RecordReplicator(
         }
     }
 
+    /// <summary>
+    ///     Reads one forwarded command, commits it locally and writes the acknowledgement.
+    /// </summary>
+    /// <param name="server">The connected named pipe stream</param>
+    /// <param name="token">Token that signals the operation should be canceled</param>
     private async Task HandleForwarderAsync(NamedPipeServerStream server, CancellationToken token)
     {
         await using (server)
@@ -235,6 +274,9 @@ internal sealed class RecordReplicator(
     /// <summary>
     ///     Commits a command forwarded by a follower, or reports that this node cannot commit it.
     /// </summary>
+    /// <param name="command">The forwarded record mutation, or null when it could not be parsed</param>
+    /// <param name="token">Token that signals the operation should be canceled</param>
+    /// <returns>True when the command was replicated, false otherwise</returns>
     private async Task<bool> TryCommitAsync(SharedRecordCommand? command, CancellationToken token)
     {
         var node = getNode();
@@ -245,6 +287,11 @@ internal sealed class RecordReplicator(
         return true;
     }
 
+    /// <summary>
+    ///     Builds the named pipe address for one application instance and build flavor.
+    /// </summary>
+    /// <param name="id">The identifier of the target instance</param>
+    /// <returns>The named pipe address used for record forwarding</returns>
     private static string PipeName(Guid id)
     {
         return $"{PipePrefix}.{(DebugHelper.IsDebug ? "Debug" : "Release")}.{id:N}";

@@ -9,6 +9,10 @@ namespace Witcher3StringEditor.Cluster;
 /// <summary>
 ///     Metadata describing one running instance of the application.
 /// </summary>
+/// <param name="InstanceId">The unique identifier of the instance</param>
+/// <param name="Address">The endpoint peers use to reach the instance</param>
+/// <param name="ProcessId">The operating-system process identifier</param>
+/// <param name="UpdatedAtUtc">The time of the last registration heartbeat</param>
 internal sealed record InstanceRegistration(
     Guid InstanceId,
     string Address,
@@ -24,16 +28,20 @@ internal interface IInstanceRegistry : IDisposable
     /// <summary>
     ///     Registers the current instance under the address peers use to reach it.
     /// </summary>
+    /// <param name="instanceId">The unique identifier of the instance</param>
+    /// <param name="address">The endpoint peers use to reach the instance</param>
     void Register(Guid instanceId, string address);
 
     /// <summary>
     ///     Returns the live registrations and prunes entries whose process no longer exists.
     /// </summary>
+    /// <returns>The live instance registrations</returns>
     IReadOnlyList<InstanceRegistration> GetLiveInstances();
 
     /// <summary>
     ///     Removes the current instance from the registry.
     /// </summary>
+    /// <param name="instanceId">The unique identifier of the instance</param>
     void Unregister(Guid instanceId);
 }
 
@@ -66,6 +74,8 @@ internal sealed class InstanceRegistry : IInstanceRegistry
     ///     Registers the current instance. The address is the named pipe through which peers
     ///     exchange shared records.
     /// </summary>
+    /// <param name="instanceId">The unique identifier of the instance</param>
+    /// <param name="address">The endpoint peers use to reach the instance</param>
     public void Register(Guid instanceId, string address)
     {
         Directory.CreateDirectory(AppPaths.ClusterRegistryDirectory);
@@ -87,6 +97,7 @@ internal sealed class InstanceRegistry : IInstanceRegistry
     /// <summary>
     ///     Returns the live registrations and prunes entries whose process no longer exists.
     /// </summary>
+    /// <returns>The live instance registrations</returns>
     public IReadOnlyList<InstanceRegistration> GetLiveInstances()
     {
         if (!File.Exists(filePath)) return [];
@@ -105,6 +116,7 @@ internal sealed class InstanceRegistry : IInstanceRegistry
     /// <summary>
     ///     Removes the current instance from the registry.
     /// </summary>
+    /// <param name="instanceId">The unique identifier of the instance</param>
     public void Unregister(Guid instanceId)
     {
         StopHeartbeat();
@@ -123,17 +135,25 @@ internal sealed class InstanceRegistry : IInstanceRegistry
     ///     Refreshes the registration while the instance runs, so another launch does not
     ///     treat a long-running instance as stale and self-join a separate cluster.
     /// </summary>
+    /// <param name="instanceId">The unique identifier of the instance</param>
     private void StartHeartbeat(Guid instanceId)
     {
         StopHeartbeat();
         heartbeat = new Timer(_ => Heartbeat(instanceId), null, HeartbeatInterval, HeartbeatInterval);
     }
 
+    /// <summary>
+    ///     Stops and releases the heartbeat timer.
+    /// </summary>
     private void StopHeartbeat()
     {
         Interlocked.Exchange(ref heartbeat, null)?.Dispose();
     }
 
+    /// <summary>
+    ///     Refreshes the timestamp of one registration under the cross-process lock.
+    /// </summary>
+    /// <param name="instanceId">The unique identifier of the instance to refresh</param>
     private void Heartbeat(Guid instanceId)
     {
         if (!File.Exists(filePath)) return;
@@ -153,6 +173,8 @@ internal sealed class InstanceRegistry : IInstanceRegistry
     /// <summary>
     ///     Runs a registry mutation while holding the cross-process lock, and reports whether it ran.
     /// </summary>
+    /// <param name="operation">The mutation to run under the lock</param>
+    /// <returns>True when the lock was acquired and the mutation completed, false otherwise</returns>
     private bool WithMutexLock(Func<bool> operation)
     {
         using var mutex = new Mutex(false, mutexName);
@@ -179,6 +201,7 @@ internal sealed class InstanceRegistry : IInstanceRegistry
     /// <summary>
     ///     Reads the registry, or returns null when it exists but cannot be read.
     /// </summary>
+    /// <returns>The registrations read from disk, or null when the file could not be read</returns>
     private List<InstanceRegistration>? Load()
     {
         try
@@ -197,6 +220,8 @@ internal sealed class InstanceRegistry : IInstanceRegistry
     /// <summary>
     ///     Writes the registry, or returns false when it could not be persisted.
     /// </summary>
+    /// <param name="registrations">The registrations to persist</param>
+    /// <returns>True when the registry was written, false otherwise</returns>
     private bool Save(IReadOnlyCollection<InstanceRegistration> registrations)
     {
         try
@@ -213,6 +238,11 @@ internal sealed class InstanceRegistry : IInstanceRegistry
         }
     }
 
+    /// <summary>
+    ///     Determines whether a registration is recent enough and its process is still running.
+    /// </summary>
+    /// <param name="registration">The registration to check</param>
+    /// <returns>True when the corresponding instance is live, false otherwise</returns>
     private static bool IsAlive(InstanceRegistration registration)
     {
         if (DateTime.UtcNow - registration.UpdatedAtUtc > StaleAfter) return false;

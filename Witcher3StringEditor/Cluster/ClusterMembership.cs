@@ -12,6 +12,11 @@ namespace Witcher3StringEditor.Cluster;
 ///     Keeps the Raft membership in sync with the live instance registry and self-heals a node
 ///     left without a leader.
 /// </summary>
+/// <param name="registry">The registry of live application instances</param>
+/// <param name="getNode">Returns the local Raft node, or null before it has started</param>
+/// <param name="getInstanceId">Returns the identifier of the current instance</param>
+/// <param name="isLeader">Reports whether the current instance is the Raft leader</param>
+/// <param name="restartAsStandalone">Restarts the node as a standalone cluster</param>
 internal sealed class ClusterMembership(
     IInstanceRegistry registry,
     Func<RaftCluster?> getNode,
@@ -28,6 +33,7 @@ internal sealed class ClusterMembership(
     /// <summary>
     ///     Records the initial peers and prunes their stale state directories.
     /// </summary>
+    /// <param name="peers">The instance registrations known at startup</param>
     public void Initialize(IReadOnlyList<InstanceRegistration> peers)
     {
         UpdateEndpointOwners(peers);
@@ -37,6 +43,7 @@ internal sealed class ClusterMembership(
     /// <summary>
     ///     Refreshes the endpoint-to-instance map and returns the live peers.
     /// </summary>
+    /// <returns>The live instance registrations</returns>
     public IReadOnlyList<InstanceRegistration> GetLivePeers()
     {
         var live = registry.GetLiveInstances();
@@ -47,6 +54,8 @@ internal sealed class ClusterMembership(
     /// <summary>
     ///     Gets the instance identifier that owns a Raft endpoint, if known.
     /// </summary>
+    /// <param name="endpoint">The Raft endpoint to resolve</param>
+    /// <returns>The owning instance identifier, or null when the owner is unknown</returns>
     public Guid? ResolveOwner(string endpoint)
     {
         return endpointOwners.TryGetValue(endpoint, out var owner) ? owner : null;
@@ -55,6 +64,7 @@ internal sealed class ClusterMembership(
     /// <summary>
     ///     Marks leader activity, or logs that consensus is unavailable.
     /// </summary>
+    /// <param name="leader">The current leader, or null when consensus is unavailable</param>
     public void RecordLeaderSeen(IClusterMember? leader)
     {
         lastLeaderSeenUtc = DateTime.UtcNow;
@@ -65,6 +75,8 @@ internal sealed class ClusterMembership(
     /// <summary>
     ///     Periodically synchronizes membership and attempts self-heal when leaderless.
     /// </summary>
+    /// <param name="token">Token that signals the maintenance loop should stop</param>
+    /// <returns>A task that represents the asynchronous maintenance loop</returns>
     public async Task RunMaintenanceLoopAsync(CancellationToken token)
     {
         while (!token.IsCancellationRequested)
@@ -102,6 +114,10 @@ internal sealed class ClusterMembership(
         }
     }
 
+    /// <summary>
+    ///     Refreshes the map from Raft endpoint to owning instance identifier.
+    /// </summary>
+    /// <param name="registrations">The live instance registrations</param>
     private void UpdateEndpointOwners(IReadOnlyList<InstanceRegistration> registrations)
     {
         var ownId = getInstanceId();
@@ -113,6 +129,10 @@ internal sealed class ClusterMembership(
     /// <summary>
     ///     Reconciles the Raft membership with the live peers: adds the missing ones, removes the stale ones.
     /// </summary>
+    /// <param name="node">The local Raft cluster node</param>
+    /// <param name="livePeers">The live instance registrations</param>
+    /// <param name="token">Token that signals the operation should be canceled</param>
+    /// <returns>A task that represents the asynchronous reconciliation</returns>
     private async Task SynchronizeMembershipAsync(
         RaftCluster node, IReadOnlyList<InstanceRegistration> livePeers, CancellationToken token)
     {
@@ -137,6 +157,8 @@ internal sealed class ClusterMembership(
     /// <summary>
     ///     Gets the addresses of the live peers, excluding the current instance.
     /// </summary>
+    /// <param name="livePeers">The live instance registrations</param>
+    /// <returns>The addresses of the other live instances</returns>
     private HashSet<string> GetLiveAddresses(IReadOnlyList<InstanceRegistration> livePeers)
     {
         var ownId = getInstanceId();
@@ -149,6 +171,8 @@ internal sealed class ClusterMembership(
     /// <summary>
     ///     Gets the cluster members hosted by other instances.
     /// </summary>
+    /// <param name="node">The local Raft cluster node</param>
+    /// <returns>The remote cluster members</returns>
     private static IReadOnlyList<IClusterMember> GetRemoteMembers(RaftCluster node)
     {
         return [.. node.Members.Where(x => x.IsRemote)];
@@ -157,6 +181,11 @@ internal sealed class ClusterMembership(
     /// <summary>
     ///     Adds every live peer that is not a cluster member yet.
     /// </summary>
+    /// <param name="node">The local Raft cluster node</param>
+    /// <param name="liveAddresses">The addresses of the live peers</param>
+    /// <param name="remoteMembers">The current remote cluster members</param>
+    /// <param name="token">Token that signals the operation should be canceled</param>
+    /// <returns>A task that represents the asynchronous membership update</returns>
     private static async Task AddMissingMembersAsync(RaftCluster node, HashSet<string> liveAddresses,
         IReadOnlyList<IClusterMember> remoteMembers, CancellationToken token)
     {
@@ -175,6 +204,11 @@ internal sealed class ClusterMembership(
     /// <summary>
     ///     Removes the cluster members whose instance is no longer live.
     /// </summary>
+    /// <param name="node">The local Raft cluster node</param>
+    /// <param name="liveAddresses">The addresses of the live peers</param>
+    /// <param name="remoteMembers">The current remote cluster members</param>
+    /// <param name="token">Token that signals the operation should be canceled</param>
+    /// <returns>A task that represents the asynchronous membership update</returns>
     private static async Task RemoveStaleMembersAsync(RaftCluster node, HashSet<string> liveAddresses,
         IReadOnlyList<IClusterMember> remoteMembers, CancellationToken token)
     {
@@ -191,6 +225,9 @@ internal sealed class ClusterMembership(
     ///     A follower cannot remove a dead leader from the membership, so a node left alone in a
     ///     two-node cluster restarts as a standalone cluster instead of blocking all writes.
     /// </summary>
+    /// <param name="livePeers">The live instance registrations</param>
+    /// <param name="token">Token that signals the restart should be canceled</param>
+    /// <returns>A task that represents the asynchronous self-heal attempt</returns>
     private async Task TryRestartAsStandaloneIfIsolatedAsync(IReadOnlyList<InstanceRegistration> livePeers,
         CancellationToken token)
     {
@@ -214,6 +251,10 @@ internal sealed class ClusterMembership(
         }
     }
 
+    /// <summary>
+    ///     Deletes Raft state directories that no longer belong to a live or current instance.
+    /// </summary>
+    /// <param name="peers">The instance registrations known at startup</param>
     private void CleanupStateDirectories(IReadOnlyList<InstanceRegistration> peers)
     {
         var root = Path.Combine(AppPaths.ClusterRegistryDirectory, "State");

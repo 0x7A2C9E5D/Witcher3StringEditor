@@ -13,8 +13,19 @@ namespace Witcher3StringEditor.Cluster;
 /// </summary>
 internal sealed class RaftNodeHost
 {
+    /// <summary>
+    ///     The write-ahead log backing the local Raft node
+    /// </summary>
     private WriteAheadLog? auditTrail;
+
+    /// <summary>
+    ///     The local Raft cluster node
+    /// </summary>
     private RaftCluster? node;
+
+    /// <summary>
+    ///     The state machine that materializes replicated records
+    /// </summary>
     private SharedRecordsStateMachine? stateMachine;
 
     /// <summary>
@@ -40,6 +51,11 @@ internal sealed class RaftNodeHost
     /// <summary>
     ///     Creates and starts a node using state persisted under the instance directory.
     /// </summary>
+    /// <param name="instanceId">The unique identifier of the application instance</param>
+    /// <param name="localEndpoint">The endpoint other instances use to reach this node</param>
+    /// <param name="coldStart">True when this instance bootstraps a new cluster</param>
+    /// <param name="token">Token that signals startup should be canceled</param>
+    /// <returns>A task that represents the asynchronous start operation</returns>
     public async Task StartAsync(
         Guid instanceId,
         IPEndPoint localEndpoint,
@@ -100,6 +116,7 @@ internal sealed class RaftNodeHost
     /// <summary>
     ///     Stops the node and disposes its write-ahead log.
     /// </summary>
+    /// <returns>A task that represents the asynchronous stop operation</returns>
     public async Task StopAsync()
     {
         var raftNode = Interlocked.Exchange(ref node, null);
@@ -136,16 +153,26 @@ internal sealed class RaftNodeHost
     /// <summary>
     ///     Gets the endpoint other instances use to reach this node.
     /// </summary>
+    /// <returns>The local member address, or an empty string when the node is not running</returns>
     public string GetLocalAddress()
     {
         return Node?.LocalMemberAddress.ToString() ?? string.Empty;
     }
 
+    /// <summary>
+    ///     Forwards the Raft leadership change to subscribers.
+    /// </summary>
+    /// <param name="sender">The cluster whose leadership changed</param>
+    /// <param name="leader">The new leader, or null when no leader is available</param>
     private void OnLeaderChanged(ICluster sender, IClusterMember? leader)
     {
         LeaderChanged?.Invoke(sender, leader);
     }
 
+    /// <summary>
+    ///     Forwards a replicated snapshot to subscribers.
+    /// </summary>
+    /// <param name="snapshot">The replicated shared records snapshot</param>
     private void OnSnapshotProduced(SharedRecordsSnapshot snapshot)
     {
         SnapshotProduced?.Invoke(snapshot);
