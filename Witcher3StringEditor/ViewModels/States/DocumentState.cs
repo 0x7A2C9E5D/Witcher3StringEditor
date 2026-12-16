@@ -17,6 +17,12 @@ internal readonly record struct DocumentState(
     public bool CanModify => Phase == DocumentPhase.Loaded;
 
     /// <summary>
+    ///     Gets a value indicating whether the drop-target hint should be shown.
+    ///     Loading is excluded so opening a file never flashes the empty state.
+    /// </summary>
+    public bool CanShowDropHint => Phase is DocumentPhase.Unloaded or DocumentPhase.Empty;
+
+    /// <summary>
     ///     Gets a value indicating whether the translation dialog can be shown.
     ///     An active search that yields no row disables it; otherwise the loaded document decides.
     /// </summary>

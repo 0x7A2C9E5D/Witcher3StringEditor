@@ -21,6 +21,11 @@ internal partial class MainWindowViewModel
     public bool HasW3StringItems => documentStateMachine.Current.CanModify;
 
     /// <summary>
+    ///     Gets a value indicating whether the empty-state drop hint is visible
+    /// </summary>
+    public bool ShowDropHint => documentStateMachine.Current.CanShowDropHint;
+
+    /// <summary>
     ///     Wires the state machine to the command refresh
     /// </summary>
     private void InitializeDocumentState()
@@ -33,7 +38,8 @@ internal partial class MainWindowViewModel
     /// </summary>
     private void OnDocumentStateChanged(object? sender, EventArgs e)
     {
-        OnPropertyChanged(nameof(HasW3StringItems)); // Update the empty-state hint
+        OnPropertyChanged(nameof(HasW3StringItems)); // Refresh commands driven by the document availability
+        OnPropertyChanged(nameof(ShowDropHint)); // Update the empty-state hint
         RefreshCommandStates(); // Update every command that depends on the document
     }
 

@@ -262,7 +262,7 @@
                 <Style TargetType="TextBlock">
                     <Setter Property="Visibility" Value="Hidden" />
                     <Style.Triggers>
-                        <DataTrigger Binding="{Binding HasW3StringItems}" Value="False">
+                        <DataTrigger Binding="{Binding ShowDropHint}" Value="True">
                             <Setter Property="Visibility" Value="Visible" />
                         </DataTrigger>
                     </Style.Triggers>
