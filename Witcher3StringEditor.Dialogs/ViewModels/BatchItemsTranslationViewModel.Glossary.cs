@@ -51,7 +51,7 @@ public sealed partial class BatchItemsTranslationViewModel
     /// <summary>
     ///     Applies the currently selected glossary before translating.
     /// </summary>
-    private async Task BindSelectedGlossaryAsync()
+    private async Task UseSelectedGlossaryAsync()
     {
         if (glossaryTranslator is null || SelectedGlossary is null) return;
         if (!IsGlossarySupported || SelectedGlossary == NoneGlossary)

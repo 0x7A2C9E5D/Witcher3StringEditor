@@ -71,7 +71,7 @@ public sealed partial class BatchItemsTranslationViewModel
     {
         try
         {
-            await BindSelectedGlossaryAsync();
+            await UseSelectedGlossaryAsync();
 
             foreach (var item in items)
             {
