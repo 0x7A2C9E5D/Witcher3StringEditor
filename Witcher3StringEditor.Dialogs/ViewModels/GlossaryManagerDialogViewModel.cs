@@ -161,7 +161,7 @@ public partial class GlossaryManagerDialogViewModel : ObservableObject, IModalDi
             group.Glossaries.Remove(existingEntry);
 
             // If the group is now empty, remove the group itself
-            if (group.Glossaries.Count > 0) GlossaryGroups.Remove(group);
+            if (group.Glossaries.Count == 0) GlossaryGroups.Remove(group);
             break; // Path is unique, so we can exit after finding and removing the first match
         }
     }
@@ -198,7 +198,7 @@ public partial class GlossaryManagerDialogViewModel : ObservableObject, IModalDi
             var found = GlossaryGroups
                 .FirstOrDefault(x => Equals(x.TargetLanguage, glossary.TargetLanguage));
             found?.Glossaries.Remove(glossary);
-            if (found?.Glossaries.Count > 0)
+            if (found?.Glossaries.Count == 0)
                 GlossaryGroups.Remove(found);
         }
     }
