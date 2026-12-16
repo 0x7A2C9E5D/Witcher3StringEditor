@@ -30,9 +30,9 @@ public static class AppPaths
     public static readonly string BackupDirectory = Path.Combine(AppDataDirectory, "Backup");
 
     /// <summary>
-    ///     The dictionary directory.
+    ///     The glossary directory.
     /// </summary>
-    public static readonly string DictionaryDirectory = Path.Combine(AppDataDirectory, "Dictionaries");
+    public static readonly string GlossaryDirectory = Path.Combine(AppDataDirectory, "Dictionaries");
 
     /// <summary>
     ///     Directory holding metadata-only records of running instances for cluster discovery.

@@ -1,16 +1,16 @@
 using System.Globalization;
 using System.IO;
-using Witcher3StringEditor.Contracts.Dictionaries;
+using Witcher3StringEditor.Contracts.Glossaries;
 
-namespace Witcher3StringEditor.Services.Dictionary;
+namespace Witcher3StringEditor.Services.Glossaries;
 
 /// <summary>
-///     A dictionary provider for custom format dictionary files
+///     A glossary provider for custom format glossary files
 ///     File format:
 ///     Line 1: ;Dictionary Name|SourceLang|TargetLang
 ///     Line 2+: ;Note|... or KEY|VALUE
 /// </summary>
-internal class DictionaryProvider : IDictionaryProvider
+internal class GlossaryProvider : IGlossaryProvider
 {
     private const string CommentPrefix = ";"; // Comment prefix
     private const char Separator = '|'; // Separator between key and value
@@ -30,18 +30,18 @@ internal class DictionaryProvider : IDictionaryProvider
     };
 
     /// <summary>
-    ///     A dictionary provider for custom format dictionary files
+    ///     A glossary provider for custom format glossary files
     /// </summary>
     /// <param name="filePath"></param>
     /// <returns></returns>
     /// <exception cref="InvalidDataException"></exception>
-    public async Task<DictionaryInfo> GetDictionaryInfo(string filePath)
+    public async Task<GlossaryInfo> GetGlossaryInfo(string filePath)
     {
         var lines = await File.ReadAllLinesAsync(filePath); // Read all lines from the file
 
         // Validate file is not empty
         if (lines.Length == 0)
-            throw new InvalidDataException($"Dictionary file is empty: {filePath}");
+            throw new InvalidDataException($"Glossary file is empty: {filePath}");
 
         // Parse header
         var (name, sourceLang, targetLang) = ParseHeader(lines[0].Trim());
@@ -52,8 +52,8 @@ internal class DictionaryProvider : IDictionaryProvider
         // Extract note and count entries
         var (note, termCount) = ExtractMetadata(lines.Skip(1));
 
-        // Create and return dictionary info
-        return new DictionaryInfo(
+        // Create and return glossary info
+        return new GlossaryInfo(
             filePath,
             name,
             note,
@@ -64,11 +64,11 @@ internal class DictionaryProvider : IDictionaryProvider
     }
 
     /// <summary>
-    ///     Gets dictionary entries from a file
+    ///     Gets glossary entries from a file
     /// </summary>
-    public async Task<Dictionary<string, string>> GetEntries(DictionaryInfo dictionary)
+    public async Task<Dictionary<string, string>> GetEntries(GlossaryInfo glossary)
     {
-        var lines = await File.ReadAllLinesAsync(dictionary.Path);
+        var lines = await File.ReadAllLinesAsync(glossary.Path);
         return ParseEntries(lines).OrderBy(x => x.Key, StringComparer.InvariantCulture).ToDictionary();
     }
 
@@ -160,7 +160,7 @@ internal class DictionaryProvider : IDictionaryProvider
     }
 
     /// <summary>
-    ///     Parses dictionary entries from file lines
+    ///     Parses glossary entries from file lines
     /// </summary>
     private static Dictionary<string, string> ParseEntries(IEnumerable<string> lines)
     {
@@ -189,7 +189,7 @@ internal class DictionaryProvider : IDictionaryProvider
     }
 
     /// <summary>
-    ///     Validates if a line is a valid dictionary entry
+    ///     Validates if a line is a valid glossary entry
     /// </summary>
     private static bool IsValidEntry(string line)
     {

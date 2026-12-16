@@ -187,10 +187,10 @@
                     <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.LocaleLanguage}" />
                 </ui:AppBarButton.Icon>
             </ui:AppBarButton>
-            <!-- Dictionary button -->
+            <!-- Glossary button -->
             <ui:AppBarButton
-                Command="{Binding ShowDictionaryDialogCommand}"
-                Visibility="{Binding IsSupportDictionary,Converter={StaticResource BoolToVisibilityConverter}}"
+                Command="{Binding ShowGlossaryDialogCommand}"
+                Visibility="{Binding IsSupportGlossary,Converter={StaticResource BoolToVisibilityConverter}}"
                 Label="{I18N {x:Static l:LangKeys.DictionaryBtnLabel}}">
                 <ui:AppBarButton.Icon>
                     <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Dictionary}" />

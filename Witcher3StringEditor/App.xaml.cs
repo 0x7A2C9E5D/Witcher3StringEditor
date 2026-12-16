@@ -12,7 +12,7 @@ using Serilog;
 using Syncfusion.Licensing;
 using Witcher3StringEditor.Cluster;
 using Witcher3StringEditor.Contracts.Backups;
-using Witcher3StringEditor.Contracts.Dictionaries;
+using Witcher3StringEditor.Contracts.Glossaries;
 using Witcher3StringEditor.Contracts.Logging;
 using Witcher3StringEditor.Contracts.RecentFiles;
 using Witcher3StringEditor.Contracts.Settings;
@@ -25,7 +25,7 @@ using Witcher3StringEditor.Models;
 using Witcher3StringEditor.Serializers;
 using Witcher3StringEditor.Serializers.Abstractions;
 using Witcher3StringEditor.Services;
-using Witcher3StringEditor.Services.Dictionary;
+using Witcher3StringEditor.Services.Glossaries;
 using Witcher3StringEditor.Shared.Application;
 using Witcher3StringEditor.Translators;
 using Witcher3StringEditor.ViewModels;
@@ -288,8 +288,8 @@ public sealed partial class App
             .AddSingleton<IDialogManager, DialogManager>()
             .AddSingleton<IDialogService, DialogService>()
             .AddSingleton<ILogAccessService, LogAccessService>()
-            .AddSingleton<IDictionaryManager, DictionaryManager>()
-            .AddSingleton<IDictionaryProvider, DictionaryProvider>()
+            .AddSingleton<IGlossaryManager, GlossaryManager>()
+            .AddSingleton<IGlossaryProvider, GlossaryProvider>()
             .AddSingleton<IShellOpenService, ShellOpenService>()
             .AddSingleton<IFileAssociationService, FileAssociationService>()
             .AddSingleton<IStartupFileService, StartupFileService>()
@@ -306,7 +306,7 @@ public sealed partial class App
             .AddTransient<MicrosoftTranslator>()
             .AddSingleton<ITranslatorProviderService, TranslatorProviderService>()
             .AddTransient<IDynamicDictionaryReplacer, AcDynamicDictionaryReplacer>()
-            .AddTransient<IDictionaryService, DictionaryService>()
+            .AddTransient<IGlossaryService, GlossaryService>()
             .AddSingleton<IAppDiagnosticsService, AppDiagnosticsService>()
             .AddSingleton<IRecentFilesService, RecentFilesService>()
             .AddTransient<MainWindowViewModel>()
@@ -332,7 +332,7 @@ public sealed partial class App
         viewLocator.Register<TranslationDialogViewModel, TranslationDialog>();
         viewLocator.Register<RecentDialogViewModel, RecentDialog>();
         viewLocator.Register<AboutDialogViewModel, AboutDialog>();
-        viewLocator.Register<DictionaryManagerDialogViewModel, DictionaryManagerDialog>();
+        viewLocator.Register<GlossaryManagerDialogViewModel, GlossaryManagerDialog>();
         return viewLocator;
     }
 

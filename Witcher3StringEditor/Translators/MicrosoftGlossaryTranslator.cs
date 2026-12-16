@@ -2,23 +2,23 @@ using System.Globalization;
 using GTranslate;
 using GTranslate.Results;
 using GTranslate.Translators;
-using Witcher3StringEditor.Contracts.Dictionaries;
+using Witcher3StringEditor.Contracts.Glossaries;
 
 namespace Witcher3StringEditor.Translators;
 
 /// <summary>
-///     A Microsoft translator that supports glossaries through the local dynamic dictionary mechanism.
+///     A Microsoft translator that supports glossaries through the local dynamic glossary mechanism.
 /// </summary>
 /// <remarks>
-///     The dynamic dictionary is an implementation detail: local dictionary entries are converted into the
+///     The dynamic glossary is an implementation detail: local glossary entries are converted into the
 ///     Microsoft-specific markup before the text is sent to the translator.
 /// </remarks>
 /// <param name="microsoftTranslator">The translator that performs the actual translation</param>
-/// <param name="dictionaryService">The service that reads and manages local dictionary files</param>
+/// <param name="glossaryService">The service that reads and manages local glossary files</param>
 /// <param name="dynamicDictionaryReplacer">The service that applies Microsoft dynamic dictionary markup</param>
 internal sealed class MicrosoftGlossaryTranslator(
     MicrosoftTranslator microsoftTranslator,
-    IDictionaryService dictionaryService,
+    IGlossaryService glossaryService,
     IDynamicDictionaryReplacer dynamicDictionaryReplacer) : GlossaryTranslator, IDisposable
 {
     private bool glossaryEnabled;
@@ -87,13 +87,13 @@ internal sealed class MicrosoftGlossaryTranslator(
     }
 
     /// <inheritdoc />
-    public override IEnumerable<DictionaryInfo> FindGlossaries(CultureInfo? targetLanguage)
+    public override IEnumerable<GlossaryInfo> FindGlossaries(CultureInfo? targetLanguage)
     {
-        return dictionaryService.Find(targetLanguage);
+        return glossaryService.Find(targetLanguage);
     }
 
     /// <inheritdoc />
-    public override async Task UseGlossaryAsync(DictionaryInfo glossary)
+    public override async Task UseGlossaryAsync(GlossaryInfo glossary)
     {
         if (!dynamicDictionaryReplacer.IsReady || dynamicDictionaryReplacer.CurrentDictionary != glossary)
             await dynamicDictionaryReplacer.Bind(glossary).ConfigureAwait(false);

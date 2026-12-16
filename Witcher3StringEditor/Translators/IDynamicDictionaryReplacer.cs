@@ -1,9 +1,9 @@
-using Witcher3StringEditor.Contracts.Dictionaries;
+using Witcher3StringEditor.Contracts.Glossaries;
 
 namespace Witcher3StringEditor.Translators;
 
 /// <summary>
-///     A service that provides dynamic dictionary functionality.
+///     A service that provides dynamic glossary functionality.
 /// </summary>
 /// <remarks>
 ///     The replacement syntax is specific to Microsoft Translator. This service is an implementation detail of
@@ -17,14 +17,14 @@ internal interface IDynamicDictionaryReplacer
     bool IsReady { get; }
 
     /// <summary>
-    ///     The currently selected dictionary.
+    ///     The currently selected glossary.
     /// </summary>
-    DictionaryInfo? CurrentDictionary { get; }
+    GlossaryInfo? CurrentDictionary { get; }
 
     /// <summary>
-    ///     Binds the service to the specified dictionary.
+    ///     Binds the service to the specified glossary.
     /// </summary>
-    Task Bind(DictionaryInfo dictionary);
+    Task Bind(GlossaryInfo glossary);
 
     /// <summary>
     ///     Replaces the specified text with the corresponding translation.

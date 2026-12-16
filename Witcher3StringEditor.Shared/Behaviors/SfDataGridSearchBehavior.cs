@@ -8,7 +8,7 @@ namespace Witcher3StringEditor.Shared.Behaviors;
 /// <summary>
 ///     An attached behavior for SfDataGrid that configures its search helper and wires
 ///     an AutoSuggestBox to perform and clear searches. Shared by the backup, log,
-///     recent files and dictionary manager dialogs.
+///     recent files and glossary manager dialogs.
 /// </summary>
 public class SfDataGridSearchBehavior : Behavior<SfDataGrid>
 {

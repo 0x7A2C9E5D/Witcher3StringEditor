@@ -4,7 +4,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Serilog;
 using Syncfusion.Data.Extensions;
-using Witcher3StringEditor.Contracts.Dictionaries;
+using Witcher3StringEditor.Contracts.Glossaries;
 using Witcher3StringEditor.Contracts.Translators;
 using Witcher3StringEditor.Locales;
 
@@ -24,14 +24,14 @@ public sealed partial class BatchItemsTranslationViewModel
     ///     Gets or sets the selected glossary
     /// </summary>
     [ObservableProperty]
-    public partial DictionaryInfo? SelectedGlossary { get; set; }
+    public partial GlossaryInfo? SelectedGlossary { get; set; }
 
     /// <summary>
     ///     Gets the available glossaries
     /// </summary>
-    public ObservableCollection<DictionaryInfo> Glossaries { get; } = [];
+    public ObservableCollection<GlossaryInfo> Glossaries { get; } = [];
 
-    private DictionaryInfo NoneGlossary { get; } = new(
+    private GlossaryInfo NoneGlossary { get; } = new(
         string.Empty,
         Strings.NoDictionary,
         string.Empty,
@@ -106,7 +106,7 @@ public sealed partial class BatchItemsTranslationViewModel
     /// <summary>
     ///     Adds matching glossaries to the collection.
     /// </summary>
-    private void AddMatchingGlossaries(DictionaryInfo[] matchingGlossaries)
+    private void AddMatchingGlossaries(GlossaryInfo[] matchingGlossaries)
     {
         matchingGlossaries.ForEach(x => Glossaries.Add(x));
     }

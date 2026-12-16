@@ -3,40 +3,40 @@ using System.Net;
 using System.Text;
 using NReco.Text;
 using Serilog;
-using Witcher3StringEditor.Contracts.Dictionaries;
+using Witcher3StringEditor.Contracts.Glossaries;
 
 namespace Witcher3StringEditor.Translators;
 
 /// <summary>
-///     A service that provides dynamic dictionary functionality.
+///     A service that provides dynamic glossary functionality.
 /// </summary>
 /// <param name="provider"></param>
-internal class AcDynamicDictionaryReplacer(IDictionaryProvider provider) : IDynamicDictionaryReplacer
+internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynamicDictionaryReplacer
 {
     private readonly AhoCorasickDoubleArrayTrie<int> matcher = new(); // Create term cache
     private Dictionary<string, string> entries = []; // Create entries
 
     /// <summary>
-    ///     A service that provides dynamic dictionary functionality.
+    ///     A service that provides dynamic glossary functionality.
     /// </summary>
     public bool IsReady { get; private set; }
 
     /// <summary>
-    ///     A service that provides dynamic dictionary functionality.
+    ///     A service that provides dynamic glossary functionality.
     /// </summary>
-    public DictionaryInfo? CurrentDictionary { get; private set; }
+    public GlossaryInfo? CurrentDictionary { get; private set; }
 
     /// <summary>
-    ///     Binds the dynamic dictionary to the given dictionary.
+    ///     Binds the dynamic glossary to the given glossary.
     /// </summary>
-    /// <param name="dictionary"></param>
+    /// <param name="glossary"></param>
     /// <returns></returns>
-    public async Task Bind(DictionaryInfo dictionary)
+    public async Task Bind(GlossaryInfo glossary)
     {
         try
         {
             var rawEntries
-                = await provider.GetEntries(dictionary);
+                = await provider.GetEntries(glossary);
             entries = rawEntries
                 .AsParallel()
                 .Where(x => !string.IsNullOrWhiteSpace(x.Key) && !string.IsNullOrWhiteSpace(x.Value))
@@ -47,20 +47,20 @@ internal class AcDynamicDictionaryReplacer(IDictionaryProvider provider) : IDyna
                 );
             var terms = entries.ToDictionary(kvp => kvp.Key, _ => 0); // Create term list
             await Task.Run(() => matcher.Build(terms)).ConfigureAwait(false); // Build term cache
-            CurrentDictionary = dictionary; // Set current dictionary
+            CurrentDictionary = glossary; // Set current glossary
             IsReady = true; // Set ready
         }
         catch (Exception e)
         {
-            Log.Error(e, "Error binding dynamic dictionary"); // Log error
-            CurrentDictionary = null; // Clear current dictionary
+            Log.Error(e, "Error binding dynamic glossary"); // Log error
+            CurrentDictionary = null; // Clear current glossary
             entries.Clear(); // Clear entries
             IsReady = false; // Set not ready
         }
     }
 
     /// <summary>
-    ///     Replaces all matches in the given text with their corresponding translations from the dynamic dictionary.
+    ///     Replaces all matches in the given text with their corresponding translations from the dynamic glossary.
     /// </summary>
     /// <param name="text"></param>
     /// <returns></returns>
@@ -119,7 +119,7 @@ internal class AcDynamicDictionaryReplacer(IDictionaryProvider provider) : IDyna
     }
 
     /// <summary>
-    ///     Replaces all matches in the given text with their corresponding translations from the dynamic dictionary.
+    ///     Replaces all matches in the given text with their corresponding translations from the dynamic glossary.
     /// </summary>
     /// <param name="text"></param>
     /// <param name="hits"></param>
@@ -142,7 +142,7 @@ internal class AcDynamicDictionaryReplacer(IDictionaryProvider provider) : IDyna
             var phrase = phraseSpan.ToString();
             var translation = entries[phrase];
             stringBuilder.Append(CultureInfo.InvariantCulture,
-                $"<mstrans:dictionary translation='{WebUtility.HtmlEncode(translation)}'>{WebUtility.HtmlEncode(phrase)}</mstrans:dictionary>");
+                $"<mstrans:glossary translation='{WebUtility.HtmlEncode(translation)}'>{WebUtility.HtmlEncode(phrase)}</mstrans:glossary>");
 
             currentPos = hit.End; // Update current position
         }

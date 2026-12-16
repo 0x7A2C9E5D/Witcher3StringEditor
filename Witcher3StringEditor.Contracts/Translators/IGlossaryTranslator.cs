@@ -1,6 +1,6 @@
 using System.Globalization;
 using GTranslate.Translators;
-using Witcher3StringEditor.Contracts.Dictionaries;
+using Witcher3StringEditor.Contracts.Glossaries;
 
 namespace Witcher3StringEditor.Contracts.Translators;
 
@@ -9,7 +9,7 @@ namespace Witcher3StringEditor.Contracts.Translators;
 /// </summary>
 /// <remarks>
 ///     A glossary is a user-facing translation aid. How it is stored and applied is an implementation detail:
-///     the Microsoft implementation uses local dictionaries and its dynamic dictionary markup, while a cloud
+///     the Microsoft implementation uses local glossaries and its dynamic dictionary markup, while a cloud
 ///     provider may use a provider-level glossary resource instead.
 /// </remarks>
 public interface IGlossaryTranslator : ITranslator
@@ -26,14 +26,14 @@ public interface IGlossaryTranslator : ITranslator
     /// </summary>
     /// <param name="targetLanguage">The target language to match</param>
     /// <returns>The available glossaries</returns>
-    IEnumerable<DictionaryInfo> FindGlossaries(CultureInfo? targetLanguage);
+    IEnumerable<GlossaryInfo> FindGlossaries(CultureInfo? targetLanguage);
 
     /// <summary>
     ///     Selects the glossary to use for subsequent translations.
     /// </summary>
     /// <param name="glossary">The glossary to use</param>
     /// <returns>A task representing the asynchronous selection operation</returns>
-    Task UseGlossaryAsync(DictionaryInfo glossary);
+    Task UseGlossaryAsync(GlossaryInfo glossary);
 
     /// <summary>
     ///     Disables glossary replacement for subsequent translations.

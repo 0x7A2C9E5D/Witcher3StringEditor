@@ -1,20 +1,20 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Xaml.Behaviors;
-using Witcher3StringEditor.Contracts.Dictionaries;
+using Witcher3StringEditor.Contracts.Glossaries;
 
 namespace Witcher3StringEditor.Dialogs.Behaviors;
 
 /// <summary>
 ///     A behavior class for handling selection changes in a TreeView
 /// </summary>
-internal class DictionaryTreeBehavior : Behavior<TreeView>
+internal class GlossaryTreeBehavior : Behavior<TreeView>
 {
     /// <summary>
     ///     Dependency property for storing the selected item
     /// </summary>
     public static readonly DependencyProperty SelectedItemProperty =
-        DependencyProperty.Register(nameof(SelectedItem), typeof(object), typeof(DictionaryTreeBehavior),
+        DependencyProperty.Register(nameof(SelectedItem), typeof(object), typeof(GlossaryTreeBehavior),
             new PropertyMetadata(null));
 
     /// <summary>
@@ -46,10 +46,10 @@ internal class DictionaryTreeBehavior : Behavior<TreeView>
 
     /// <summary>
     ///     Handles the SelectedItemChanged event of the TreeView
-    ///     Updates the SelectedItem property if the selected value is of type DictionaryInfo
+    ///     Updates the SelectedItem property if the selected value is of type GlossaryInfo
     /// </summary>
     private void AssociatedObject_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
     {
-        SelectedItem = e.NewValue is DictionaryInfo ? e.NewValue : null;
+        SelectedItem = e.NewValue is GlossaryInfo ? e.NewValue : null;
     }
 }

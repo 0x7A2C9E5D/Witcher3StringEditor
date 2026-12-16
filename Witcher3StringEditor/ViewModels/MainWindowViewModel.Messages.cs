@@ -19,7 +19,7 @@ internal partial class MainWindowViewModel
         RegisterDocumentMessageHandlers(); // Register document message handlers
         RegisterSettingsMessageHandlers(); // Register settings message handlers
         RegisterSearchMessageHandlers(); // Register search message handlers
-        RegisterDictionarySupportMessageHandler(); // Register dictionary support message handler
+        RegisterGlossarySupportMessageHandler(); // Register glossary support message handler
     }
 
     /// <summary>
@@ -69,13 +69,13 @@ internal partial class MainWindowViewModel
     }
 
     /// <summary>
-    ///     Registers a handler to monitor changes to the translator setting and updates dictionary support accordingly.
+    ///     Registers a handler to monitor changes to the translator setting and updates glossary support accordingly.
     /// </summary>
-    private void RegisterDictionarySupportMessageHandler()
+    private void RegisterGlossarySupportMessageHandler()
     {
         WeakReferenceMessenger.Default.Register<MainWindowViewModel, ValueChangedMessage<string>, string>(
             this,
             MessageTokens.TranslatorChanged,
-            (_, m) => { IsSupportDictionary = m.Value == "MicrosoftTranslator"; });
+            (_, m) => { IsSupportGlossary = m.Value == "MicrosoftTranslator"; });
     }
 }

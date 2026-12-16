@@ -1,24 +1,24 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
-using Witcher3StringEditor.Contracts.Dictionaries;
+using Witcher3StringEditor.Contracts.Glossaries;
 using Witcher3StringEditor.Dialogs.Models;
 
 namespace Witcher3StringEditor.Dialogs.TemplateSelectors;
 
 /// <summary>
-///     A DataTemplateSelector that selects the appropriate data template based on the type of dictionary tree view model
+///     A DataTemplateSelector that selects the appropriate data template based on the type of glossary tree view model
 /// </summary>
-public class DictionaryTreeTemplateSelector : DataTemplateSelector
+public class GlossaryTreeTemplateSelector : DataTemplateSelector
 {
     /// <summary>
-    ///     Gets or sets the data template for dictionary group
+    ///     Gets or sets the data template for glossary group
     /// </summary>
-    public DataTemplate? DictionaryGroupTemplate { get; set; }
+    public DataTemplate? GlossaryGroupTemplate { get; set; }
 
     /// <summary>
-    ///     Gets or sets the data template for dictionary item
+    ///     Gets or sets the data template for glossary item
     /// </summary>
-    public DataTemplate? DictionaryItemTemplate { get; set; }
+    public DataTemplate? GlossaryItemTemplate { get; set; }
 
     /// <summary>
     ///     Selects the appropriate data template based on the type of the item
@@ -32,8 +32,8 @@ public class DictionaryTreeTemplateSelector : DataTemplateSelector
     {
         return item switch
         {
-            DictionaryGroup => DictionaryGroupTemplate,
-            DictionaryInfo => DictionaryItemTemplate,
+            GlossaryGroup => GlossaryGroupTemplate,
+            GlossaryInfo => GlossaryItemTemplate,
             _ => null
         };
     }

@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using HanumanInstitute.MvvmDialogs;
 using iNKORE.UI.WPF.DragDrop;
 using Microsoft.Extensions.DependencyInjection;
-using Witcher3StringEditor.Contracts.Dictionaries;
+using Witcher3StringEditor.Contracts.Glossaries;
 using Witcher3StringEditor.Contracts.RecentFiles;
 using Witcher3StringEditor.Contracts.Settings;
 using Witcher3StringEditor.Contracts.ShellIntegration;
@@ -61,11 +61,11 @@ internal partial class MainWindowViewModel : ObservableObject, IDropTarget
         this.serviceProvider = serviceProvider;
         this.translatorProviderService = translatorProviderService;
         this.iw3StringSerializer = iw3StringSerializer;
-        // Resolve the dictionary manager at startup so the dictionary directory is scanned while the window is opening
-        _ = serviceProvider.GetRequiredService<IDictionaryManager>();
+        // Resolve the glossary manager at startup so the glossary directory is scanned while the window is opening
+        _ = serviceProvider.GetRequiredService<IGlossaryManager>();
         PageSize = AppSettings.PageSize; // Set page size
-        IsSupportDictionary =
-            AppSettings.Translator == "MicrosoftTranslator"; // Set dictionary support based on translator
+        IsSupportGlossary =
+            AppSettings.Translator == "MicrosoftTranslator"; // Set glossary support based on translator
         InitializeDocumentState(); // Wire the document state machine before any message can open a file
         RegisterMessengerHandlers(); // Register all message handlers
     }
@@ -78,10 +78,10 @@ internal partial class MainWindowViewModel : ObservableObject, IDropTarget
     public partial ObservableCollection<W3StringItem>? W3StringItems { get; set; }
 
     /// <summary>
-    ///     Registers a message handler to listen for translator changes and update dictionary support status
+    ///     Registers a message handler to listen for translator changes and update glossary support status
     /// </summary>
     [ObservableProperty]
-    public partial bool IsSupportDictionary { get; set; }
+    public partial bool IsSupportGlossary { get; set; }
 
     /// <summary>
     ///     Gets or sets a value indicating whether an update is available

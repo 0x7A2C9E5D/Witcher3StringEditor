@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyModel;
 using Syncfusion.Data.Extensions;
 using Witcher3StringEditor.Contracts.Backups;
-using Witcher3StringEditor.Contracts.Dictionaries;
+using Witcher3StringEditor.Contracts.Glossaries;
 using Witcher3StringEditor.Contracts.Logging;
 using Witcher3StringEditor.Contracts.RecentFiles;
 using Witcher3StringEditor.Contracts.Settings;
@@ -128,13 +128,13 @@ internal partial class MainWindowViewModel
     }
 
     /// <summary>
-    ///     Shows the dictionary dialog
+    ///     Shows the glossary dialog
     /// </summary>
     [RelayCommand]
-    private async Task ShowDictionaryDialog()
+    private async Task ShowGlossaryDialog()
     {
         await dialogService.ShowDialogAsync(this,
-            CreateDictionaryManagerDialog()); // Show the dictionary dialog
+            CreateGlossaryManagerDialog()); // Show the glossary dialog
     }
 
     private static EditDataDialogViewModel CreateEditDialog(ITrackableW3StringItem item)
@@ -207,11 +207,11 @@ internal partial class MainWindowViewModel
             serviceProvider.GetRequiredService<IDialogService>());
     }
 
-    private DictionaryManagerDialogViewModel CreateDictionaryManagerDialog()
+    private GlossaryManagerDialogViewModel CreateGlossaryManagerDialog()
     {
-        return new DictionaryManagerDialogViewModel(
-            serviceProvider.GetRequiredService<IDictionaryManager>(),
-            serviceProvider.GetRequiredService<IDictionaryProvider>(),
+        return new GlossaryManagerDialogViewModel(
+            serviceProvider.GetRequiredService<IGlossaryManager>(),
+            serviceProvider.GetRequiredService<IGlossaryProvider>(),
             serviceProvider.GetRequiredService<IDialogService>());
     }
 }

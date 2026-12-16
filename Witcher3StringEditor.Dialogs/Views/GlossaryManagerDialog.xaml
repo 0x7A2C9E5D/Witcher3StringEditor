@@ -1,4 +1,4 @@
-﻿<Window x:Class="Witcher3StringEditor.Dialogs.Views.DictionaryManagerDialog"
+﻿<Window x:Class="Witcher3StringEditor.Dialogs.Views.GlossaryManagerDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -9,12 +9,12 @@
         xmlns:sf="http://schemas.syncfusion.com/wpf"
         xmlns:l="clr-namespace:Witcher3StringEditor.Locales;assembly=Witcher3StringEditor.Locales"
         xmlns:m="clr-namespace:Witcher3StringEditor.Dialogs.Models"
-        xmlns:di="clr-namespace:Witcher3StringEditor.Contracts.Dictionaries;assembly=Witcher3StringEditor.Contracts"
+        xmlns:di="clr-namespace:Witcher3StringEditor.Contracts.Glossaries;assembly=Witcher3StringEditor.Contracts"
         xmlns:t="clr-namespace:Witcher3StringEditor.Dialogs.TemplateSelectors"
         xmlns:c="clr-namespace:Witcher3StringEditor.Dialogs.Converters"
         xmlns:b1="clr-namespace:Witcher3StringEditor.Dialogs.Behaviors"
         xmlns:b2="clr-namespace:Witcher3StringEditor.Shared.Behaviors;assembly=Witcher3StringEditor.Shared"
-        d:DataContext="{d:DesignInstance Type=vm:DictionaryManagerDialogViewModel}"
+        d:DataContext="{d:DesignInstance Type=vm:GlossaryManagerDialogViewModel}"
         Title="{I18N {x:Static l:LangKeys.DictionaryDialogTitle}}"
         ui:WindowHelper.UseModernWindowStyle="True"
         ui:WindowHelper.SystemBackdropType="Mica"
@@ -25,18 +25,18 @@
     <Window.Resources>
         <c:LangKeyToStringConverter x:Key="LangKeyToStringConverter" />
         <c:EmptyStringHintConverter x:Key="EmptyStringHintConverter" />
-        <t:DictionaryTreeTemplateSelector x:Key="DictionaryTreeTemplateSelector">
-            <t:DictionaryTreeTemplateSelector.DictionaryGroupTemplate>
-                <HierarchicalDataTemplate DataType="{x:Type m:DictionaryGroup}"
-                                          ItemsSource="{Binding Dictionaries}">
+        <t:GlossaryTreeTemplateSelector x:Key="GlossaryTreeTemplateSelector">
+            <t:GlossaryTreeTemplateSelector.GlossaryGroupTemplate>
+                <HierarchicalDataTemplate DataType="{x:Type m:GlossaryGroup}"
+                                          ItemsSource="{Binding Glossaries}">
                     <StackPanel Orientation="Horizontal">
                         <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Folder}" />
                         <TextBlock Margin="5,0,0,0" Text="{Binding TargetLanguage.NativeName}" />
                     </StackPanel>
                 </HierarchicalDataTemplate>
-            </t:DictionaryTreeTemplateSelector.DictionaryGroupTemplate>
-            <t:DictionaryTreeTemplateSelector.DictionaryItemTemplate>
-                <DataTemplate DataType="{x:Type di:DictionaryInfo}">
+            </t:GlossaryTreeTemplateSelector.GlossaryGroupTemplate>
+            <t:GlossaryTreeTemplateSelector.GlossaryItemTemplate>
+                <DataTemplate DataType="{x:Type di:GlossaryInfo}">
                     <StackPanel Orientation="Horizontal">
                         <StackPanel.ToolTip>
                             <ToolTip>
@@ -55,8 +55,8 @@
                                    Text="{Binding Name}" />
                     </StackPanel>
                 </DataTemplate>
-            </t:DictionaryTreeTemplateSelector.DictionaryItemTemplate>
-        </t:DictionaryTreeTemplateSelector>
+            </t:GlossaryTreeTemplateSelector.GlossaryItemTemplate>
+        </t:GlossaryTreeTemplateSelector>
     </Window.Resources>
     <Grid>
         <Grid.RowDefinitions>
@@ -93,22 +93,22 @@
             </ui:AutoSuggestBox>
         </Grid>
         <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Command="{Binding ImportDictionaryCommand}">
+            <Button Command="{Binding ImportGlossaryCommand}">
                 <ui:IconAndText Icon="{x:Static ui:SegoeFluentIcons.Import}"
                                 Content="{I18N {x:Static l:LangKeys.ImportDictionary}}" Spacing="8" />
             </Button>
-            <Button Margin="16,0" Command="{Binding RemoveDictionaryCommand}"
-                    CommandParameter="{Binding SelectedDictionary}">
+            <Button Margin="16,0" Command="{Binding RemoveGlossaryCommand}"
+                    CommandParameter="{Binding SelectedGlossary}">
                 <ui:IconAndText Icon="{x:Static ui:SegoeFluentIcons.Delete}"
                                 Content="{I18N {x:Static l:LangKeys.RemoveDictionary}}" Spacing="8" />
             </Button>
         </StackPanel>
         <TreeView Grid.Row="2" Grid.Column="0" Width="350" Margin="16,16,0,0"
                   BorderBrush="Gray"
-                  BorderThickness="1" ItemTemplateSelector="{StaticResource DictionaryTreeTemplateSelector}"
-                  ItemsSource="{Binding DictionaryGroups}">
+                  BorderThickness="1" ItemTemplateSelector="{StaticResource GlossaryTreeTemplateSelector}"
+                  ItemsSource="{Binding GlossaryGroups}">
             <i:Interaction.Behaviors>
-                <b1:DictionaryTreeBehavior SelectedItem="{Binding SelectedDictionary,Mode=OneWayToSource}" />
+                <b1:GlossaryTreeBehavior SelectedItem="{Binding SelectedGlossary,Mode=OneWayToSource}" />
             </i:Interaction.Behaviors>
         </TreeView>
         <sf:SfDataGrid Grid.Row="2" Grid.Column="1" AutoGenerateColumns="False" Margin="16,16,16,0"
@@ -150,6 +150,6 @@
             </i:Interaction.Behaviors>
         </sf:SfDataGrid>
         <sf:SfDataPager x:Name="SfDataPager" Grid.Row="3" Grid.Column="1" Margin="0,5" HorizontalAlignment="Center"
-                        Source="{Binding DictionaryTerms}" PageSize="30" />
+                        Source="{Binding GlossaryTerms}" PageSize="30" />
     </Grid>
 </Window>

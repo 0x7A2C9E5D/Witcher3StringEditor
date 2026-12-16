@@ -1,7 +1,7 @@
 using System.Globalization;
 using GTranslate;
 using GTranslate.Results;
-using Witcher3StringEditor.Contracts.Dictionaries;
+using Witcher3StringEditor.Contracts.Glossaries;
 using Witcher3StringEditor.Contracts.Translators;
 
 namespace Witcher3StringEditor.Translators;
@@ -10,7 +10,7 @@ namespace Witcher3StringEditor.Translators;
 ///     Base class for translators that support glossaries.
 /// </summary>
 /// <remarks>
-///     The base class makes no assumption about how a glossary is stored or applied: a local dictionary service,
+///     The base class makes no assumption about how a glossary is stored or applied: a local glossary service,
 ///     a cloud glossary API, or another mechanism may be used by a concrete implementation.
 /// </remarks>
 internal abstract class GlossaryTranslator : IGlossaryTranslator
@@ -51,10 +51,10 @@ internal abstract class GlossaryTranslator : IGlossaryTranslator
     }
 
     /// <inheritdoc />
-    public abstract IEnumerable<DictionaryInfo> FindGlossaries(CultureInfo? targetLanguage);
+    public abstract IEnumerable<GlossaryInfo> FindGlossaries(CultureInfo? targetLanguage);
 
     /// <inheritdoc />
-    public abstract Task UseGlossaryAsync(DictionaryInfo glossary);
+    public abstract Task UseGlossaryAsync(GlossaryInfo glossary);
 
     /// <inheritdoc />
     public void ClearGlossary()
