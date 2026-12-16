@@ -18,20 +18,20 @@ public sealed partial class BatchItemsTranslationViewModel
     ///     Gets or sets a value indicating whether glossary support is available for the current languages
     /// </summary>
     [ObservableProperty]
-    public partial bool IsDictionarySupported { get; set; }
+    public partial bool IsGlossarySupported { get; set; }
 
     /// <summary>
     ///     Gets or sets the selected glossary
     /// </summary>
     [ObservableProperty]
-    public partial DictionaryInfo? SelectedDictionary { get; set; }
+    public partial DictionaryInfo? SelectedGlossary { get; set; }
 
     /// <summary>
     ///     Gets the available glossaries
     /// </summary>
-    public ObservableCollection<DictionaryInfo> Dictionaries { get; } = [];
+    public ObservableCollection<DictionaryInfo> Glossaries { get; } = [];
 
-    private DictionaryInfo NoneDictionary { get; } = new(
+    private DictionaryInfo NoneGlossary { get; } = new(
         string.Empty,
         Strings.NoDictionary,
         string.Empty,
@@ -40,80 +40,74 @@ public sealed partial class BatchItemsTranslationViewModel
         0);
 
     /// <summary>
-    ///     Handles translation language changes raised by the base view model.
+    ///     Keeps glossary support in sync with the source and target languages.
     /// </summary>
     private void OnTranslationPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(FormLanguage) or nameof(ToLanguage))
-            UpdateDictionaryAvailability();
+            UpdateGlossaryAvailability();
     }
 
     /// <summary>
-    ///     Applies the currently selected glossary to the translator before translating.
+    ///     Applies the currently selected glossary before translating.
     /// </summary>
     private async Task BindSelectedGlossaryAsync()
     {
-        if (glossaryTranslator is null || SelectedDictionary is null) return;
-        if (!IsDictionarySupported || SelectedDictionary == NoneDictionary)
+        if (glossaryTranslator is null || SelectedGlossary is null) return;
+        if (!IsGlossarySupported || SelectedGlossary == NoneGlossary)
         {
             glossaryTranslator.ClearGlossary();
             return;
         }
 
-        await glossaryTranslator.UseGlossaryAsync(SelectedDictionary).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    ///     Checks whether glossary support is available for the current source language.
-    /// </summary>
-    private bool IsDictionaryAvailable()
-    {
-        var sourceLanguage = CultureInfo.GetCultureInfo(FormLanguage.ISO6391);
-        return glossaryTranslator?.IsGlossarySupported(sourceLanguage) == true;
+        await glossaryTranslator.UseGlossaryAsync(SelectedGlossary).ConfigureAwait(false);
     }
 
     /// <summary>
     ///     Updates glossary availability and reloads the available glossaries.
     /// </summary>
-    private void UpdateDictionaryAvailability()
+    private void UpdateGlossaryAvailability()
     {
         // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
         if (glossaryTranslator is null || ToLanguage is null) return;
-        IsDictionarySupported = IsDictionaryAvailable();
-        if (!IsDictionarySupported) return;
-        LoadDictionaries();
+
+        var sourceLanguage = CultureInfo.GetCultureInfo(FormLanguage.ISO6391);
+        IsGlossarySupported = glossaryTranslator.IsGlossarySupported(sourceLanguage);
+        if (!IsGlossarySupported) return;
+
+        LoadGlossaries();
     }
 
     /// <summary>
-    ///     Loads glossaries for the current target language.
+    ///     Loads glossaries matching the current target language.
     /// </summary>
-    private void LoadDictionaries()
+    private void LoadGlossaries()
     {
-        ResetDictionaries();
+        ResetGlossaries();
         var targetLanguage = CultureInfo.GetCultureInfo(ToLanguage.ISO6391);
-        var matchingDictionaries = glossaryTranslator!.FindGlossaries(targetLanguage).ToArray();
-        AddMatchingDictionaries(matchingDictionaries);
+        var matchingGlossaries = glossaryTranslator!.FindGlossaries(targetLanguage).ToArray();
+        AddMatchingGlossaries(matchingGlossaries);
 
         Log.Information(
-            "Dictionary availability has been updated. Is supported: {IsSupported}. Found {Count} matching dictionaries for target language: {W3Language}",
-            IsDictionarySupported, matchingDictionaries.Length, ToLanguage.Name);
+            "Glossary availability has been updated. Is supported: {IsSupported}. Found {Count} matching glossaries for target language: {W3Language}",
+            IsGlossarySupported, matchingGlossaries.Length, ToLanguage.Name);
     }
 
     /// <summary>
     ///     Initializes the glossary collection with the "None" entry.
     /// </summary>
-    private void ResetDictionaries()
+    private void ResetGlossaries()
     {
-        Dictionaries.Clear();
-        Dictionaries.Add(NoneDictionary);
-        SelectedDictionary = NoneDictionary;
+        Glossaries.Clear();
+        Glossaries.Add(NoneGlossary);
+        SelectedGlossary = NoneGlossary;
     }
 
     /// <summary>
     ///     Adds matching glossaries to the collection.
     /// </summary>
-    private void AddMatchingDictionaries(DictionaryInfo[] matchingDictionaries)
+    private void AddMatchingGlossaries(DictionaryInfo[] matchingGlossaries)
     {
-        matchingDictionaries.ForEach(x => Dictionaries.Add(x));
+        matchingGlossaries.ForEach(x => Glossaries.Add(x));
     }
 }

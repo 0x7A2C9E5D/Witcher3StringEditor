@@ -40,10 +40,10 @@
                     SelectedValue="{Binding ToLanguage}" />
                 <ComboBox
                     HorizontalAlignment="Stretch"
-                    Visibility="{Binding IsDictionarySupported, Converter={StaticResource BoolToVisibilityConverter}}"
+                    Visibility="{Binding IsGlossarySupported, Converter={StaticResource BoolToVisibilityConverter}}"
                     ui:ControlHelper.Header="{I18N {x:Static l:LangKeys.Dictionary}}"
-                    ItemsSource="{Binding Dictionaries}"
-                    SelectedItem="{Binding SelectedDictionary}">
+                    ItemsSource="{Binding Glossaries}"
+                    SelectedItem="{Binding SelectedGlossary}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Name}" />

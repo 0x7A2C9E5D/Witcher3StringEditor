@@ -33,7 +33,7 @@ public sealed partial class BatchItemsTranslationViewModel : TranslationViewMode
         PropertyChanged += OnTranslationPropertyChanged;
         StartIndex = startIndex; // Set start index
         EndIndex = MaxValue = W3StringItems.Count; // Set end index and maximum value
-        UpdateDictionaryAvailability(); // Initialize glossary support after the base constructor completes
+        UpdateGlossaryAvailability(); // Initialize glossary support after the base constructor completes
     }
 
     /// <summary>
