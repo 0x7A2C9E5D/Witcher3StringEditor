@@ -118,8 +118,9 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     ///     The record always goes away, while its file is only removed once no record is left that points
     ///     at it: records of different sources that hold the same content share one backup file, and
     ///     deleting one of them must not take the content the others still offer. The record is removed
-    ///     first so that the remaining references are counted on the collection without it, and a file
-    ///     that cannot be removed is left for the next backup of the same content.
+    ///     first, so the remaining records are counted without it; the log reports that remaining count,
+    ///     not the references that existed before the deletion. A file that cannot be removed is left for
+    ///     the next backup of the same content.
     /// </remarks>
     public bool Delete(IBackupItem backupItem)
     {
@@ -127,14 +128,16 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
         {
             sharedRecords.DeleteBackup(backupItem);
 
-            var references = sharedRecords.BackupItems.Count(x =>
+            // Counted after the record is gone, so the count holds only the records that still offer the file.
+            var remaining = sharedRecords.BackupItems.Count(x =>
                 string.Equals(x.BackupPath, backupItem.BackupPath, StringComparison.OrdinalIgnoreCase));
 
-            if (references == 0)
+            if (remaining == 0)
                 DeleteBackupFile(backupItem.BackupPath);
 
-            Log.Information("Delete backup record: {Path} (backup file kept: {Kept})", backupItem.OrginPath,
-                references > 0);
+            Log.Information(
+                "Delete backup record: {Path} (backup file kept: {Kept}, remaining records: {Remaining})",
+                backupItem.OrginPath, remaining > 0, remaining);
             return true;
         }
         catch (Exception ex)
