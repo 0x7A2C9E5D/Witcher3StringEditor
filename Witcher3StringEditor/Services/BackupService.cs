@@ -35,8 +35,9 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
             var hash = await ValidateAndGetHash(filePath);
             Directory.CreateDirectory(AppPaths.BackupDirectory);
 
-            var backupPath = GetBackupPath(hash);
-            var record = FindByHash(hash);
+            var backupPath = Path.Combine(AppPaths.BackupDirectory, $"{hash}.bak");
+            var record = sharedRecords.BackupItems.FirstOrDefault(x =>
+                string.Equals(x.Hash, hash, StringComparison.OrdinalIgnoreCase));
 
             // The record and the file outlive each other, which leaves the three cases below.
             if (record is not null)
@@ -148,14 +149,24 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     /// </remarks>
     private async Task<bool> BackupExistingFile(string backupPath, string filePath, string hash)
     {
-        if (!await HasContent(backupPath, hash))
+        var storedHash = await ComputeSha256Hash(backupPath);
+        if (!string.Equals(storedHash, hash, StringComparison.OrdinalIgnoreCase))
         {
             File.Copy(filePath, backupPath, true);
             Log.Information("Backup file did not hold its content and was written again: {Path}", backupPath);
         }
 
         Log.Information("Backup file exists without a record, registering it: {Path}", backupPath);
-        return RegisterBackup(backupPath, filePath, hash);
+        sharedRecords.UpsertBackup(new BackupItem
+        {
+            FileName = Path.GetFileName(filePath),
+            Hash = hash,
+            OrginPath = filePath,
+            BackupPath = backupPath,
+            BackupTime = DateTime.Now
+        });
+        Log.Information("Backup file: {Path}", filePath);
+        return true;
     }
 
     /// <summary>
@@ -168,19 +179,16 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     private bool BackupNewContent(string filePath, string backupPath, string hash)
     {
         File.Copy(filePath, backupPath);
-        return RegisterBackup(backupPath, filePath, hash);
-    }
-
-    /// <summary>
-    ///     Determines whether a file holds the given content.
-    /// </summary>
-    /// <param name="filePath">The file to read.</param>
-    /// <param name="hash">The hash the content must have.</param>
-    /// <returns><c>true</c> when the file's hash equals the given one.</returns>
-    private static async Task<bool> HasContent(string filePath, string hash)
-    {
-        var storedHash = await ComputeSha256Hash(filePath);
-        return string.Equals(storedHash, hash, StringComparison.OrdinalIgnoreCase);
+        sharedRecords.UpsertBackup(new BackupItem
+        {
+            FileName = Path.GetFileName(filePath),
+            Hash = hash,
+            OrginPath = filePath,
+            BackupPath = backupPath,
+            BackupTime = DateTime.Now
+        });
+        Log.Information("Backup file: {Path}", filePath);
+        return true;
     }
 
     /// <summary>
@@ -195,64 +203,6 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
         var hash = await ComputeSha256Hash(filePath);
         Guard.IsNotNullOrWhiteSpace(hash);
         return hash;
-    }
-
-    /// <summary>
-    ///     Finds the record that already holds the given content.
-    /// </summary>
-    /// <param name="hash">The hash of the content to back up.</param>
-    /// <returns>The record with that hash, or <c>null</c> when the content is not backed up yet.</returns>
-    /// <remarks>
-    ///     Only the hash is compared: the same bytes are one backup no matter which file they were read
-    ///     from, and a hash names at most one backup.
-    /// </remarks>
-    private IBackupItem? FindByHash(string hash)
-    {
-        return sharedRecords.BackupItems.FirstOrDefault(x =>
-            string.Equals(x.Hash, hash, StringComparison.OrdinalIgnoreCase));
-    }
-
-    /// <summary>
-    ///     Gets the path a backup file with the given hash has.
-    /// </summary>
-    /// <param name="hash">The hash of the backed up content.</param>
-    /// <returns>The path of the backup file, named after the hash so that one content has one file.</returns>
-    private static string GetBackupPath(string hash)
-    {
-        return Path.Combine(AppPaths.BackupDirectory, $"{hash}.bak");
-    }
-
-    /// <summary>
-    ///     Registers a backup file that is already in place.
-    /// </summary>
-    /// <param name="backupPath">The file that holds the backed up content.</param>
-    /// <param name="filePath">The file the content was read from.</param>
-    /// <param name="hash">The hash of the backed up content.</param>
-    /// <returns><c>true</c> when the record was registered.</returns>
-    private bool RegisterBackup(string backupPath, string filePath, string hash)
-    {
-        sharedRecords.UpsertBackup(CreateBackupItem(backupPath, filePath, hash));
-        Log.Information("Backup file: {Path}", filePath);
-        return true;
-    }
-
-    /// <summary>
-    ///     Creates the record that describes a backup file.
-    /// </summary>
-    /// <param name="backupPath">The file that holds the backed up content.</param>
-    /// <param name="filePath">The file the content was read from.</param>
-    /// <param name="hash">The hash of the backed up content.</param>
-    /// <returns>The record to register for the backup file.</returns>
-    private static BackupItem CreateBackupItem(string backupPath, string filePath, string hash)
-    {
-        return new BackupItem
-        {
-            FileName = Path.GetFileName(filePath),
-            Hash = hash,
-            OrginPath = filePath,
-            BackupPath = backupPath,
-            BackupTime = DateTime.Now
-        };
     }
 
     /// <summary>
