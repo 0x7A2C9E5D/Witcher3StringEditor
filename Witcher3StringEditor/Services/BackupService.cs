@@ -87,14 +87,16 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     /// <param name="backupItem">The backup to restore.</param>
     /// <returns><c>true</c> when the content was written back to the original path.</returns>
     /// <remarks>
-    ///     The original folder is created when it no longer exists, so a backup of a deleted mod folder
-    ///     can still be restored.
+    ///     The backup file is compared with the hash stored in the record first, so a copy that lost its
+    ///     content is not written over the original file. The original folder is created when it no
+    ///     longer exists, so a backup of a deleted mod folder can still be restored.
     /// </remarks>
     public bool Restore(IBackupItem backupItem)
     {
         try
         {
             Guard.IsTrue(File.Exists(backupItem.BackupPath));
+            Guard.IsTrue(MatchesHash(backupItem.BackupPath, backupItem.Hash));
             var folder = Path.GetDirectoryName(backupItem.OrginPath);
             Guard.IsNotNullOrWhiteSpace(folder);
             Directory.CreateDirectory(folder);
@@ -143,6 +145,29 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to delete backup item: {Path}", backupItem.BackupPath);
+            return false;
+        }
+    }
+
+    /// <summary>
+    ///     Compares a backup file with the hash stored in its record.
+    /// </summary>
+    /// <param name="backupPath">The backup file to read.</param>
+    /// <param name="hash">The hash stored in the record.</param>
+    /// <returns><c>true</c> when the content matches the hash, or when the record carries no hash.</returns>
+    private static bool MatchesHash(string backupPath, string hash)
+    {
+        if (string.IsNullOrWhiteSpace(hash)) return true; // A record without a hash cannot be checked
+
+        try
+        {
+            using var stream = File.OpenRead(backupPath);
+            var storedHash = Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
+            return string.Equals(storedHash, hash, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Failed to read backup file: {Path}", backupPath);
             return false;
         }
     }
