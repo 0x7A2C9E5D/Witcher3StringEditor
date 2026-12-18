@@ -121,7 +121,11 @@ internal class GlossaryManager : IGlossaryManager
     private List<GlossaryInfo> FindDuplicates(string filePath)
     {
         var fileName = Path.GetFileName(filePath);
-        return [.. glossaries.Where(x => Path.GetFileName(x.Path) == fileName)];
+        return
+        [
+            .. glossaries.Where(x =>
+                string.Equals(Path.GetFileName(x.Path), fileName, StringComparison.OrdinalIgnoreCase))
+        ];
     }
 
     /// <summary>
