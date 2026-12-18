@@ -167,12 +167,12 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
             if (hit.Begin > currentPos)
                 stringBuilder.Append(text.AsSpan(currentPos, hit.Begin - currentPos));
 
-            // Append match
+            // Append match as the dynamic dictionary markup the translator understands
             var phraseSpan = text.AsSpan(hit.Begin, hit.Length);
             var phrase = phraseSpan.ToString();
             var translation = entries[phrase];
             stringBuilder.Append(CultureInfo.InvariantCulture,
-                $"<mstrans:glossary translation='{WebUtility.HtmlEncode(translation)}'>{WebUtility.HtmlEncode(phrase)}</mstrans:glossary>");
+                $"<mstrans:dictionary translation=\"{WebUtility.HtmlEncode(translation)}\">{WebUtility.HtmlEncode(phrase)}</mstrans:dictionary>");
 
             currentPos = hit.End; // Update current position
         }
