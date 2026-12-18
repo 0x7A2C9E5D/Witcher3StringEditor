@@ -42,7 +42,8 @@ internal class SettingsManagerService : ISettingsManagerService
 
     /// <summary>
     ///     Checks the current application settings and logs information about them
-    ///     If required settings are missing, sends a message to trigger the first run setup
+    ///     A path that is set but missing is reported to the user; an unset path is not an error,
+    ///     because the game can be configured later from the settings
     /// </summary>
     /// <param name="dialogOwner">The window that owns the message box shown for invalid settings.</param>
     /// <returns>A task that represents the asynchronous operation</returns>
