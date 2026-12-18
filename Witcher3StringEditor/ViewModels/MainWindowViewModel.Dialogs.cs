@@ -123,8 +123,16 @@ internal partial class MainWindowViewModel
             translatorProviderService.GetTranslator(AppSettings.Translator); // Get the configured translator
         var translationDialogViewModel = CreateTranslationDialog(translator,
             [.. itemsToUse], selectedIndex);
-        await dialogService.ShowDialogAsync(this, translationDialogViewModel); // Show translation dialog
-        if (translator is IDisposable disposable) disposable.Dispose(); // Dispose of the translator if it's disposable
+        try
+        {
+            await dialogService.ShowDialogAsync(this, translationDialogViewModel); // Show translation dialog
+        }
+        finally
+        {
+            // The translator is transient and may hold a client that has to be released even when the
+            // dialog fails to show.
+            if (translator is IDisposable disposable) disposable.Dispose();
+        }
     }
 
     /// <summary>
