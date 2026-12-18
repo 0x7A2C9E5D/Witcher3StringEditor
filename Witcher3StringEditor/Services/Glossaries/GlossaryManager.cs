@@ -152,7 +152,8 @@ internal class GlossaryManager : IGlossaryManager
         var fileName = Path.GetFileName(filePath);
         var glossaryInfo = await glossaryProvider.GetGlossaryInfo(filePath);
         var destFileName = Path.Combine(AppPaths.GlossaryDirectory, fileName);
-        File.Copy(filePath, destFileName, true);
+        if (!IsSamePath(filePath, destFileName))
+            File.Copy(filePath, destFileName, true); // A glossary of the directory is used as it is
 
         // Replace the glossary stored under the same file name
         RemoveDuplicates(filePath);
@@ -161,6 +162,18 @@ internal class GlossaryManager : IGlossaryManager
 
         Log.Information("Imported glossary: {Path}", destFileName);
         return newDictionaryInfo;
+    }
+
+    /// <summary>
+    ///     Tells whether two paths name the same file.
+    /// </summary>
+    /// <param name="left">The first path.</param>
+    /// <param name="right">The second path.</param>
+    /// <returns><c>true</c> when both paths resolve to the same file.</returns>
+    private static bool IsSamePath(string left, string right)
+    {
+        return string.Equals(Path.GetFullPath(left), Path.GetFullPath(right),
+            StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
