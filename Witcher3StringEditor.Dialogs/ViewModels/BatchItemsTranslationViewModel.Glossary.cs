@@ -53,8 +53,11 @@ public sealed partial class BatchItemsTranslationViewModel
     /// </summary>
     private async Task UseSelectedGlossaryAsync()
     {
-        if (glossaryTranslator is null || SelectedGlossary is null) return;
-        if (!IsGlossarySupported || SelectedGlossary == NoneGlossary)
+        if (glossaryTranslator is null) return;
+
+        // A cleared selection reads as null while the list is reloaded, and it means no dictionary
+        // just like the "none" entry: the previously used glossary must not stay enabled.
+        if (SelectedGlossary is null || !IsGlossarySupported || SelectedGlossary == NoneGlossary)
         {
             glossaryTranslator.ClearGlossary();
             return;
