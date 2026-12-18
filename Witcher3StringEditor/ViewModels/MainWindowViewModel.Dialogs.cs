@@ -133,6 +133,7 @@ internal partial class MainWindowViewModel
     [RelayCommand]
     private async Task ShowGlossaryDialog()
     {
+        await glossaryManager.InitializeAsync(); // Wait for the directory before the list is shown
         await dialogService.ShowDialogAsync(this,
             CreateGlossaryManagerDialog()); // Show the glossary dialog
     }

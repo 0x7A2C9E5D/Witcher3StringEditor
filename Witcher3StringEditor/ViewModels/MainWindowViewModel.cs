@@ -27,6 +27,7 @@ internal partial class MainWindowViewModel : ObservableObject, IDropTarget
 {
     // Dependency services
     private readonly IDialogService dialogService; // Get dialog service
+    private readonly IGlossaryManager glossaryManager; // Get glossary manager
     private readonly IW3StringSerializerCoordinator iw3StringSerializer; // Get iw3StringSerializer service
     private readonly IRecentFilesService recentFilesService; // Get recent files service
     private readonly IServiceProvider serviceProvider; // Get service provider
@@ -61,8 +62,10 @@ internal partial class MainWindowViewModel : ObservableObject, IDropTarget
         this.serviceProvider = serviceProvider;
         this.translatorProviderService = translatorProviderService;
         this.iw3StringSerializer = iw3StringSerializer;
-        // Resolve the glossary manager at startup so the glossary directory is scanned while the window is opening
-        _ = serviceProvider.GetRequiredService<IGlossaryManager>();
+        // Resolve the glossary manager at startup and let it read the glossary directory in the
+        // background: the window opens without waiting, and the glossary entry points await the load.
+        glossaryManager = serviceProvider.GetRequiredService<IGlossaryManager>();
+        _ = glossaryManager.InitializeAsync();
         PageSize = AppSettings.PageSize; // Set page size
         IsSupportGlossary =
             AppSettings.Translator == "MicrosoftTranslator"; // Set glossary support based on translator

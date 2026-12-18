@@ -14,6 +14,15 @@ internal class GlossaryService(
     : IGlossaryService
 {
     /// <summary>
+    ///     Loads the glossaries from the glossary directory.
+    /// </summary>
+    /// <returns>A task that completes when the glossaries are loaded.</returns>
+    public Task InitializeAsync()
+    {
+        return glossaryManager.InitializeAsync();
+    }
+
+    /// <summary>
     ///     Reads the header and the term count of a glossary file.
     /// </summary>
     /// <param name="filePath">The path of the glossary file.</param>

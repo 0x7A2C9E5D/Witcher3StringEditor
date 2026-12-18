@@ -18,17 +18,33 @@ internal class GlossaryManager : IGlossaryManager
 
     private readonly IGlossaryProvider glossaryProvider; // Glossary provider
 
+    private readonly Lazy<Task> initialization; // The load that fills the collection
+
     /// <summary>
     ///     Dictionary service
     /// </summary>
-    /// <param name="cultureResolver"></param>
-    /// <param name="provider"></param>
+    /// <param name="cultureResolver">The resolver that matches a language against the glossaries.</param>
+    /// <param name="provider">The provider that parses the glossary files.</param>
+    /// <remarks>
+    ///     The directory is read on the first call to <see cref="InitializeAsync" />, so constructing the
+    ///     manager never blocks the caller and never awaits on its synchronization context.
+    /// </remarks>
     public GlossaryManager(ICultureResolver cultureResolver, IGlossaryProvider provider)
     {
         this.cultureResolver = cultureResolver; // Culture resolver
         glossaryProvider = provider; // Glossary provider
         Directory.CreateDirectory(AppPaths.GlossaryDirectory); // Create glossary directory if it doesn't exist
-        LoadGlossariesFromDirectory(AppPaths.GlossaryDirectory); // Load glossaries from directory
+        initialization = new Lazy<Task>(() =>
+            LoadGlossariesAsync(AppPaths.GlossaryDirectory)); // Load on first use
+    }
+
+    /// <summary>
+    ///     Loads the glossaries from the glossary directory.
+    /// </summary>
+    /// <returns>A task that completes when the glossaries are loaded.</returns>
+    public Task InitializeAsync()
+    {
+        return initialization.Value;
     }
 
     /// <summary>
@@ -141,15 +157,6 @@ internal class GlossaryManager : IGlossaryManager
 
         Log.Information("Imported glossary: {Path}", destFileName);
         return newDictionaryInfo;
-    }
-
-    /// <remarks>
-    ///     The parsing runs on the thread pool: the constructor may be called on the UI thread, which
-    ///     waits here until the list is ready and therefore cannot run the continuations of an await.
-    /// </remarks>
-    private void LoadGlossariesFromDirectory(string path)
-    {
-        Task.Run(() => LoadGlossariesAsync(path)).GetAwaiter().GetResult();
     }
 
     /// <summary>

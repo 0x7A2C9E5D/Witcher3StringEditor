@@ -22,6 +22,12 @@ public interface IGlossaryTranslator : ITranslator
     bool IsGlossarySupported(CultureInfo sourceLanguage);
 
     /// <summary>
+    ///     Loads the glossaries that <see cref="FindGlossaries" /> can offer.
+    /// </summary>
+    /// <returns>A task that completes when the glossaries are ready.</returns>
+    Task InitializeGlossariesAsync();
+
+    /// <summary>
     ///     Finds glossaries available for the given target language.
     /// </summary>
     /// <param name="targetLanguage">The target language to match</param>

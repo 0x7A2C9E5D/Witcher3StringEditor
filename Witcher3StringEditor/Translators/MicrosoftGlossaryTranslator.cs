@@ -131,6 +131,15 @@ internal sealed class MicrosoftGlossaryTranslator(
     }
 
     /// <summary>
+    ///     Loads the glossaries offered by the glossary service
+    /// </summary>
+    /// <returns>A task that completes when the glossaries are ready</returns>
+    public override Task InitializeGlossariesAsync()
+    {
+        return glossaryService.InitializeAsync();
+    }
+
+    /// <summary>
     ///     Finds glossaries available for the given target language
     /// </summary>
     /// <param name="targetLanguage">The target language to match</param>

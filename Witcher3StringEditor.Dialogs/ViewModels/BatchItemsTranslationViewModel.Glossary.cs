@@ -42,10 +42,10 @@ public sealed partial class BatchItemsTranslationViewModel
     /// <summary>
     ///     Keeps glossary support in sync with the source and target languages.
     /// </summary>
-    private void OnTranslationPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    private async void OnTranslationPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(FormLanguage) or nameof(ToLanguage))
-            UpdateGlossaryAvailability();
+            await UpdateGlossaryAvailabilityAsync();
     }
 
     /// <summary>
@@ -69,16 +69,25 @@ public sealed partial class BatchItemsTranslationViewModel
     /// <summary>
     ///     Updates glossary availability and reloads the available glossaries.
     /// </summary>
-    private void UpdateGlossaryAvailability()
+    private async Task UpdateGlossaryAvailabilityAsync()
     {
         // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
         if (glossaryTranslator is null || ToLanguage is null) return;
 
-        var sourceLanguage = CultureInfo.GetCultureInfo(FormLanguage.ISO6391);
-        IsGlossarySupported = glossaryTranslator.IsGlossarySupported(sourceLanguage);
-        if (!IsGlossarySupported) return;
+        try
+        {
+            await glossaryTranslator.InitializeGlossariesAsync(); // Wait for the glossary directory
 
-        LoadGlossaries();
+            var sourceLanguage = CultureInfo.GetCultureInfo(FormLanguage.ISO6391);
+            IsGlossarySupported = glossaryTranslator.IsGlossarySupported(sourceLanguage);
+            if (!IsGlossarySupported) return;
+
+            LoadGlossaries();
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Failed to update the glossary availability");
+        }
     }
 
     /// <summary>
