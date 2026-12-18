@@ -117,22 +117,22 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     /// <remarks>
     ///     The record always goes away, while its file is only removed once no record is left that points
     ///     at it: records of different sources that hold the same content share one backup file, and
-    ///     deleting one of them must not take the content the others still offer. The record being
-    ///     deleted is not counted, because it may already be gone from the collection while its file is
-    ///     still offered by another record.
+    ///     deleting one of them must not take the content the others still offer. The record is removed
+    ///     first so that the remaining references are counted on the collection without it, and a file
+    ///     that cannot be removed is left for the next backup of the same content.
     /// </remarks>
     public bool Delete(IBackupItem backupItem)
     {
         try
         {
-            var references = sharedRecords.BackupItems.Count(x =>
-                string.Equals(x.BackupPath, backupItem.BackupPath, StringComparison.OrdinalIgnoreCase) &&
-                !IsSameRecord(x, backupItem));
-
-            if (references == 0 && File.Exists(backupItem.BackupPath))
-                File.Delete(backupItem.BackupPath);
-
             sharedRecords.DeleteBackup(backupItem);
+
+            var references = sharedRecords.BackupItems.Count(x =>
+                string.Equals(x.BackupPath, backupItem.BackupPath, StringComparison.OrdinalIgnoreCase));
+
+            if (references == 0)
+                DeleteBackupFile(backupItem.BackupPath);
+
             Log.Information("Delete backup record: {Path} (backup file kept: {Kept})", backupItem.OrginPath,
                 references > 0);
             return true;
@@ -145,15 +145,26 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     }
 
     /// <summary>
-    ///     Tells whether two records describe the same source content.
+    ///     Removes a backup file that no record points at any more.
     /// </summary>
-    /// <param name="left">The record to compare</param>
-    /// <param name="right">The record to compare against</param>
-    /// <returns><c>true</c> when both records stand for the same source content.</returns>
-    private static bool IsSameRecord(IBackupItem left, IBackupItem right)
+    /// <param name="backupPath">The backup file to remove</param>
+    /// <remarks>
+    ///     A file that cannot be removed stays and is reused by the next backup of the same content,
+    ///     so the deletion of the record is not reported as failed because of it.
+    /// </remarks>
+    private static void DeleteBackupFile(string backupPath)
     {
-        return string.Equals(left.Hash, right.Hash, StringComparison.OrdinalIgnoreCase) &&
-               string.Equals(left.OrginPath, right.OrginPath, StringComparison.OrdinalIgnoreCase);
+        if (!File.Exists(backupPath)) return;
+
+        try
+        {
+            File.Delete(backupPath);
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "Failed to remove the backup file, it is reused by the next backup: {Path}",
+                backupPath);
+        }
     }
 
     /// <summary>
