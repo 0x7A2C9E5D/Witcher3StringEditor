@@ -1,5 +1,5 @@
 using System.Globalization;
-using System.Net;
+using System.Security;
 using System.Text;
 using NReco.Text;
 using Serilog;
@@ -172,7 +172,7 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
             var phrase = phraseSpan.ToString();
             var translation = entries[phrase];
             stringBuilder.Append(CultureInfo.InvariantCulture,
-                $"<mstrans:dictionary translation=\"{WebUtility.HtmlEncode(translation)}\">{WebUtility.HtmlEncode(phrase)}</mstrans:dictionary>");
+                $"<mstrans:dictionary translation=\"{SecurityElement.Escape(translation)}\">{SecurityElement.Escape(phrase)}</mstrans:dictionary>");
 
             currentPos = hit.End; // Update current position
         }
