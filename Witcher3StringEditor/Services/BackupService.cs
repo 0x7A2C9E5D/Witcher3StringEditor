@@ -25,27 +25,46 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     /// <remarks>
     ///     The hash of the content decides whether it is backed up: the same bytes are one backup no
     ///     matter which file they were read from, so a second record for them is never added. The record
-    ///     and the backup file outlive each other, which leaves three combinations to handle, and each of
-    ///     them ends with one record pointing at a file that holds the content.
+    ///     and the backup file outlive each other, so the copy is ensured first and the record is only
+    ///     added when there is none yet; either order of loss therefore ends with one record pointing at
+    ///     a file that holds the content.
     /// </remarks>
     public async Task<bool> Backup(string filePath)
     {
         try
         {
-            var hash = await ValidateAndGetHash(filePath);
+            var hash = await ComputeSha256Hash(filePath);
             Directory.CreateDirectory(AppPaths.BackupDirectory);
 
-            var backupPath = Path.Combine(AppPaths.BackupDirectory, $"{hash}.bak");
             var record = sharedRecords.BackupItems.FirstOrDefault(x =>
                 string.Equals(x.Hash, hash, StringComparison.OrdinalIgnoreCase));
+            var backupPath = record?.BackupPath ?? Path.Combine(AppPaths.BackupDirectory, $"{hash}.bak");
 
-            // The record and the file outlive each other, which leaves the three cases below.
+            // One copy site: the file is written when it is missing, whether the record outlived its
+            // file or the file outlived its record. An existing file is taken as it is; its name is the
+            // hash of the content, so it is not hashed a second time.
+            if (!File.Exists(backupPath))
+            {
+                File.Copy(filePath, backupPath);
+                Log.Information("Backup copy written: {Path}", backupPath);
+            }
+
             if (record is not null)
-                return BackupExistingRecord(record, filePath);
+            {
+                Log.Debug("Backup skipped, an identical backup already exists: {Path}", filePath);
+                return true;
+            }
 
-            return File.Exists(backupPath)
-                ? await BackupExistingFile(backupPath, filePath, hash)
-                : BackupNewContent(filePath, backupPath, hash);
+            sharedRecords.UpsertBackup(new BackupItem
+            {
+                FileName = Path.GetFileName(filePath),
+                Hash = hash,
+                OrginPath = filePath,
+                BackupPath = backupPath,
+                BackupTime = DateTime.Now
+            });
+            Log.Information("Backup file: {Path}", filePath);
+            return true;
         }
         catch (Exception ex)
         {
@@ -111,98 +130,6 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
             Log.Error(ex, "Failed to delete backup item: {Path}", backupItem.BackupPath);
             return false;
         }
-    }
-
-    /// <summary>
-    ///     Backs up content whose record already exists.
-    /// </summary>
-    /// <param name="record">The record that holds the content's hash.</param>
-    /// <param name="filePath">The file whose content is backed up.</param>
-    /// <returns><c>true</c>, because the content is backed up once this method returns.</returns>
-    /// <remarks>
-    ///     The record is kept as it is: the content it stands for has not changed, so the entry the user
-    ///     sees stays the same. Only a file that went missing is written again, under the record's path,
-    ///     so that the record can still be restored.
-    /// </remarks>
-    private static bool BackupExistingRecord(IBackupItem record, string filePath)
-    {
-        if (!File.Exists(record.BackupPath))
-        {
-            File.Copy(filePath, record.BackupPath);
-            Log.Information("Backup copy was missing and has been written again: {Path}", record.BackupPath);
-        }
-
-        Log.Debug("Backup skipped, an identical backup already exists: {Path}", filePath);
-        return true;
-    }
-
-    /// <summary>
-    ///     Backs up content whose file already exists but whose record was lost.
-    /// </summary>
-    /// <param name="backupPath">The backup file named after the content's hash.</param>
-    /// <param name="filePath">The file whose content is backed up.</param>
-    /// <param name="hash">The hash of the content to back up.</param>
-    /// <returns><c>true</c> when the record was registered.</returns>
-    /// <remarks>
-    ///     The file is registered as it is instead of copying the content in again. A file that no longer
-    ///     holds that content (the leftover of an interrupted write, for example) is written again first.
-    /// </remarks>
-    private async Task<bool> BackupExistingFile(string backupPath, string filePath, string hash)
-    {
-        var storedHash = await ComputeSha256Hash(backupPath);
-        if (!string.Equals(storedHash, hash, StringComparison.OrdinalIgnoreCase))
-        {
-            File.Copy(filePath, backupPath, true);
-            Log.Information("Backup file did not hold its content and was written again: {Path}", backupPath);
-        }
-
-        Log.Information("Backup file exists without a record, registering it: {Path}", backupPath);
-        sharedRecords.UpsertBackup(new BackupItem
-        {
-            FileName = Path.GetFileName(filePath),
-            Hash = hash,
-            OrginPath = filePath,
-            BackupPath = backupPath,
-            BackupTime = DateTime.Now
-        });
-        Log.Information("Backup file: {Path}", filePath);
-        return true;
-    }
-
-    /// <summary>
-    ///     Backs up content that has neither a record nor a file yet.
-    /// </summary>
-    /// <param name="filePath">The file whose content is backed up.</param>
-    /// <param name="backupPath">The backup file named after the content's hash.</param>
-    /// <param name="hash">The hash of the content to back up.</param>
-    /// <returns><c>true</c> when the record was registered.</returns>
-    private bool BackupNewContent(string filePath, string backupPath, string hash)
-    {
-        File.Copy(filePath, backupPath);
-        sharedRecords.UpsertBackup(new BackupItem
-        {
-            FileName = Path.GetFileName(filePath),
-            Hash = hash,
-            OrginPath = filePath,
-            BackupPath = backupPath,
-            BackupTime = DateTime.Now
-        });
-        Log.Information("Backup file: {Path}", filePath);
-        return true;
-    }
-
-    /// <summary>
-    ///     Reads the hash of the file that is about to be backed up.
-    /// </summary>
-    /// <param name="filePath">The file whose content is backed up.</param>
-    /// <returns>The SHA-256 hash of the file's content, in lowercase hexadecimal.</returns>
-    /// <exception cref="InvalidOperationException">Thrown when the file is missing or cannot be read.</exception>
-    private static async Task<string> ValidateAndGetHash(string filePath)
-    {
-        Guard.IsTrue(File.Exists(filePath));
-        var hash = await ComputeSha256Hash(filePath);
-        Guard.IsNotNullOrWhiteSpace(hash);
-        return hash;
     }
 
     /// <summary>
