@@ -33,21 +33,14 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     {
         try
         {
-            var hash = await ComputeSha256Hash(filePath);
+            var hash = await ValidateAndGetHash(filePath);
             Directory.CreateDirectory(AppPaths.BackupDirectory);
 
             var record = sharedRecords.BackupItems.FirstOrDefault(x =>
                 string.Equals(x.Hash, hash, StringComparison.OrdinalIgnoreCase));
             var backupPath = record?.BackupPath ?? Path.Combine(AppPaths.BackupDirectory, $"{hash}.bak");
 
-            // One copy site: the file is written when it is missing, whether the record outlived its
-            // file or the file outlived its record. An existing file is taken as it is; its name is the
-            // hash of the content, so it is not hashed a second time.
-            if (!File.Exists(backupPath))
-            {
-                File.Copy(filePath, backupPath);
-                Log.Information("Backup copy written: {Path}", backupPath);
-            }
+            await EnsureBackupFile(filePath, backupPath, hash);
 
             if (record is not null)
             {
@@ -133,6 +126,47 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     }
 
     /// <summary>
+    ///     Makes sure the backup file holds the content.
+    /// </summary>
+    /// <param name="filePath">The file whose content is backed up.</param>
+    /// <param name="backupPath">The file that is meant to hold the content.</param>
+    /// <param name="hash">The hash of the content being backed up.</param>
+    /// <remarks>
+    ///     A missing file is written. An existing file is checked against the hash first: a leftover of
+    ///     an interrupted write does not hold the content, so it is written again instead of being used
+    ///     or registered as it is.
+    /// </remarks>
+    private static async Task EnsureBackupFile(string filePath, string backupPath, string hash)
+    {
+        if (File.Exists(backupPath))
+        {
+            var storedHash = await ComputeSha256Hash(backupPath);
+            if (string.Equals(storedHash, hash, StringComparison.OrdinalIgnoreCase))
+                return;
+
+            Log.Warning("Backup file did not hold its content and is written again: {Path}", backupPath);
+        }
+
+        File.Copy(filePath, backupPath, true);
+        Log.Information("Backup copy written: {Path}", backupPath);
+    }
+
+    /// <summary>
+    ///     Reads the hash of the file that is about to be backed up.
+    /// </summary>
+    /// <param name="filePath">The file whose content is backed up.</param>
+    /// <returns>The SHA-256 hash of the file's content, in lowercase hexadecimal.</returns>
+    /// <exception cref="ArgumentException">Thrown when the file is missing.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when the content cannot be read.</exception>
+    private static async Task<string> ValidateAndGetHash(string filePath)
+    {
+        Guard.IsTrue(File.Exists(filePath));
+        var hash = await ComputeSha256Hash(filePath);
+        Guard.IsNotNullOrWhiteSpace(hash);
+        return hash;
+    }
+
+    /// <summary>
     ///     Computes the SHA-256 hash of a file's content.
     /// </summary>
     /// <param name="filePath">The file to read.</param>
@@ -141,7 +175,6 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     {
         try
         {
-            Guard.IsTrue(File.Exists(filePath));
             using var sha256 = SHA256.Create();
             await using var stream = File.OpenRead(filePath);
             var hash = await sha256.ComputeHashAsync(stream);
