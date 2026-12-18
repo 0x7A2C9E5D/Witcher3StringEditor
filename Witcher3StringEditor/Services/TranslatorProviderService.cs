@@ -5,7 +5,7 @@ namespace Witcher3StringEditor.Services;
 
 /// <summary>
 ///     Provides access to the registered translators
-///      are registered as transient: each instance returned by
+///     are registered as transient: each instance returned by
 ///     <see cref="ITranslatorProviderService.GetTranslator" />
 ///     is a fresh instance that the caller must dispose after use
 /// </summary>
