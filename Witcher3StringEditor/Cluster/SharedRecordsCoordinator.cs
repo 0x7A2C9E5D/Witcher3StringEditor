@@ -332,20 +332,37 @@ internal sealed class SharedRecordsCoordinator(
     ///     Applies the replicated backup records to the visible backup collection.
     /// </summary>
     /// <param name="snapshot">The encoded backup records from the replicated snapshot</param>
+    /// <remarks>
+    ///     Deletions are applied before the live records and their identities are remembered: a record
+    ///     written by a previous version under the old key format must not come back after the deletion
+    ///     that replaced it.
+    /// </remarks>
     private void MaterializeBackups(IReadOnlyDictionary<string, string> snapshot)
     {
+        var records = new List<(string Key, string Value, BackupPayload Payload)>();
+        var deleted = new HashSet<string>(StringComparer.Ordinal);
+
         foreach (var pair in snapshot)
         {
             var payload = SharedRecordCodec.DecodeBackup(pair.Value);
             if (payload is null) continue;
 
-            var existing = FindBackup(pair.Key, payload);
-            if (payload.IsDeleted)
+            if (!payload.IsDeleted)
             {
-                if (existing is not null) BackupItems.Remove(existing);
+                records.Add((pair.Key, pair.Value, payload));
                 continue;
             }
 
+            deleted.Add(IdentityOf(payload.Hash, payload.OriginPath));
+            var existing = FindBackup(pair.Key, payload);
+            if (existing is not null) BackupItems.Remove(existing);
+        }
+
+        foreach (var (key, value, payload) in records)
+        {
+            if (deleted.Contains(IdentityOf(payload.Hash, payload.OriginPath))) continue;
+
+            var existing = FindBackup(key, payload);
             var item = new BackupItem
             {
                 FileName = payload.FileName,
@@ -361,12 +378,23 @@ internal sealed class SharedRecordsCoordinator(
             }
 
             // Keep a newer local value that has not reached the log yet.
-            var incoming = SharedRecordCodec.GetVersion(true, pair.Value);
+            var incoming = SharedRecordCodec.GetVersion(true, value);
             var current = SharedRecordCodec.GetVersion(true, SharedRecordCodec.EncodeBackup(existing));
             if (!incoming.Supersedes(current)) continue;
 
             BackupItems[BackupItems.IndexOf(existing)] = item;
         }
+    }
+
+    /// <summary>
+    ///     Builds the identity of a backup payload: the source path and the hash.
+    /// </summary>
+    /// <param name="hash">The hash of the backed-up content</param>
+    /// <param name="originPath">The original path of the backed-up file</param>
+    /// <returns>The normalized identity</returns>
+    private static string IdentityOf(string hash, string originPath)
+    {
+        return hash.Trim().ToLowerInvariant() + '|' + originPath.Trim().ToLowerInvariant();
     }
 
     /// <summary>
