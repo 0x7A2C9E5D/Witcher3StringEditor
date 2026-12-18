@@ -41,12 +41,12 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      # Witcher3StringEditor.NexusIntegration generates its GraphQL client through the ZeroQL
-      # CLI at build time (ZeroQL.props runs `dotnet zeroql`). The tool manifest sits next to
-      # that project, so restore from there; a global install cannot satisfy `dotnet zeroql`.
+      # The app generates its GraphQL client through the ZeroQL CLI at build time (ZeroQL.props
+      # runs `dotnet zeroql`). The tool manifest sits in the project folder, so restore from
+      # there; a global install cannot satisfy `dotnet zeroql`.
       - name: Restore ZeroQL CLI
         shell: pwsh
-        working-directory: Witcher3StringEditor.NexusIntegration
+        working-directory: Witcher3StringEditor
         run: |
           if (-not (Test-Path dotnet-tools.json)) { throw "dotnet-tools.json is missing next to the project." }
           dotnet tool restore
