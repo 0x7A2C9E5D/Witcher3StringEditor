@@ -57,6 +57,14 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
 
             await EnsureBackupFile(filePath, backupPath, hash);
 
+            // The source may be written while it is copied, so the copy is checked before it is
+            // recorded: bytes that do not match the hash must not be registered under it.
+            if (!MatchesHash(backupPath, hash))
+            {
+                Log.Warning("The file changed while it was backed up: {Path}", filePath);
+                return false;
+            }
+
             if (record is not null)
             {
                 Log.Debug("Backup skipped, an identical backup already exists: {Path}", filePath);
