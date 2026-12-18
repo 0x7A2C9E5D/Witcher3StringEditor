@@ -117,20 +117,24 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     /// <remarks>
     ///     The record always goes away, while its file is only removed once no record is left that points
     ///     at it: records of different sources that hold the same content share one backup file, and
-    ///     deleting one of them must not take the content the others still offer.
+    ///     deleting one of them must not take the content the others still offer. The record being
+    ///     deleted is not counted, because it may already be gone from the collection while its file is
+    ///     still offered by another record.
     /// </remarks>
     public bool Delete(IBackupItem backupItem)
     {
         try
         {
             var references = sharedRecords.BackupItems.Count(x =>
-                string.Equals(x.BackupPath, backupItem.BackupPath, StringComparison.OrdinalIgnoreCase));
-            if (references <= 1 && File.Exists(backupItem.BackupPath))
+                string.Equals(x.BackupPath, backupItem.BackupPath, StringComparison.OrdinalIgnoreCase) &&
+                !IsSameRecord(x, backupItem));
+
+            if (references == 0 && File.Exists(backupItem.BackupPath))
                 File.Delete(backupItem.BackupPath);
 
             sharedRecords.DeleteBackup(backupItem);
             Log.Information("Delete backup record: {Path} (backup file kept: {Kept})", backupItem.OrginPath,
-                references > 1);
+                references > 0);
             return true;
         }
         catch (Exception ex)
@@ -138,6 +142,18 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
             Log.Error(ex, "Failed to delete backup item: {Path}", backupItem.BackupPath);
             return false;
         }
+    }
+
+    /// <summary>
+    ///     Tells whether two records describe the same source content.
+    /// </summary>
+    /// <param name="left">The record to compare</param>
+    /// <param name="right">The record to compare against</param>
+    /// <returns><c>true</c> when both records stand for the same source content.</returns>
+    private static bool IsSameRecord(IBackupItem left, IBackupItem right)
+    {
+        return string.Equals(left.Hash, right.Hash, StringComparison.OrdinalIgnoreCase) &&
+               string.Equals(left.OrginPath, right.OrginPath, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
