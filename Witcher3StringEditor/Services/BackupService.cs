@@ -159,17 +159,9 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     {
         if (string.IsNullOrWhiteSpace(hash)) return true; // A record without a hash cannot be checked
 
-        try
-        {
-            using var stream = File.OpenRead(backupPath);
-            var storedHash = Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
-            return string.Equals(storedHash, hash, StringComparison.OrdinalIgnoreCase);
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Failed to read backup file: {Path}", backupPath);
-            return false;
-        }
+        var storedHash = ComputeSha256HashCore(backupPath);
+        return !string.IsNullOrEmpty(storedHash) &&
+               string.Equals(storedHash, hash, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
@@ -241,14 +233,22 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     /// </summary>
     /// <param name="filePath">The file to read.</param>
     /// <returns>The hash in lowercase hexadecimal, or an empty string when the file cannot be read.</returns>
-    private static async Task<string> ComputeSha256Hash(string filePath)
+    private static Task<string> ComputeSha256Hash(string filePath)
+    {
+        return Task.Run(() => ComputeSha256HashCore(filePath));
+    }
+
+    /// <summary>
+    ///     Reads a file and returns the SHA-256 hash of its content.
+    /// </summary>
+    /// <param name="filePath">The file to read.</param>
+    /// <returns>The hash in lowercase hexadecimal, or an empty string when the file cannot be read.</returns>
+    private static string ComputeSha256HashCore(string filePath)
     {
         try
         {
-            using var sha256 = SHA256.Create();
-            await using var stream = File.OpenRead(filePath);
-            var hash = await sha256.ComputeHashAsync(stream);
-            return Convert.ToHexString(hash).ToLowerInvariant();
+            using var stream = File.OpenRead(filePath);
+            return Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
         }
         catch (Exception ex)
         {
