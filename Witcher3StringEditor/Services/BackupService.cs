@@ -33,7 +33,7 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     {
         try
         {
-            var hash = await ValidateAndGetHash(filePath);
+            var hash = await ValidateAndComputeHash(filePath);
             Directory.CreateDirectory(AppPaths.BackupDirectory);
 
             var record = sharedRecords.BackupItems.FirstOrDefault(x =>
@@ -152,13 +152,13 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     }
 
     /// <summary>
-    ///     Reads the hash of the file that is about to be backed up.
+    ///     Compute the hash of the file that is about to be backed up.
     /// </summary>
     /// <param name="filePath">The file whose content is backed up.</param>
     /// <returns>The SHA-256 hash of the file's content, in lowercase hexadecimal.</returns>
     /// <exception cref="ArgumentException">Thrown when the file is missing.</exception>
     /// <exception cref="InvalidOperationException">Thrown when the content cannot be read.</exception>
-    private static async Task<string> ValidateAndGetHash(string filePath)
+    private static async Task<string> ValidateAndComputeHash(string filePath)
     {
         Guard.IsTrue(File.Exists(filePath));
         var hash = await ComputeSha256Hash(filePath);
