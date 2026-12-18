@@ -47,9 +47,10 @@ internal class GlossaryService(
     ///     Stops tracking a glossary and removes it from the glossary directory.
     /// </summary>
     /// <param name="glossary">The glossary to remove.</param>
-    public void Remove(GlossaryInfo glossary)
+    /// <returns><c>true</c> when the glossary was removed, <c>false</c> when its file could not be deleted.</returns>
+    public bool Remove(GlossaryInfo glossary)
     {
-        glossaryManager.Remove(glossary);
+        return glossaryManager.Remove(glossary);
     }
 
     /// <summary>

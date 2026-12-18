@@ -22,7 +22,9 @@ public interface IGlossaryManager
     /// <summary>
     ///     Removes the specified glossary.
     /// </summary>
-    void Remove(GlossaryInfo glossary);
+    /// <param name="glossary">The glossary to remove.</param>
+    /// <returns><c>true</c> when the glossary was removed, <c>false</c> when its file could not be deleted.</returns>
+    bool Remove(GlossaryInfo glossary);
 
     /// <summary>
     ///     Finds all glossaries matching the specified language.

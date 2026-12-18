@@ -31,6 +31,11 @@ public partial class GlossaryManagerDialogViewModel : ObservableObject, IModalDi
     private readonly IGlossaryProvider glossaryProvider;
 
     /// <summary>
+    ///     The version of the current selection, used to drop the terms of a selection that is gone.
+    /// </summary>
+    private int glossaryTermsVersion;
+
+    /// <summary>
     ///     Initializes a new instance of the GlossaryManagerDialogViewModel class.
     /// </summary>
     /// <param name="glossaryManager"></param>
@@ -76,17 +81,41 @@ public partial class GlossaryManagerDialogViewModel : ObservableObject, IModalDi
     public bool? DialogResult => true;
 
     /// <summary>
-    ///     Selected glossary.
+    ///     Loads the terms of the selected glossary.
     /// </summary>
-    /// <param name="value"></param>
+    /// <param name="value">The selected glossary, or <c>null</c> when the selection was cleared.</param>
     partial void OnSelectedGlossaryChanged(GlossaryInfo? value)
     {
-        _ = Task.Run(async () =>
-        {
-            var terms = value is null ? [] : await glossaryProvider.GetEntries(value);
+        var version = ++glossaryTermsVersion;
+        _ = LoadGlossaryTermsAsync(value, version);
+    }
 
-            await Application.Current.Dispatcher.InvokeAsync(() => { GlossaryTerms = terms; });
-        }).ConfigureAwait(false);
+    /// <summary>
+    ///     Reads the terms of a glossary and shows them when the selection did not change meanwhile.
+    /// </summary>
+    /// <param name="glossary">The glossary whose terms are read.</param>
+    /// <param name="version">The selection version that requested the read.</param>
+    private async Task LoadGlossaryTermsAsync(GlossaryInfo? glossary, int version)
+    {
+        try
+        {
+            var terms = glossary is null
+                ? new Dictionary<string, string>()
+                : await glossaryProvider.GetEntries(glossary).ConfigureAwait(false);
+
+            await Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                if (version == glossaryTermsVersion) GlossaryTerms = terms;
+            });
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Failed to load glossary terms: {Path}", glossary?.Path);
+            await Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                if (version == glossaryTermsVersion) GlossaryTerms = [];
+            });
+        }
     }
 
     /// <summary>
@@ -196,20 +225,23 @@ public partial class GlossaryManagerDialogViewModel : ObservableObject, IModalDi
     /// <summary>
     ///     Removes the specified glossary.
     /// </summary>
-    /// <param name="glossary"></param>
+    /// <param name="glossary">The glossary to remove.</param>
     [RelayCommand(CanExecute = nameof(CanRemoveGlossary))]
     private async Task RemoveGlossary(GlossaryInfo? glossary)
     {
         if (glossary is null) return; // If no glossary is selected, do nothing
-        if (await dialogService.MessageBoxConfirmAsync(this, Strings.RemoveDictionaryConfirmMessage,
+        if (!await dialogService.MessageBoxConfirmAsync(this, Strings.RemoveDictionaryConfirmMessage,
                 Strings.RemoveDictionaryConfirmCaption)) // Ask for confirmation before removing the glossary
-        {
-            glossaryManager.Remove(glossary); // Remove the glossary
-            var found = GlossaryGroups
-                .FirstOrDefault(x => Equals(x.TargetLanguage, glossary.TargetLanguage));
-            found?.Glossaries.Remove(glossary);
-            if (found?.Glossaries.Count == 0)
-                GlossaryGroups.Remove(found);
-        }
+            return;
+
+        if (!glossaryManager.Remove(glossary)) // Remove the glossary
+            return; // The file is still there, so the list keeps showing it
+
+        SelectedGlossary = null;
+        var found = GlossaryGroups
+            .FirstOrDefault(x => Equals(x.TargetLanguage, glossary.TargetLanguage));
+        found?.Glossaries.Remove(glossary);
+        if (found?.Glossaries.Count == 0)
+            GlossaryGroups.Remove(found);
     }
 }

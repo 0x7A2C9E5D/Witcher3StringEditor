@@ -34,20 +34,18 @@ internal class GlossaryManager : IGlossaryManager
     /// <summary>
     ///     Import glossary
     /// </summary>
-    /// <param name="filePath"></param>
-    /// <returns></returns>
+    /// <param name="filePath">The path of the glossary file to import.</param>
+    /// <returns>The imported glossary.</returns>
     public async Task<GlossaryInfo?> Import(string filePath)
     {
-        RemoveDuplicates(filePath); // Replace any glossary stored under the same file name
-
         return await CopyAndRegisterGlossary(filePath);
     }
 
     /// <summary>
     ///     Check whether a glossary with the same file name is already registered
     /// </summary>
-    /// <param name="filePath"></param>
-    /// <returns></returns>
+    /// <param name="filePath">The path of the glossary file being imported.</param>
+    /// <returns><c>true</c> when importing would overwrite an existing glossary.</returns>
     public bool ContainsDuplicate(string filePath)
     {
         return FindDuplicates(filePath).Count != 0;
@@ -56,22 +54,36 @@ internal class GlossaryManager : IGlossaryManager
     /// <summary>
     ///     Remove glossary
     /// </summary>
-    /// <param name="glossary"></param>
-    /// <exception cref="NotImplementedException"></exception>
-    public void Remove(GlossaryInfo glossary)
+    /// <param name="glossary">The glossary to remove.</param>
+    /// <returns><c>true</c> when the glossary was removed, <c>false</c> when its file could not be deleted.</returns>
+    /// <remarks>
+    ///     The record is kept when the file cannot be deleted, because a glossary that comes back on the
+    ///     next start would otherwise be missing from the list for the rest of the session.
+    /// </remarks>
+    public bool Remove(GlossaryInfo glossary)
     {
-        if (!glossaries.Contains(glossary)) return; // Not found
-        File.Delete(glossary.Path); // Delete the file
+        if (!glossaries.Contains(glossary)) return false; // Not found
+
+        try
+        {
+            File.Delete(glossary.Path); // Delete the file
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Failed to remove glossary file: {Path}", glossary.Path);
+            return false;
+        }
+
         glossaries.Remove(glossary); // Remove from collection
         Log.Information("Removed glossary: {Path}", glossary.Path);
+        return true;
     }
 
     /// <summary>
     ///     Find glossaries
     /// </summary>
-    /// <param name="language"></param>
-    /// <returns></returns>
-    /// <exception cref="NotImplementedException"></exception>
+    /// <param name="language">The target language, or <c>null</c> to match every glossary.</param>
+    /// <returns>The glossaries that translate into the language.</returns>
     public IEnumerable<GlossaryInfo> Find(CultureInfo? language)
     {
         if (language is null) return glossaries; // If no language specified, return all glossaries
@@ -110,15 +122,20 @@ internal class GlossaryManager : IGlossaryManager
     /// </summary>
     /// <param name="filePath">The source file path.</param>
     /// <returns>The newly imported glossary info.</returns>
+    /// <remarks>
+    ///     The file is parsed and copied before any record is touched, so a failed import leaves the
+    ///     glossary that is stored under the same file name registered as it was.
+    /// </remarks>
     private async Task<GlossaryInfo> CopyAndRegisterGlossary(string filePath)
     {
-        // Copy the glossary file
+        // Parse and copy the glossary file
         var fileName = Path.GetFileName(filePath);
         var glossaryInfo = await glossaryProvider.GetGlossaryInfo(filePath);
         var destFileName = Path.Combine(AppPaths.GlossaryDirectory, fileName);
         File.Copy(filePath, destFileName, true);
 
-        // Register the glossary
+        // Replace the glossary stored under the same file name
+        RemoveDuplicates(filePath);
         var newDictionaryInfo = glossaryInfo with { Path = destFileName };
         glossaries.Add(newDictionaryInfo);
 
@@ -129,25 +146,30 @@ internal class GlossaryManager : IGlossaryManager
     /// <summary>
     ///     Load glossaries from directory
     /// </summary>
-    /// <param name="path"></param>
+    /// <param name="path">The directory that holds the glossary files.</param>
+    /// <remarks>
+    ///     The directory is read on the calling thread, so the list is complete once the constructor
+    ///     returns and no background write can race with the readers of the list.
+    /// </remarks>
     private void LoadGlossariesFromDirectory(string path)
     {
-        Task.Run(async () =>
-        {
-            var dictionaryFiles = Directory.GetFiles(path)
-                .Where(f => f.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)).ToArray(); // Get glossary files
-            foreach (var glossaryFile in dictionaryFiles)
-                try
-                {
-                    var glossaryInfo =
-                        await glossaryProvider.GetGlossaryInfo(glossaryFile); // Get glossary info
-                    glossaries.Add(glossaryInfo); // Add to collection
-                }
-                catch (Exception e)
-                {
-                    Log.Error(e, "Failed to load glossary file: {Path}",
-                        glossaryFile); // Log error if failed to load glossary file
-                }
-        }).ConfigureAwait(false);
+        var dictionaryFiles = Directory.GetFiles(path)
+            .Where(f => f.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
+            .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+            .ToArray(); // Get glossary files
+
+        foreach (var glossaryFile in dictionaryFiles)
+            try
+            {
+                var glossaryInfo = glossaryProvider.GetGlossaryInfo(glossaryFile)
+                    .GetAwaiter()
+                    .GetResult(); // Get glossary info
+                glossaries.Add(glossaryInfo); // Add to collection
+            }
+            catch (Exception e)
+            {
+                Log.Error(e, "Failed to load glossary file: {Path}",
+                    glossaryFile); // Log error if failed to load glossary file
+            }
     }
 }
