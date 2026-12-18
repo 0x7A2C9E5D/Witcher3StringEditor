@@ -156,8 +156,9 @@ internal sealed class MicrosoftGlossaryTranslator(
     /// <returns>A task that represents the asynchronous selection operation</returns>
     public override async Task UseGlossaryAsync(GlossaryInfo glossary)
     {
-        if (!dynamicDictionaryReplacer.IsReady || dynamicDictionaryReplacer.CurrentDictionary != glossary)
-            await dynamicDictionaryReplacer.Bind(glossary).ConfigureAwait(false);
+        // The replacer decides whether the entries have to be read again, because the glossary file
+        // may have been replaced since it was last selected.
+        await dynamicDictionaryReplacer.Bind(glossary).ConfigureAwait(false);
 
         glossaryEnabled = dynamicDictionaryReplacer.IsReady;
     }
