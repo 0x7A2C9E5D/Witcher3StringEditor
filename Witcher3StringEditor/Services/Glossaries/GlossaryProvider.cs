@@ -37,7 +37,7 @@ internal class GlossaryProvider : IGlossaryProvider
     /// <exception cref="InvalidDataException"></exception>
     public async Task<GlossaryInfo> GetGlossaryInfo(string filePath)
     {
-        var lines = await File.ReadAllLinesAsync(filePath); // Read all lines from the file
+        var lines = await File.ReadAllLinesAsync(filePath).ConfigureAwait(false); // Read all lines from the file
 
         // Validate file is not empty
         if (lines.Length == 0)
@@ -68,7 +68,7 @@ internal class GlossaryProvider : IGlossaryProvider
     /// </summary>
     public async Task<Dictionary<string, string>> GetEntries(GlossaryInfo glossary)
     {
-        var lines = await File.ReadAllLinesAsync(glossary.Path);
+        var lines = await File.ReadAllLinesAsync(glossary.Path).ConfigureAwait(false);
         return ParseEntries(lines).OrderBy(x => x.Key, StringComparer.InvariantCulture).ToDictionary();
     }
 

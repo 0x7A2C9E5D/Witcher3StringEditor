@@ -143,15 +143,20 @@ internal class GlossaryManager : IGlossaryManager
         return newDictionaryInfo;
     }
 
-    /// <summary>
-    ///     Load glossaries from directory
-    /// </summary>
-    /// <param name="path">The directory that holds the glossary files.</param>
     /// <remarks>
-    ///     The directory is read on the calling thread, so the list is complete once the constructor
-    ///     returns and no background write can race with the readers of the list.
+    ///     The parsing runs on the thread pool: the constructor may be called on the UI thread, which
+    ///     waits here until the list is ready and therefore cannot run the continuations of an await.
     /// </remarks>
     private void LoadGlossariesFromDirectory(string path)
+    {
+        Task.Run(() => LoadGlossariesAsync(path)).GetAwaiter().GetResult();
+    }
+
+    /// <summary>
+    ///     Reads every glossary file of a directory into the collection.
+    /// </summary>
+    /// <param name="path">The directory that holds the glossary files.</param>
+    private async Task LoadGlossariesAsync(string path)
     {
         var dictionaryFiles = Directory.GetFiles(path)
             .Where(f => f.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
@@ -161,9 +166,8 @@ internal class GlossaryManager : IGlossaryManager
         foreach (var glossaryFile in dictionaryFiles)
             try
             {
-                var glossaryInfo = glossaryProvider.GetGlossaryInfo(glossaryFile)
-                    .GetAwaiter()
-                    .GetResult(); // Get glossary info
+                var glossaryInfo = await glossaryProvider.GetGlossaryInfo(glossaryFile)
+                    .ConfigureAwait(false); // Get glossary info
                 glossaries.Add(glossaryInfo); // Add to collection
             }
             catch (Exception e)
