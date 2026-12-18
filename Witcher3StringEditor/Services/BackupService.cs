@@ -145,7 +145,7 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     }
 
     /// <summary>
-    ///     Removes a backup file that no record points at any more.
+    ///     Removes a backup file that no record points at anymore.
     /// </summary>
     /// <param name="backupPath">The backup file to remove</param>
     /// <remarks>
