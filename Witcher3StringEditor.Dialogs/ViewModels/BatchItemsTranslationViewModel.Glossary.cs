@@ -95,10 +95,16 @@ public sealed partial class BatchItemsTranslationViewModel
     /// </summary>
     private void LoadGlossaries()
     {
+        var previous = SelectedGlossary;
         ResetGlossaries();
         var targetLanguage = CultureInfo.GetCultureInfo(ToLanguage.ISO6391);
         var matchingGlossaries = glossaryTranslator!.FindGlossaries(targetLanguage).ToArray();
         AddMatchingGlossaries(matchingGlossaries);
+
+        // Keep the choice across a language change while the glossary still matches the target language.
+        if (previous is not null && previous != NoneGlossary)
+            SelectedGlossary = Glossaries.FirstOrDefault(x =>
+                string.Equals(x.Path, previous.Path, StringComparison.OrdinalIgnoreCase)) ?? NoneGlossary;
 
         Log.Information(
             "Glossary availability has been updated. Is supported: {IsSupported}. Found {Count} matching glossaries for target language: {W3Language}",
