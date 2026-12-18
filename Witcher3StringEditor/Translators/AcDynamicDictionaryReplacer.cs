@@ -98,16 +98,6 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
     }
 
     /// <summary>
-    ///     Reads the write time of the file a glossary is stored in.
-    /// </summary>
-    /// <param name="glossary">The glossary to check.</param>
-    /// <returns>The write time in UTC, or <see cref="DateTime.MinValue" /> when the file is missing.</returns>
-    private static DateTime GetWriteTime(GlossaryInfo glossary)
-    {
-        return File.Exists(glossary.Path) ? File.GetLastWriteTimeUtc(glossary.Path) : DateTime.MinValue;
-    }
-
-    /// <summary>
     ///     Replaces all matches in the given text with their corresponding translations from the dynamic glossary.
     /// </summary>
     /// <param name="text"></param>
@@ -120,6 +110,16 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
         var hits = FindAndSortMatches(text, matcher); // Find and sort matches
         hits = FilterValidHits(hits, text.Length); // Filter out invalid hits
         return ReplaceMatches(text, hits, entries); // Replace matches with translations
+    }
+
+    /// <summary>
+    ///     Reads the write time of the file a glossary is stored in.
+    /// </summary>
+    /// <param name="glossary">The glossary to check.</param>
+    /// <returns>The write time in UTC, or <see cref="DateTime.MinValue" /> when the file is missing.</returns>
+    private static DateTime GetWriteTime(GlossaryInfo glossary)
+    {
+        return File.Exists(glossary.Path) ? File.GetLastWriteTimeUtc(glossary.Path) : DateTime.MinValue;
     }
 
     /// <summary>
