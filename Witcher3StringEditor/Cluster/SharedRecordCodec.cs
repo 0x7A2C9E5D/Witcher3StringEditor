@@ -92,13 +92,15 @@ internal static class SharedRecordCodec
     }
 
     /// <summary>
-    ///     Builds the normalized replication key for a backup record.
+    ///     Builds the normalized replication key for a backup record. The source path and the hash
+    ///     identify the record, so several records can point at one backup file that holds their
+    ///     shared content.
     /// </summary>
-    /// <param name="backupPath">The path of the backup file</param>
+    /// <param name="item">The backup item</param>
     /// <returns>The normalized backup key</returns>
-    public static string BackupKey(string backupPath)
+    public static string BackupKey(IBackupItem item)
     {
-        return BackupPrefix + backupPath.Trim().ToLowerInvariant();
+        return BackupPrefix + item.OrginPath.Trim().ToLowerInvariant() + '|' + item.Hash.Trim().ToLowerInvariant();
     }
 
     /// <summary>

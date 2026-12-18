@@ -23,11 +23,12 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     ///     <c>false</c> when the backup could not be taken.
     /// </returns>
     /// <remarks>
-    ///     The hash of the content decides whether it is backed up: the same bytes are one backup no
-    ///     matter which file they were read from, so a second record for them is never added. The record
-    ///     and the backup file outlive each other, so the copy is ensured first and the record is only
-    ///     added when there is none yet; either order of loss therefore ends with one record pointing at
-    ///     a file that holds the content.
+    ///     The hash of the content names the backup file, while the source path tells whether a record
+    ///     exists: the same file with the same content is never recorded twice, whereas another file
+    ///     that holds the same content gets a record of its own that points at the same backup file,
+    ///     so many records can share one copy of the bytes. The record and the backup file outlive each
+    ///     other, so the copy is ensured first and the record is only added when there is none yet;
+    ///     either order of loss therefore ends with a record pointing at a file that holds the content.
     /// </remarks>
     public async Task<bool> Backup(string filePath)
     {
@@ -36,9 +37,23 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
             var hash = await ValidateAndComputeHash(filePath);
             Directory.CreateDirectory(AppPaths.BackupDirectory);
 
-            var record = sharedRecords.BackupItems.FirstOrDefault(x =>
-                string.Equals(x.Hash, hash, StringComparison.OrdinalIgnoreCase));
-            var backupPath = record?.BackupPath ?? Path.Combine(AppPaths.BackupDirectory, $"{hash}.bak");
+            // One pass over the records of the content: it tells whether the source is recorded
+            // already and which backup file the content is stored in.
+            IBackupItem? record = null;
+            IBackupItem? sameContent = null;
+            foreach (var item in sharedRecords.BackupItems)
+            {
+                if (!string.Equals(item.Hash, hash, StringComparison.OrdinalIgnoreCase)) continue;
+
+                sameContent ??= item;
+                if (!string.Equals(item.OrginPath, filePath, StringComparison.OrdinalIgnoreCase)) continue;
+
+                record = item;
+                break;
+            }
+
+            var backupPath = (record ?? sameContent)?.BackupPath ??
+                             Path.Combine(AppPaths.BackupDirectory, $"{hash}.bak");
 
             await EnsureBackupFile(filePath, backupPath, hash);
 
@@ -101,8 +116,8 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     /// <returns><c>true</c> when the record was deleted.</returns>
     /// <remarks>
     ///     The record always goes away, while its file is only removed once no record is left that points
-    ///     at it: records of the same source file may share one backup file, and deleting one of them must
-    ///     not take the content the others still offer.
+    ///     at it: records of different sources that hold the same content share one backup file, and
+    ///     deleting one of them must not take the content the others still offer.
     /// </remarks>
     public bool Delete(IBackupItem backupItem)
     {

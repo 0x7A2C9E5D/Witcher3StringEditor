@@ -138,7 +138,7 @@ internal sealed class SharedRecordsCoordinator(
                 recent[SharedRecordCodec.RecentKey(item.FilePath)] =
                     SharedRecordCodec.EncodeRecent(item);
             foreach (var item in BackupItems)
-                backups[SharedRecordCodec.BackupKey(item.BackupPath)] =
+                backups[SharedRecordCodec.BackupKey(item)] =
                     SharedRecordCodec.EncodeBackup(item);
         });
         return new SharedRecordsSnapshot(recent, backups);
@@ -195,7 +195,7 @@ internal sealed class SharedRecordsCoordinator(
         InvokeOnUiThread(() =>
         {
             var existing = BackupItems.FirstOrDefault(x =>
-                string.Equals(x.BackupPath, item.BackupPath, StringComparison.OrdinalIgnoreCase));
+                HasSameIdentity(x, item.Hash, item.OrginPath));
             if (existing is not null)
             {
                 var index = BackupItems.IndexOf(existing);
@@ -207,7 +207,7 @@ internal sealed class SharedRecordsCoordinator(
             }
         });
         Publish(new SharedRecordCommand(
-            SharedRecordCodec.BackupKey(item.BackupPath),
+            SharedRecordCodec.BackupKey(item),
             SharedRecordCodec.EncodeBackup(item), true));
         ScheduleSave();
     }
@@ -221,11 +221,11 @@ internal sealed class SharedRecordsCoordinator(
         InvokeOnUiThread(() =>
         {
             var existing = BackupItems.FirstOrDefault(x =>
-                string.Equals(x.BackupPath, item.BackupPath, StringComparison.OrdinalIgnoreCase));
+                HasSameIdentity(x, item.Hash, item.OrginPath));
             if (existing is not null) BackupItems.Remove(existing);
         });
         Publish(new SharedRecordCommand(
-            SharedRecordCodec.BackupKey(item.BackupPath),
+            SharedRecordCodec.BackupKey(item),
             SharedRecordCodec.EncodeDeletedBackup(item), true));
         ScheduleSave();
     }
@@ -339,8 +339,7 @@ internal sealed class SharedRecordsCoordinator(
             var payload = SharedRecordCodec.DecodeBackup(pair.Value);
             if (payload is null) continue;
 
-            var existing = BackupItems.FirstOrDefault(x =>
-                string.Equals(SharedRecordCodec.BackupKey(x.BackupPath), pair.Key, StringComparison.Ordinal));
+            var existing = FindBackup(pair.Key, payload);
             if (payload.IsDeleted)
             {
                 if (existing is not null) BackupItems.Remove(existing);
@@ -368,6 +367,39 @@ internal sealed class SharedRecordsCoordinator(
 
             BackupItems[BackupItems.IndexOf(existing)] = item;
         }
+    }
+
+    /// <summary>
+    ///     Finds the record that a replicated payload updates or deletes.
+    /// </summary>
+    /// <param name="key">The replicated record key</param>
+    /// <param name="payload">The decoded backup payload</param>
+    /// <returns>The matching record, or null when the record is not present</returns>
+    /// <remarks>
+    ///     Records written before the source path became part of the identity are keyed by their
+    ///     backup file only; those keys are matched by the file so that an old update or tombstone
+    ///     still reaches the record it was written for.
+    /// </remarks>
+    private IBackupItem? FindBackup(string key, BackupPayload payload)
+    {
+        var match = BackupItems.FirstOrDefault(x => HasSameIdentity(x, payload.Hash, payload.OriginPath));
+        if (match is not null || key.Contains('|')) return match;
+
+        return BackupItems.FirstOrDefault(x =>
+            string.Equals(x.BackupPath, payload.BackupPath, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    ///     Tells whether a record describes the same source content as a payload.
+    /// </summary>
+    /// <param name="item">The record to compare</param>
+    /// <param name="hash">The hash of the source content</param>
+    /// <param name="originPath">The original path of the source file</param>
+    /// <returns>True when the record and the payload describe the same source content</returns>
+    private static bool HasSameIdentity(IBackupItem item, string hash, string originPath)
+    {
+        return string.Equals(item.Hash, hash, StringComparison.OrdinalIgnoreCase) &&
+               string.Equals(item.OrginPath, originPath, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
@@ -426,8 +458,8 @@ internal sealed class SharedRecordsCoordinator(
             builder.Append(item.FilePath).Append('|').Append(item.OpenedTime.Ticks).Append(';');
         builder.Append('#');
         foreach (var item in BackupItems.OrderBy(x => x.BackupPath, StringComparer.OrdinalIgnoreCase))
-            builder.Append(item.BackupPath).Append('|').Append(item.Hash).Append('|')
-                .Append(item.BackupTime.Ticks).Append(';');
+            builder.Append(item.BackupPath).Append('|').Append(item.OrginPath).Append('|')
+                .Append(item.Hash).Append('|').Append(item.BackupTime.Ticks).Append(';');
         return builder.ToString();
     }
 
