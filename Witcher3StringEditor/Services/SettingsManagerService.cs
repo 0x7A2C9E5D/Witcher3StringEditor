@@ -35,12 +35,16 @@ internal class SettingsManagerService : ISettingsManagerService
             notifyPropertyChanged.PropertyChanged += OnAppSettingsPropertyChanged; // Register property change handler
     }
 
+    /// <summary>
+    ///     Gets the application settings this service watches.
+    /// </summary>
     public IAppSettings AppSettings { get; }
 
     /// <summary>
     ///     Checks the current application settings and logs information about them
     ///     If required settings are missing, sends a message to trigger the first run setup
     /// </summary>
+    /// <param name="dialogOwner">The window that owns the message box shown for invalid settings.</param>
     /// <returns>A task that represents the asynchronous operation</returns>
     public async Task CheckSettings(INotifyPropertyChanged dialogOwner)
     {
@@ -53,8 +57,10 @@ internal class SettingsManagerService : ISettingsManagerService
     ///     Validates the game executable path setting
     /// </summary>
     /// <param name="appSettings">The application settings instance</param>
-    /// ///
-    /// <returns></returns>
+    /// <returns>
+    ///     <c>false</c> when a path is set but the file is missing; <c>true</c> when the path is unset
+    ///     or points at an existing file.
+    /// </returns>
     private static bool ValidateGameExePath(IAppSettings appSettings)
     {
         if (!string.IsNullOrWhiteSpace(appSettings.GameExePath)) // Check if game executable path is set
@@ -91,7 +97,7 @@ internal class SettingsManagerService : ISettingsManagerService
     /// <summary>
     ///     Handles the result of settings validation
     /// </summary>
-    /// <param name="dialogOwner"></param>
+    /// <param name="dialogOwner">The window that owns the message box.</param>
     /// <param name="hasErrors">Whether validation found errors</param>
     private async Task HandleValidationResult(INotifyPropertyChanged dialogOwner, bool hasErrors)
     {
