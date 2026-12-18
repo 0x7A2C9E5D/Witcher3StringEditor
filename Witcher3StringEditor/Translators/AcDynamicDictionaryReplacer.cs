@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO;
 using System.Security;
 using System.Text;
 using NReco.Text;
@@ -45,6 +46,7 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
 {
     private readonly AhoCorasickDoubleArrayTrie<int> matcher = new(); // Create term cache
     private Dictionary<string, string> entries = []; // Create entries
+    private DateTime entriesStamp; // The write time of the file the entries were read from
 
     /// <summary>
     ///     A service that provides dynamic glossary functionality.
@@ -65,6 +67,10 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
     {
         try
         {
+            var stamp = GetWriteTime(glossary);
+            if (IsReady && CurrentDictionary == glossary && stamp == entriesStamp)
+                return; // The same file has not changed since it was read
+
             var rawEntries
                 = await provider.GetEntries(glossary);
             entries = rawEntries
@@ -78,6 +84,7 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
             var terms = entries.ToDictionary(kvp => kvp.Key, _ => 0); // Create term list
             await Task.Run(() => matcher.Build(terms)).ConfigureAwait(false); // Build term cache
             CurrentDictionary = glossary; // Set current glossary
+            entriesStamp = stamp; // Remember the file the entries came from
             IsReady = true; // Set ready
         }
         catch (Exception e)
@@ -87,6 +94,16 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
             entries.Clear(); // Clear entries
             IsReady = false; // Set not ready
         }
+    }
+
+    /// <summary>
+    ///     Reads the write time of the file a glossary is stored in.
+    /// </summary>
+    /// <param name="glossary">The glossary to check.</param>
+    /// <returns>The write time in UTC, or <see cref="DateTime.MinValue" /> when the file is missing.</returns>
+    private static DateTime GetWriteTime(GlossaryInfo glossary)
+    {
+        return File.Exists(glossary.Path) ? File.GetLastWriteTimeUtc(glossary.Path) : DateTime.MinValue;
     }
 
     /// <summary>
