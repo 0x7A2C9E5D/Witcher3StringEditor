@@ -68,7 +68,8 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
         try
         {
             var stamp = GetWriteTime(glossary);
-            if (IsReady && CurrentDictionary == glossary && stamp == entriesStamp)
+            if (IsReady && string.Equals(CurrentDictionary?.Path, glossary.Path,
+                    StringComparison.OrdinalIgnoreCase) && stamp == entriesStamp)
                 return; // The same file has not changed since it was read
 
             var rawEntries
