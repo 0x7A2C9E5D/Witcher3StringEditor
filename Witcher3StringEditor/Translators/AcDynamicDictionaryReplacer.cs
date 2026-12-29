@@ -132,15 +132,21 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
         AhoCorasickDoubleArrayTrie<int> matcher)
     {
         var allHits = new List<AhoCorasickDoubleArrayTrie<int>.Hit>(); // Create list to store hits
-
         matcher.ParseText(text, allHits.Add); // Find all hits
+        return [.. SortHits(allHits)]; // Sort hits
+    }
 
-        return
-        [
-            .. allHits
-                .OrderBy(x => x.Begin)
-                .ThenByDescending(x => x.Length)
-        ]; // Sort hits
+    /// <summary>
+    ///     Sorts the given hits by their position in ascending order, then by their length in descending order.
+    /// </summary>
+    /// <param name="allHits"></param>
+    /// <returns>The hits ordered by position and length.</returns>
+    private static IOrderedEnumerable<AhoCorasickDoubleArrayTrie<int>.Hit> SortHits(
+        List<AhoCorasickDoubleArrayTrie<int>.Hit> allHits)
+    {
+        return allHits
+            .OrderBy(x => x.Begin)
+            .ThenByDescending(x => x.Length);
     }
 
     /// <summary>
