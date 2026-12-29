@@ -18,7 +18,7 @@ namespace Witcher3StringEditor.Serializers;
 ///     Producing the content before the destination is opened also keeps a failed serialization from
 ///     truncating an existing file.
 /// </remarks>
-public abstract class W3StringFileSerializerBase(IBackupService backupService) : IW3StringFileSerializer
+public abstract class W3StringSerializerBase(IBackupService backupService) : IW3StringFileSerializer
 {
     /// <summary>
     ///     The format this serializer reads and writes.

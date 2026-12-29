@@ -8,7 +8,7 @@ namespace Witcher3StringEditor.Serializers;
 /// <summary>
 ///     Provides Excel serialization functionality for The Witcher 3 string items
 /// </summary>
-public class ExcelSerializer(IBackupService backupService) : W3StringFileSerializerBase(backupService)
+public class ExcelSerializer(IBackupService backupService) : W3StringSerializerBase(backupService)
 {
     /// <summary>
     ///     The Excel workbook file format

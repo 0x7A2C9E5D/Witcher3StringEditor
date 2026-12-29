@@ -7,7 +7,7 @@ namespace Witcher3StringEditor.Serializers;
 /// <summary>
 ///     Provides CSV serialization functionality for The Witcher 3 string items
 /// </summary>
-public class CsvSerializer(IBackupService backupService) : W3StringFileSerializerBase(backupService)
+public class CsvSerializer(IBackupService backupService) : W3StringSerializerBase(backupService)
 {
     /// <summary>
     ///     The CSV file format

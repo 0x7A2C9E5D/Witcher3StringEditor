@@ -10,7 +10,7 @@ namespace Witcher3StringEditor.Serializers;
 ///     Provides W3Strings serialization functionality for The Witcher 3 string items
 ///     This serializer uses the built-in W3Strings codec, so no external encoder/decoder tool is required
 /// </summary>
-public class W3StringsSerializer(IBackupService backupService) : W3StringFileSerializerBase(backupService)
+public class W3StringsSerializer(IBackupService backupService) : W3StringSerializerBase(backupService)
 {
     /// <summary>
     ///     The W3Strings container file format
