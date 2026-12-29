@@ -131,9 +131,9 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
     private static List<AhoCorasickDoubleArrayTrie<int>.Hit> FindAndSortMatches(string text,
         AhoCorasickDoubleArrayTrie<int> matcher)
     {
-        var allHits = new List<AhoCorasickDoubleArrayTrie<int>.Hit>(); // Create list to store hits
-        matcher.ParseText(text, allHits.Add); // Find all hits
-        return [.. SortHits(allHits)]; // Sort hits
+        var hits = new List<AhoCorasickDoubleArrayTrie<int>.Hit>(); // Create list to store hits
+        matcher.ParseText(text, hits.Add); // Find all hits
+        return [.. SortHits(hits)]; // Sort hits
     }
 
     /// <summary>
