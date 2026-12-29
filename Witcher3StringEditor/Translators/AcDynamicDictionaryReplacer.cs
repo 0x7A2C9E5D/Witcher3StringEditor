@@ -40,7 +40,7 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
 {
     private readonly AhoCorasickDoubleArrayTrie<int> matcher = new(); // Create term cache
 
-    private GlossaryInfo? currentDictionary; // Selected Dictionary
+    private GlossaryInfo? selectedGlossary; // Selected Dictionary
     private Dictionary<string, string> termTranslations = []; // Create term translations
 
     /// <summary>
@@ -61,13 +61,13 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
                 return; // The same file has not changed since it was read
 
             await LoadTerms(glossary);
-            currentDictionary = glossary; // Set current glossary
+            selectedGlossary = glossary; // Set current glossary
             IsReady = true; // Set ready
         }
         catch (Exception e)
         {
             Log.Error(e, "Error binding dynamic glossary"); // Log error
-            currentDictionary = null; // Clear current glossary
+            selectedGlossary = null; // Clear current glossary
             termTranslations.Clear(); // Clear term translations
             IsReady = false; // Set not ready
         }
@@ -118,7 +118,7 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
     /// <returns><c>true</c> if the glossary path matches the current one (case-insensitive); otherwise, <c>false</c>.</returns>
     private bool IsSameGlossary(GlossaryInfo glossary)
     {
-        return string.Equals(currentDictionary?.Path, glossary.Path,
+        return string.Equals(selectedGlossary?.Path, glossary.Path,
             StringComparison.OrdinalIgnoreCase);
     }
 
