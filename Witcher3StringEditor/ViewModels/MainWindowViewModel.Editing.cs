@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using HanumanInstitute.MvvmDialogs;
 using Serilog;
 using Witcher3StringEditor.Contracts.W3Strings;
+using Witcher3StringEditor.Dialogs.ViewModels;
 using Witcher3StringEditor.Locales;
 using Witcher3StringEditor.Models;
 using Witcher3StringEditor.Shared.Extensions;
@@ -26,7 +27,7 @@ internal partial class MainWindowViewModel
     /// </remarks>
     private async Task AddNewItem()
     {
-        var dialogViewModel = CreateEditDialog(new W3StringItem()); // Create new item view model
+        var dialogViewModel = new EditDataDialogViewModel(new W3StringItem()); // Create new item view model
         if (dialogViewModel.Item is { } newItem) // Check that the dialog holds a working copy
             newItem.StrId = CreateNextStrId(); // Start from the suggested ID
         if (await dialogService.ShowDialogAsync(this, dialogViewModel) == true // Show add dialog
@@ -89,7 +90,7 @@ internal partial class MainWindowViewModel
     /// <param name="selectedItem">The item to edit</param>
     private async Task EditItem(W3StringItem selectedItem)
     {
-        var dialogViewModel = CreateEditDialog(selectedItem); // Create edit dialog view model
+        var dialogViewModel = new EditDataDialogViewModel(selectedItem); // Create edit dialog view model
         if (await dialogService.ShowDialogAsync(this, // Show edit dialog
                 dialogViewModel) == true && dialogViewModel.Item is not null) // Check if user confirmed changes
         {
@@ -115,7 +116,7 @@ internal partial class MainWindowViewModel
         var w3Items = selectedItems
             .OfType<ITrackableW3StringItem>().ToArray(); // Filter and convert to trackable items
         if (w3Items.Length > 0 &&
-            await dialogService.ShowDialogAsync(this, CreateDeleteDialog(w3Items)) ==
+            await dialogService.ShowDialogAsync(this, new DeleteDataDialogViewModel(w3Items)) ==
             true) // Show delete confirmation dialog
         {
             foreach (var item in w3Items)
