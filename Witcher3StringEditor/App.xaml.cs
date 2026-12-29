@@ -339,20 +339,35 @@ public sealed partial class App
     /// <summary>
     ///     Handles the application exit event
     ///     Saves settings and flushes logs
+    ///     The log is closed whatever the steps above did, so the exit phase is never left unflushed
     /// </summary>
     /// <param name="e">Exit event arguments</param>
     protected override void OnExit(ExitEventArgs e)
     {
-        if (initialized)
+        try
         {
-            // Save before the node stops: the persistence service writes the file only on the leader,
-            // and the node is no longer a leader once it has been stopped.
-            SaveAppSettings(); // Save application settings
-            StopClusterRuntime(); // Flush shared records and leave the cluster
-        }
+            if (initialized)
+            {
+                // Save before the node stops: the persistence service writes the file only on the leader,
+                // and the node is no longer a leader once it has been stopped.
+                try
+                {
+                    SaveAppSettings(); // Save application settings
+                }
+                catch (Exception ex)
+                {
+                    // A save that fails must not keep the records below from being flushed.
+                    Log.Warning(ex, "Failed to save the application settings on exit");
+                }
 
-        Log.Information("Application exited"); // Log application exit
-        Log.CloseAndFlush(); // Flush logs
+                StopClusterRuntime(); // Flush shared records and leave the cluster
+            }
+        }
+        finally
+        {
+            Log.Information("Application exited"); // Log application exit
+            Log.CloseAndFlush(); // Flush logs
+        }
     }
 
     /// <summary>
