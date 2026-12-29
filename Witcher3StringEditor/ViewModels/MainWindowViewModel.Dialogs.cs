@@ -133,9 +133,12 @@ internal partial class MainWindowViewModel
     private async Task ShowTranslateDialog(IW3StringItem? selectedItem)
     {
         var itemsToUse = PagedSource ?? W3StringItems!; // Use filtered items if available
+        // The translator is transient: the instance handed to the dialog is the one that has to be
+        // released, so it is kept here and disposed instead of being resolved a second time.
+        var translator = translatorProviderService.GetTranslator(AppSettings.Translator);
         var translationDialogViewModel = new TranslationDialogViewModel(
             serviceProvider.GetRequiredService<IAppSettings>(),
-            translatorProviderService.GetTranslator(AppSettings.Translator),
+            translator,
             [.. itemsToUse],
             selectedItem is not null ? itemsToUse.IndexOf(selectedItem) : 0,
             serviceProvider.GetRequiredService<IDialogService>());
@@ -147,7 +150,7 @@ internal partial class MainWindowViewModel
         {
             // The translator is transient and may hold a client that has to be released even when the
             // dialog fails to show.
-            if (translatorProviderService.GetTranslator(AppSettings.Translator) is IDisposable disposable)
+            if (translator is IDisposable disposable)
                 disposable.Dispose();
         }
     }
