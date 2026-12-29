@@ -44,8 +44,15 @@ public sealed partial class BatchItemsTranslationViewModel
     /// </summary>
     private async void OnTranslationPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(FormLanguage) or nameof(ToLanguage))
-            await UpdateGlossaryAvailabilityAsync();
+        try
+        {
+            if (e.PropertyName is nameof(FormLanguage) or nameof(ToLanguage))
+                await UpdateGlossaryAvailabilityAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Failed to update the glossary availability on translation property change");
+        }
     }
 
     /// <summary>
