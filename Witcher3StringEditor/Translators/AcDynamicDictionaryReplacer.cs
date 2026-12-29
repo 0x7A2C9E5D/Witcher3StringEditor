@@ -23,11 +23,6 @@ internal interface IDynamicDictionaryReplacer
     bool IsReady { get; }
 
     /// <summary>
-    ///     The currently selected glossary.
-    /// </summary>
-    GlossaryInfo? CurrentDictionary { get; }
-
-    /// <summary>
     ///     Binds the service to the specified glossary.
     /// </summary>
     Task Bind(GlossaryInfo glossary);
@@ -45,6 +40,8 @@ internal interface IDynamicDictionaryReplacer
 internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynamicDictionaryReplacer
 {
     private readonly AhoCorasickDoubleArrayTrie<int> matcher = new(); // Create term cache
+
+    private GlossaryInfo? currentDictionary; // Selected Dictionary
     private Dictionary<string, string> entries = []; // Create entries
     private DateTime entriesStamp; // The write time of the file the entries were read from
 
@@ -52,11 +49,6 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
     ///     A service that provides dynamic glossary functionality.
     /// </summary>
     public bool IsReady { get; private set; }
-
-    /// <summary>
-    ///     A service that provides dynamic glossary functionality.
-    /// </summary>
-    public GlossaryInfo? CurrentDictionary { get; private set; }
 
     /// <summary>
     ///     Binds the dynamic glossary to the given glossary.
@@ -68,7 +60,7 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
         try
         {
             var stamp = GetWriteTime(glossary);
-            if (IsReady && string.Equals(CurrentDictionary?.Path, glossary.Path,
+            if (IsReady && string.Equals(currentDictionary?.Path, glossary.Path,
                     StringComparison.OrdinalIgnoreCase) && stamp == entriesStamp)
                 return; // The same file has not changed since it was read
 
@@ -84,14 +76,14 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
                 );
             var terms = entries.ToDictionary(kvp => kvp.Key, _ => 0); // Create term list
             await Task.Run(() => matcher.Build(terms)).ConfigureAwait(false); // Build term cache
-            CurrentDictionary = glossary; // Set current glossary
+            currentDictionary = glossary; // Set current glossary
             entriesStamp = stamp; // Remember the file the entries came from
             IsReady = true; // Set ready
         }
         catch (Exception e)
         {
             Log.Error(e, "Error binding dynamic glossary"); // Log error
-            CurrentDictionary = null; // Clear current glossary
+            currentDictionary = null; // Clear current glossary
             entries.Clear(); // Clear entries
             IsReady = false; // Set not ready
         }
