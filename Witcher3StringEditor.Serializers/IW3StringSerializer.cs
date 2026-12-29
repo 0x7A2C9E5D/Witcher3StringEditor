@@ -7,13 +7,13 @@ namespace Witcher3StringEditor.Serializers.Abstractions;
 ///     This interface provides the basic functionality for converting between The Witcher 3 string items and various file
 ///     formats
 /// </summary>
-public interface IW3StringFileSerializer
+public interface IW3StringSerializer
 {
     /// <summary>
-    ///     Determines whether this iw3StringSerializer reads and writes the given file format
+    ///     Determines whether this serializer reads and writes the given file format
     /// </summary>
     /// <param name="w3StringFileFormat">The file format to check</param>
-    /// <returns>True when this iw3StringSerializer handles that format</returns>
+    /// <returns>True when this serializer handles that format</returns>
     public bool CanHandle(W3StringFileFormat w3StringFileFormat);
 
     /// <summary>
