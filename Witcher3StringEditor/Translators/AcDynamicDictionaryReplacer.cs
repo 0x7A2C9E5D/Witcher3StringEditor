@@ -41,7 +41,7 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
     private readonly AhoCorasickDoubleArrayTrie<int> matcher = new(); // Create term cache
 
     private GlossaryInfo? currentDictionary; // Selected Dictionary
-    private Dictionary<string, string> entries = []; // Create entries
+    private Dictionary<string, string> termTranslations = []; // Create term translations
 
     /// <summary>
     ///     A service that provides dynamic glossary functionality.
@@ -57,22 +57,10 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
     {
         try
         {
-            if (IsReady && string.Equals(currentDictionary?.Path, glossary.Path,
-                    StringComparison.OrdinalIgnoreCase))
+            if (IsReady && IsSameGlossary(glossary))
                 return; // The same file has not changed since it was read
 
-            var rawEntries
-                = await provider.GetEntries(glossary);
-            entries = rawEntries
-                .AsParallel()
-                .Where(x => !string.IsNullOrWhiteSpace(x.Key) && !string.IsNullOrWhiteSpace(x.Value))
-                .ToDictionary(
-                    kvp => kvp.Key,
-                    kvp => kvp.Value,
-                    StringComparer.OrdinalIgnoreCase
-                );
-            var terms = entries.ToDictionary(kvp => kvp.Key, _ => 0); // Create term list
-            await Task.Run(() => matcher.Build(terms)).ConfigureAwait(false); // Build term cache
+            await LoadTerms(glossary);
             currentDictionary = glossary; // Set current glossary
             IsReady = true; // Set ready
         }
@@ -80,7 +68,7 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
         {
             Log.Error(e, "Error binding dynamic glossary"); // Log error
             currentDictionary = null; // Clear current glossary
-            entries.Clear(); // Clear entries
+            termTranslations.Clear(); // Clear term translations
             IsReady = false; // Set not ready
         }
     }
@@ -92,12 +80,46 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
     /// <returns></returns>
     public string Replace(string text)
     {
-        if (string.IsNullOrWhiteSpace(text) || entries.Count == 0)
+        if (string.IsNullOrWhiteSpace(text) || termTranslations.Count == 0)
             return text; // Return original text if it's empty or if there are no entries
 
         var hits = FindAndSortMatches(text, matcher); // Find and sort matches
         hits = FilterValidHits(hits, text.Length); // Filter out invalid hits
-        return ReplaceMatches(text, hits, entries); // Replace matches with translations
+        return ReplaceMatches(text, hits, termTranslations); // Replace matches with translations
+    }
+
+    /// <summary>
+    ///     Loads the entries of the given glossary into the term translation cache and builds the term cache.
+    /// </summary>
+    /// <param name="glossary"></param>
+    private async Task LoadTerms(GlossaryInfo glossary)
+    {
+        termTranslations = (await provider.GetEntries(glossary))
+            .AsParallel().Where(IsValidEntry)
+            .ToDictionary(kvp => kvp.Key, kvp => kvp.Value, StringComparer.OrdinalIgnoreCase);
+        var terms = termTranslations.ToDictionary(kvp => kvp.Key, _ => 0); // Create term list
+        await Task.Run(() => matcher.Build(terms)).ConfigureAwait(false); // Build term cache
+    }
+
+    /// <summary>
+    ///     Determines whether the given glossary entry has both a non-empty term and translation.
+    /// </summary>
+    /// <param name="x"></param>
+    /// <returns><c>true</c> if both key and value are not empty or whitespace; otherwise, <c>false</c>.</returns>
+    private static bool IsValidEntry(KeyValuePair<string, string> x)
+    {
+        return !string.IsNullOrWhiteSpace(x.Key) && !string.IsNullOrWhiteSpace(x.Value);
+    }
+
+    /// <summary>
+    ///     Determines whether the given glossary is the same as the one currently bound.
+    /// </summary>
+    /// <param name="glossary"></param>
+    /// <returns><c>true</c> if the glossary path matches the current one (case-insensitive); otherwise, <c>false</c>.</returns>
+    private bool IsSameGlossary(GlossaryInfo glossary)
+    {
+        return string.Equals(currentDictionary?.Path, glossary.Path,
+            StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
