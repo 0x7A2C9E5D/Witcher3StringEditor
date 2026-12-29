@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Security;
 using System.Text;
 using NReco.Text;
@@ -192,11 +191,8 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
                 stringBuilder.Append(text.AsSpan(currentPos, hit.Begin - currentPos));
 
             // Append match as the dynamic dictionary markup the translator understands
-            var phraseSpan = text.AsSpan(hit.Begin, hit.Length);
-            var phrase = phraseSpan.ToString();
-            var translation = entries[phrase];
-            stringBuilder.Append(CultureInfo.InvariantCulture,
-                $"<mstrans:dictionary translation=\"{SecurityElement.Escape(translation)}\">{SecurityElement.Escape(phrase)}</mstrans:dictionary>");
+            var phrase = text.AsSpan(hit.Begin, hit.Length).ToString();
+            stringBuilder.Append(CreateDynamicDictionaryTag(phrase, entries[phrase]));
 
             currentPos = hit.End; // Update current position
         }
@@ -205,5 +201,18 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
             stringBuilder.Append(text.AsSpan(currentPos)); // Append text after last match
 
         return stringBuilder.ToString();
+    }
+
+    /// <summary>
+    ///     Creates the Microsoft Translator dictionary tag that pins the translation of the given phrase.
+    /// </summary>
+    /// <param name="phrase"></param>
+    /// <param name="translation"></param>
+    /// <returns>The escaped <c>&lt;mstrans:dictionary&gt;</c> tag.</returns>
+    private static string CreateDynamicDictionaryTag(string phrase, string translation)
+    {
+        var escapedTranslation = SecurityElement.Escape(translation);
+        var escapedPhrase = SecurityElement.Escape(phrase);
+        return $"<mstrans:dictionary translation=\"{escapedTranslation}\">{escapedPhrase}</mstrans:dictionary>";
     }
 }
