@@ -21,7 +21,11 @@ internal sealed class MicrosoftGlossaryTranslator(
     IGlossaryService glossaryService,
     IDynamicDictionaryReplacer dynamicDictionaryReplacer) : GlossaryTranslator, IDisposable
 {
-    private bool glossaryEnabled;
+    private bool glossaryEnabled; // Indicates whether glossary replacement is enabled for subsequent translations
+
+    /// <summary>
+    ///     Gets the underlying Microsoft translator through the shared <see cref="ITranslator" /> interface
+    /// </summary>
     private ITranslator Translator => microsoftTranslator;
 
     /// <summary>
@@ -171,6 +175,11 @@ internal sealed class MicrosoftGlossaryTranslator(
         glossaryEnabled = false;
     }
 
+    /// <summary>
+    ///     Applies the selected glossary to the text using Microsoft dynamic dictionary markup
+    /// </summary>
+    /// <param name="text">The text to process</param>
+    /// <returns>The marked-up text when glossary replacement is active, otherwise the original text</returns>
     private string ApplyGlossary(string text)
     {
         return glossaryEnabled && dynamicDictionaryReplacer.IsReady
