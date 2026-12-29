@@ -6,7 +6,7 @@ namespace Witcher3StringEditor.ViewModels.States;
 /// </summary>
 internal sealed class DocumentStateMachine
 {
-    private DocumentState stateBeforeLoad;
+    private DocumentState stateBeforeLoad; // The state to restore when a load fails
 
     /// <summary>
     ///     Gets the current document session state.
@@ -89,6 +89,10 @@ internal sealed class DocumentStateMachine
         Set(Current with { IsFiltering = isFiltering, VisibleItemCount = visibleItemCount });
     }
 
+    /// <summary>
+    ///     Applies the next state and raises <see cref="StateChanged" /> only when it differs from <see cref="Current" />.
+    /// </summary>
+    /// <param name="next">The state to apply</param>
     private void Set(DocumentState next)
     {
         if (next == Current) return;
