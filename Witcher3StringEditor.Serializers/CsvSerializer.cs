@@ -1,26 +1,18 @@
-using CommunityToolkit.Diagnostics;
-using Serilog;
+using System.Text;
 using Witcher3StringEditor.Contracts.Backups;
 using Witcher3StringEditor.Contracts.W3Strings;
-using Witcher3StringEditor.Serializers.Abstractions;
 
 namespace Witcher3StringEditor.Serializers;
 
 /// <summary>
 ///     Provides CSV serialization functionality for The Witcher 3 string items
-///     Implements ISerializer for the CSV file format
 /// </summary>
-public class CsvSerializer(IBackupService backupService) : IW3StringFileSerializer
+public class CsvSerializer(IBackupService backupService) : W3StringFileSerializerBase(backupService)
 {
     /// <summary>
-    ///     Determines whether this iw3StringSerializer reads and writes the given file format
+    ///     The CSV file format
     /// </summary>
-    /// <param name="w3StringFileFormat">The file format to check</param>
-    /// <returns>True when the format is CSV</returns>
-    public bool CanHandle(W3StringFileFormat w3StringFileFormat)
-    {
-        return w3StringFileFormat == W3StringFileFormat.Csv;
-    }
+    protected override W3StringFileFormat Format => W3StringFileFormat.Csv;
 
     /// <summary>
     ///     Deserializes The Witcher 3 string items from a CSV file
@@ -31,7 +23,7 @@ public class CsvSerializer(IBackupService backupService) : IW3StringFileSerializ
     ///     The task result contains the deserialized The Witcher 3 string items
     /// </returns>
     /// <exception cref="Exception">Thrown when the file could not be read</exception>
-    public async Task<IReadOnlyList<IW3StringItem>> Deserialize(string filePath)
+    public override async Task<IReadOnlyList<IW3StringItem>> Deserialize(string filePath)
     {
         await using var fileStream = File.OpenRead(filePath); // Open file stream
         using var reader = new StreamReader(fileStream); // Create stream reader
@@ -57,48 +49,23 @@ public class CsvSerializer(IBackupService backupService) : IW3StringFileSerializ
     }
 
     /// <summary>
-    ///     Serializes The Witcher 3 string items to a CSV file
+    ///     Writes the string items as CSV lines, with the language metadata header
     /// </summary>
     /// <param name="w3StringItems">The Witcher 3 string items to serialize</param>
-    /// <param name="options">The serialization options containing output directory and target language information</param>
-    /// <returns>
-    ///     A task that represents the asynchronous serialize operation.
-    ///     The task result indicates whether the serialization was successful
-    /// </returns>
-    public async Task<bool> Serialize(IReadOnlyList<IW3StringItem> w3StringItems, W3StringSerializationOptions options)
+    /// <param name="options">The serialization options containing the target language</param>
+    /// <returns>The stream holding the CSV content</returns>
+    protected override async Task<Stream?> SerializeContentAsync(IReadOnlyList<IW3StringItem> w3StringItems,
+        W3StringSerializationOptions options)
     {
-        try
-        {
-            var languageName =
-                options.TargetW3Language.Code.ToLowerInvariant(); // Lowercase content-file code for the filename
-            // A magic of zero means the stored text is not obfuscated, so it is cleartext
-            var csvLanguageIdentifier = options.TargetW3Language.Magic == 0
-                ? "cleartext" // Special case: unobfuscated languages
-                : languageName; // Default: use language name
-            await WriteFileWithBackup(Path.Combine(options.OutputDirectory, $"{languageName}.csv"),
-                writer => WriteCsvContentAsync(writer, w3StringItems,
-                    csvLanguageIdentifier)); // Stream CSV to disk with backup
-            return true; // Return success
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "An error occurred while serializing the CSV file"); // Log serialization errors
-            return false; // Return failure
-        }
-    }
-
-    /// <summary>
-    ///     Writes content to a file with backup creation if the file already exists
-    /// </summary>
-    /// <param name="filePath">The path to the file to write</param>
-    /// <param name="writeContentAsync">Writes the content to the opened writer</param>
-    /// <returns>A task that represents the asynchronous write operation</returns>
-    private async Task WriteFileWithBackup(string filePath, Func<TextWriter, Task> writeContentAsync)
-    {
-        if (File.Exists(filePath)) // If file exists
-            Guard.IsTrue(await backupService.Backup(filePath)); // Create backup
-        await using var writer = new StreamWriter(filePath); // Stream file; no whole-file buffer to retain
-        await writeContentAsync(writer); // Write CSV lines
+        var stream = new MemoryStream();
+        var languageName = options.TargetW3Language.Code.ToLowerInvariant();
+        // A magic of zero means the stored text is not obfuscated, so it is cleartext
+        var csvLanguageIdentifier = options.TargetW3Language.Magic == 0
+            ? "cleartext" // Special case: unobfuscated languages
+            : languageName; // Default: use language name
+        await using var writer = new StreamWriter(stream, new UTF8Encoding(false), leaveOpen: true);
+        await WriteCsvContentAsync(writer, w3StringItems, csvLanguageIdentifier);
+        return stream;
     }
 
     /// <summary>

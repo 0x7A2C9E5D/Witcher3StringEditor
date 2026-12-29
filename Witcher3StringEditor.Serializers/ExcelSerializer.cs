@@ -1,27 +1,19 @@
 using CommunityToolkit.Diagnostics;
-using Serilog;
 using Syncfusion.XlsIO;
 using Witcher3StringEditor.Contracts.Backups;
 using Witcher3StringEditor.Contracts.W3Strings;
-using Witcher3StringEditor.Serializers.Abstractions;
 
 namespace Witcher3StringEditor.Serializers;
 
 /// <summary>
 ///     Provides Excel serialization functionality for The Witcher 3 string items
-///     Implements ISerializer for the Excel workbook file format
 /// </summary>
-public class ExcelSerializer(IBackupService backupService) : IW3StringFileSerializer
+public class ExcelSerializer(IBackupService backupService) : W3StringFileSerializerBase(backupService)
 {
     /// <summary>
-    ///     Determines whether this iw3StringSerializer reads and writes the given file format
+    ///     The Excel workbook file format
     /// </summary>
-    /// <param name="w3StringFileFormat">The file format to check</param>
-    /// <returns>True when the format is an Excel workbook</returns>
-    public bool CanHandle(W3StringFileFormat w3StringFileFormat)
-    {
-        return w3StringFileFormat == W3StringFileFormat.Excel;
-    }
+    protected override W3StringFileFormat Format => W3StringFileFormat.Excel;
 
     /// <summary>
     ///     Deserializes The Witcher 3 string items from an Excel file
@@ -37,7 +29,7 @@ public class ExcelSerializer(IBackupService backupService) : IW3StringFileSerial
     ///     would make every row look edited the moment the file is opened
     /// </remarks>
     /// <exception cref="Exception">Thrown when the file could not be read</exception>
-    public async Task<IReadOnlyList<IW3StringItem>> Deserialize(string filePath)
+    public override async Task<IReadOnlyList<IW3StringItem>> Deserialize(string filePath)
     {
         return await Task.Run(() => // Async deserialize
         {
@@ -53,45 +45,31 @@ public class ExcelSerializer(IBackupService backupService) : IW3StringFileSerial
     }
 
     /// <summary>
-    ///     Serializes The Witcher 3 string items to an Excel file
+    ///     Generates an Excel workbook from the string items
     /// </summary>
     /// <param name="w3StringItems">The Witcher 3 string items to serialize</param>
-    /// <param name="options">The serialization options containing output directory and target language information</param>
-    /// <returns>
-    ///     A task that represents the asynchronous serialize operation.
-    ///     The task result indicates whether the serialization was successful
-    /// </returns>
-    public async Task<bool> Serialize(IReadOnlyList<IW3StringItem> w3StringItems, W3StringSerializationOptions options)
+    /// <param name="options">The serialization options</param>
+    /// <returns>The stream holding the workbook</returns>
+    protected override Task<Stream?> SerializeContentAsync(IReadOnlyList<IW3StringItem> w3StringItems,
+        W3StringSerializationOptions options)
     {
-        try
+        // Run the serialization process on a background thread to prevent UI blocking
+        return Task.Run<Stream?>(() =>
         {
-            // Run the serialization process on a background thread to prevent UI blocking
-            return await Task.Run(async () =>
-            {
-                Guard.IsGreaterThan(w3StringItems.Count, 0); // Require items to serialize
-                var filePath = Path.Combine(options.OutputDirectory,
-                    $"{options.TargetW3Language.Code.ToLowerInvariant()}.xlsx"); // Build language-specific Excel path
-                if (File.Exists(filePath))
-                    Guard.IsTrue(await backupService.Backup(filePath)); // Backup existing file if exists
-                GenerateExcelFile(filePath, w3StringItems); // Generate Excel file
-                return true; // Return success
-            }).ConfigureAwait(false);
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "An error occurred while serializing the Excel worksheets file"); // Log serialization error
-            return false; // Return failure
-        }
+            Guard.IsGreaterThan(w3StringItems.Count, 0); // Require items to serialize
+            var stream = new MemoryStream();
+            GenerateExcelFile(stream, w3StringItems); // Generate Excel workbook
+            return stream;
+        });
     }
 
     /// <summary>
-    ///     Generates an Excel file with the provided The Witcher 3 string items
+    ///     Generates an Excel workbook with the provided The Witcher 3 string items
     /// </summary>
-    /// <param name="path">The path where the Excel file will be created</param>
+    /// <param name="output">The stream the workbook is saved to</param>
     /// <param name="w3StringItems">The Witcher 3 string items to include in the Excel file</param>
-    private static void GenerateExcelFile(string path, IReadOnlyList<IW3StringItem> w3StringItems)
+    private static void GenerateExcelFile(Stream output, IReadOnlyList<IW3StringItem> w3StringItems)
     {
-        using var fileStream = File.Create(path); // Create output file stream (auto-disposed)
         using var excelEngine = new ExcelEngine(); // Initialize Excel engine (auto-cleanup)
         var application = excelEngine.Excel; // Get Excel application instance
         application.DefaultVersion = ExcelVersion.Xlsx; // Set default format to XLSX
@@ -99,7 +77,7 @@ public class ExcelSerializer(IBackupService backupService) : IW3StringFileSerial
         var worksheet = workbook.Worksheets[0]; // Get first worksheet
         FormatWorksheet(worksheet, w3StringItems); // Format worksheet (headers/styles/widths)
         WriteDataToWorksheet(worksheet, w3StringItems); // Write data to worksheet
-        workbook.SaveAs(fileStream); // Save workbook to stream
+        workbook.SaveAs(output); // Save workbook to stream
     }
 
     /// <summary>
