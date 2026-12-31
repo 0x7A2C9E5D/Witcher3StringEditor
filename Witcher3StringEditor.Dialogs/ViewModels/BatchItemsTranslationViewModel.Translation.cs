@@ -71,25 +71,29 @@ public sealed partial class BatchItemsTranslationViewModel
     {
         try
         {
+            // Make sure the translator uses the glossary chosen by the user before any item is sent
             await UseSelectedGlossaryAsync();
 
             foreach (var item in items)
             {
+                // Stop between items as soon as cancellation is requested
                 cancellationToken.ThrowIfCancellationRequested();
 
                 var success = await ProcessSingleItemWithCancellation(
                     item, toLanguage, fromLanguage, cancellationToken);
 
+                // Track the outcome in the progress counters
                 if (success)
                     SuccessCount++;
                 else
                     FailureCount++;
 
-                PendingCount--;
+                PendingCount--; // The item is no longer pending either way
             }
         }
         catch (OperationCanceledException ex)
         {
+            // Cancellation ends the loop early; the remaining items stay pending
             Log.Warning(ex, "Batch translation was cancelled by the user");
         }
     }
@@ -142,6 +146,7 @@ public sealed partial class BatchItemsTranslationViewModel
     /// <returns>The first 30 characters of the text, or the entire text if it is shorter than 30 characters</returns>
     private static string GetLogSafeTextSnippet(string text)
     {
+        // Only the first 30 characters are logged so the content stays short
         return text[..Math.Min(30, text.Length)];
     }
 
@@ -156,8 +161,10 @@ public sealed partial class BatchItemsTranslationViewModel
     private static async Task<(bool, string)> TranslateItem(
         ITranslator translator, string text, ILanguage tLanguage, ILanguage fLanguage)
     {
+        // Ask the translator for the translated text
         var translation = (await translator.TranslateAsync(text, tLanguage, fLanguage)).Translation;
 
+        // An empty answer counts as a failure and is logged
         if (IsTranslationValid(translation))
             return (true, translation);
 
@@ -172,6 +179,7 @@ public sealed partial class BatchItemsTranslationViewModel
     /// <returns>True if the translation is valid, false otherwise</returns>
     private static bool IsTranslationValid(string translation)
     {
+        // A translation is only usable when it contains non-whitespace text
         return !string.IsNullOrWhiteSpace(translation);
     }
 
@@ -181,6 +189,7 @@ public sealed partial class BatchItemsTranslationViewModel
     /// <param name="translatorName">The name of the translator that returned empty data</param>
     private static void LogEmptyTranslationResult(string translatorName)
     {
+        // Record which translator produced the empty result
         Log.Warning("The translator: {Name} returned empty data",
             translatorName);
     }

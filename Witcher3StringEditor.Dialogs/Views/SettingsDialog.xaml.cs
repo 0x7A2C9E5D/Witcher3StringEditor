@@ -12,6 +12,6 @@ public partial class SettingsDialog
     /// </summary>
     public SettingsDialog()
     {
-        InitializeComponent();
+        InitializeComponent(); // Initialize the UI components defined in the XAML file
     }
 }

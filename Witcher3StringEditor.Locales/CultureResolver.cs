@@ -73,6 +73,7 @@ public class CultureResolver : ICultureResolver
     /// </summary>
     public CultureInfo ResolveCurrentCulture()
     {
+        // Prefer the user interface culture, then the installed culture, and fall back to English
         return Match(CultureInfo.CurrentUICulture, SupportedCultures)
                ?? Match(CultureInfo.InstalledUICulture, SupportedCultures)
                ?? CultureInfo.GetCultureInfo("en");
@@ -83,6 +84,7 @@ public class CultureResolver : ICultureResolver
     /// </summary>
     public CultureInfo? Match(CultureInfo targetCulture, IReadOnlyList<CultureInfo> availableCultures)
     {
+        // Try an exact match, then the parent culture, then any culture sharing the same parent
         var parentName = targetCulture.Parent.Name;
 
         return FindMatch(availableCultures, x => x.Name == targetCulture.Name)
@@ -90,9 +92,16 @@ public class CultureResolver : ICultureResolver
                ?? FindMatch(availableCultures, x => x.Parent.Name == parentName);
     }
 
+    /// <summary>
+    ///     Finds the first available culture that satisfies the given predicate.
+    /// </summary>
+    /// <param name="availableCultures">The cultures to search.</param>
+    /// <param name="predicate">The condition the matching culture must satisfy.</param>
+    /// <returns>The first matching culture, or <c>null</c> when none match.</returns>
     private static CultureInfo? FindMatch(IReadOnlyList<CultureInfo> availableCultures,
         Func<CultureInfo, bool> predicate)
     {
+        // Return the first available culture that satisfies the predicate
         return availableCultures.FirstOrDefault(predicate);
     }
 }

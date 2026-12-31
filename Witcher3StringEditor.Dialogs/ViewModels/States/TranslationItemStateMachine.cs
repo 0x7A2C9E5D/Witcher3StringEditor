@@ -20,6 +20,7 @@ internal sealed class TranslationItemStateMachine
     /// </summary>
     public void BeginTranslation()
     {
+        // Only an untranslated, failed or canceled item can start a new translation
         if (Current is TranslationItemState.Empty or TranslationItemState.Failed
             or TranslationItemState.Cancelled)
             Set(TranslationItemState.Translating);
@@ -30,6 +31,7 @@ internal sealed class TranslationItemStateMachine
     /// </summary>
     public void MarkTranslated()
     {
+        // Only a translating item can become translated
         TransitionFrom(TranslationItemState.Translating, TranslationItemState.Translated);
     }
 
@@ -38,6 +40,7 @@ internal sealed class TranslationItemStateMachine
     /// </summary>
     public void MarkFailed()
     {
+        // Only a translating item can fail
         TransitionFrom(TranslationItemState.Translating, TranslationItemState.Failed);
     }
 
@@ -46,6 +49,7 @@ internal sealed class TranslationItemStateMachine
     /// </summary>
     public void MarkCancelled()
     {
+        // Only a translating item can be canceled
         TransitionFrom(TranslationItemState.Translating, TranslationItemState.Cancelled);
     }
 
@@ -54,6 +58,7 @@ internal sealed class TranslationItemStateMachine
     /// </summary>
     public void MarkSaved()
     {
+        // Only translated text that has not been written back yet can be saved
         TransitionFrom(TranslationItemState.Translated, TranslationItemState.Saved);
     }
 
@@ -63,20 +68,32 @@ internal sealed class TranslationItemStateMachine
     /// <param name="hasText">Whether the translated text is not empty</param>
     public void TextChanged(bool hasText)
     {
+        // Manual edits are ignored while the item is being translated
         if (Current == TranslationItemState.Translating) return;
         Set(hasText ? TranslationItemState.Translated : TranslationItemState.Empty);
     }
 
+    /// <summary>
+    ///     Moves to the next state only when the current state matches the expected one.
+    /// </summary>
+    /// <param name="expected">The state the item must currently be in</param>
+    /// <param name="next">The state to move to</param>
     private void TransitionFrom(TranslationItemState expected, TranslationItemState next)
     {
+        // Reject transitions that do not start from the expected state
         if (Current != expected) return;
         Set(next);
     }
 
+    /// <summary>
+    ///     Moves to the next state and raises <see cref="StateChanged" /> when the state actually changes.
+    /// </summary>
+    /// <param name="next">The state to move to</param>
     private void Set(TranslationItemState next)
     {
+        // Nothing to do (and no notification) when the state stays the same
         if (next == Current) return;
         Current = next;
-        StateChanged?.Invoke();
+        StateChanged?.Invoke(); // Notify listeners that the item state changed
     }
 }

@@ -32,7 +32,7 @@ internal class GlossaryTreeBehavior : Behavior<TreeView>
     /// </summary>
     protected override void OnAttached()
     {
-        AssociatedObject.SelectedItemChanged += AssociatedObject_SelectedItemChanged;
+        AssociatedObject.SelectedItemChanged += AssociatedObject_SelectedItemChanged; // Track selection changes of the tree view
     }
 
     /// <summary>
@@ -41,7 +41,7 @@ internal class GlossaryTreeBehavior : Behavior<TreeView>
     /// </summary>
     protected override void OnDetaching()
     {
-        AssociatedObject.SelectedItemChanged -= AssociatedObject_SelectedItemChanged;
+        AssociatedObject.SelectedItemChanged -= AssociatedObject_SelectedItemChanged; // Stop tracking selection changes
     }
 
     /// <summary>
@@ -50,6 +50,7 @@ internal class GlossaryTreeBehavior : Behavior<TreeView>
     /// </summary>
     private void AssociatedObject_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
     {
+        // Only a selected glossary item counts as a selection; group nodes clear it
         SelectedItem = e.NewValue is GlossaryInfo ? e.NewValue : null;
     }
 }

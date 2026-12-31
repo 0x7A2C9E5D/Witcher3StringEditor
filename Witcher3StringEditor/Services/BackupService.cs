@@ -103,10 +103,12 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     {
         try
         {
+            // Only restore a backup whose file still matches the hash stored in its record
             Guard.IsTrue(File.Exists(backupItem.BackupPath));
             Guard.IsTrue(MatchesHash(backupItem.BackupPath, backupItem.Hash));
             var folder = Path.GetDirectoryName(backupItem.OrginPath);
             Guard.IsNotNullOrWhiteSpace(folder);
+            // Recreate the original folder when a deleted mod folder is being restored
             Directory.CreateDirectory(folder);
             File.Copy(backupItem.BackupPath, backupItem.OrginPath, true);
             Log.Information("Restore backup file: {FileName}", backupItem.OrginPath);
@@ -182,6 +184,7 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     /// </remarks>
     private static void DeleteBackupFile(string backupPath)
     {
+        // A missing file needs no removal
         if (!File.Exists(backupPath)) return;
 
         try
@@ -208,6 +211,7 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     /// </remarks>
     private static async Task EnsureBackupFile(string filePath, string backupPath, string hash)
     {
+        // Reuse an existing backup file only when it still holds the expected content
         if (File.Exists(backupPath))
         {
             var storedHash = await ComputeSha256Hash(backupPath);
@@ -230,6 +234,7 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     /// <exception cref="InvalidOperationException">Thrown when the content cannot be read.</exception>
     private static async Task<string> ValidateAndComputeHash(string filePath)
     {
+        // Make sure the source exists and its content was hashed successfully
         Guard.IsTrue(File.Exists(filePath));
         var hash = await ComputeSha256Hash(filePath);
         Guard.IsNotNullOrWhiteSpace(hash);
@@ -243,6 +248,7 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     /// <returns>The hash in lowercase hexadecimal, or an empty string when the file cannot be read.</returns>
     private static Task<string> ComputeSha256Hash(string filePath)
     {
+        // Hash the file on a background thread so the caller is not blocked by file IO
         return Task.Run(() => ComputeSha256HashCore(filePath));
     }
 
@@ -255,6 +261,7 @@ internal class BackupService(ISharedRecordsCoordinator sharedRecords) : IBackupS
     {
         try
         {
+            // Stream the file through SHA-256 and return the hash in lowercase hexadecimal
             using var stream = File.OpenRead(filePath);
             return Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
         }

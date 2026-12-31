@@ -30,11 +30,11 @@ internal class GlossaryProvider : IGlossaryProvider
     };
 
     /// <summary>
-    ///     A glossary provider for custom format glossary files
+    ///     Reads the header, note and term count of a custom format glossary file
     /// </summary>
-    /// <param name="filePath"></param>
-    /// <returns></returns>
-    /// <exception cref="InvalidDataException"></exception>
+    /// <param name="filePath">The path of the glossary file to read.</param>
+    /// <returns>The parsed information about the glossary.</returns>
+    /// <exception cref="InvalidDataException">Thrown when the file is empty or its header or language codes are invalid.</exception>
     public async Task<GlossaryInfo> GetGlossaryInfo(string filePath)
     {
         var lines = await File.ReadAllLinesAsync(filePath).ConfigureAwait(false); // Read all lines from the file
@@ -68,6 +68,7 @@ internal class GlossaryProvider : IGlossaryProvider
     /// </summary>
     public async Task<Dictionary<string, string>> GetEntries(GlossaryInfo glossary)
     {
+        // Read all lines and parse them into a dictionary sorted by term
         var lines = await File.ReadAllLinesAsync(glossary.Path).ConfigureAwait(false);
         return ParseEntries(lines).OrderBy(x => x.Key, StringComparer.InvariantCulture).ToDictionary();
     }

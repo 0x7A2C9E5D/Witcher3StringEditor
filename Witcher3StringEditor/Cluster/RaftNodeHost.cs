@@ -31,12 +31,12 @@ internal sealed class RaftNodeHost
     /// <summary>
     ///     Gets the current Raft node, if it has been started.
     /// </summary>
-    public RaftCluster? Node => Volatile.Read(ref node);
+    public RaftCluster? Node => Volatile.Read(ref node); // Volatile read: the field is swapped from other threads
 
     /// <summary>
     ///     Gets a value indicating whether this node currently owns leadership.
     /// </summary>
-    public bool IsLeader => Node is { LeadershipToken.IsCancellationRequested: false };
+    public bool IsLeader => Node is { LeadershipToken.IsCancellationRequested: false }; // Node exists and its leadership token is still live
 
     /// <summary>
     ///     Occurs when the Raft leader changes.
@@ -119,12 +119,14 @@ internal sealed class RaftNodeHost
     /// <returns>A task that represents the asynchronous stop operation</returns>
     public async Task StopAsync()
     {
+        // Detach the node first so readers never observe a node that is being stopped
         var raftNode = Interlocked.Exchange(ref node, null);
         if (raftNode is not null)
         {
             raftNode.LeaderChanged -= OnLeaderChanged;
             try
             {
+                // Bound the graceful stop so a stuck node cannot hold up application exit
                 await raftNode.StopAsync(CancellationToken.None)
                     .WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None).ConfigureAwait(false);
             }
@@ -134,12 +136,14 @@ internal sealed class RaftNodeHost
             }
         }
 
+        // Stop listening for snapshots before the state machine and its log are released
         stateMachine?.SnapshotProduced -= OnSnapshotProduced;
 
         var wal = Interlocked.Exchange(ref auditTrail, null);
         if (wal is not null)
             try
             {
+                // Closing the log releases the file handles held under the instance state directory
                 await wal.DisposeAsync().ConfigureAwait(false);
             }
             catch (Exception ex)
@@ -156,6 +160,7 @@ internal sealed class RaftNodeHost
     /// <returns>The local member address, or an empty string when the node is not running</returns>
     public string GetLocalAddress()
     {
+        // The address is only known while a node exists; otherwise report an empty address
         return Node?.LocalMemberAddress.ToString() ?? string.Empty;
     }
 
@@ -166,6 +171,7 @@ internal sealed class RaftNodeHost
     /// <param name="leader">The new leader, or null when no leader is available</param>
     private void OnLeaderChanged(ICluster sender, IClusterMember? leader)
     {
+        // Relay the event unchanged; the runtime that subscribes decides what a new leader means
         LeaderChanged?.Invoke(sender, leader);
     }
 
@@ -175,6 +181,7 @@ internal sealed class RaftNodeHost
     /// <param name="snapshot">The replicated shared records snapshot</param>
     private void OnSnapshotProduced(SharedRecordsSnapshot snapshot)
     {
+        // Relay the snapshot unchanged to the runtime that applies it
         SnapshotProduced?.Invoke(snapshot);
     }
 }

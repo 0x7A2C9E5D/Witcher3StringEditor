@@ -12,6 +12,6 @@ public partial class AboutDialog
     /// </summary>
     public AboutDialog()
     {
-        InitializeComponent();
+        InitializeComponent(); // Initialize the UI components defined in the XAML file
     }
 }

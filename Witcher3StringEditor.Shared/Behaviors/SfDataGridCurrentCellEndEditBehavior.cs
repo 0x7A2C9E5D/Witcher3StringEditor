@@ -15,6 +15,7 @@ public class SfDataGridCurrentCellEndEditBehavior : Behavior<SfDataGrid>
     /// </summary>
     protected override void OnAttached()
     {
+        // Listen for the end of cell editing so row heights can be recalculated.
         AssociatedObject.CurrentCellEndEdit += AssociatedObject_CurrentCellEndEdit;
     }
 
@@ -24,6 +25,7 @@ public class SfDataGridCurrentCellEndEditBehavior : Behavior<SfDataGrid>
     /// </summary>
     protected override void OnDetaching()
     {
+        // Stop listening for cell edit completion on detach.
         AssociatedObject.CurrentCellEndEdit -= AssociatedObject_CurrentCellEndEdit;
     }
 
@@ -36,6 +38,7 @@ public class SfDataGridCurrentCellEndEditBehavior : Behavior<SfDataGrid>
     /// <param name="e">CurrentCellEndEdit event arguments containing information about the edited cell</param>
     private void AssociatedObject_CurrentCellEndEdit(object? sender, CurrentCellEndEditEventArgs e)
     {
+        // Discard the cached height of the edited row and request a new layout pass.
         AssociatedObject.InvalidateRowHeight(e.RowColumnIndex.RowIndex);
         AssociatedObject.GetVisualContainer().InvalidateMeasureInfo();
     }

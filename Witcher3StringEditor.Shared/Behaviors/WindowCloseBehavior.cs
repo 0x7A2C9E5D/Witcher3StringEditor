@@ -17,6 +17,7 @@ public sealed class WindowCloseBehavior : Behavior<Window>
     /// </summary>
     protected override void OnAttached()
     {
+        // Clean up message registrations once the window has closed.
         AssociatedObject.Closed += AssociatedObject_Closed;
     }
 
@@ -26,6 +27,7 @@ public sealed class WindowCloseBehavior : Behavior<Window>
     /// </summary>
     protected override void OnDetaching()
     {
+        // Stop listening for the Closed event after the behavior is removed.
         AssociatedObject.Closed -= AssociatedObject_Closed;
     }
 

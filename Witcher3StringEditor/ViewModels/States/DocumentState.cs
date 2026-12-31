@@ -14,23 +14,23 @@ internal readonly record struct DocumentState(
     /// <summary>
     ///     Gets a value indicating whether the document can be edited, merged or saved.
     /// </summary>
-    public bool CanModify => Phase == DocumentPhase.Loaded;
+    public bool CanModify => Phase == DocumentPhase.Loaded; // Only a non-empty loaded document can be changed
 
     /// <summary>
     ///     Gets a value indicating whether the drop-target hint should be shown.
     ///     Loading is excluded so opening a file never flashes the empty state.
     /// </summary>
-    public bool CanShowDropHint => Phase is DocumentPhase.Unloaded or DocumentPhase.Empty;
+    public bool CanShowDropHint => Phase is DocumentPhase.Unloaded or DocumentPhase.Empty; // Hint while no items are shown
 
     /// <summary>
     ///     Gets a value indicating whether the translation dialog can be shown.
     ///     An active search that yields no row disables it; otherwise the loaded document decides.
     /// </summary>
     public bool CanTranslate =>
-        Phase == DocumentPhase.Loaded && (!IsFiltering || VisibleItemCount > 0);
+        Phase == DocumentPhase.Loaded && (!IsFiltering || VisibleItemCount > 0); // Nothing to translate without visible rows
 
     /// <summary>
     ///     Gets a value indicating whether the window can close without asking the user first.
     /// </summary>
-    public bool CanCloseSilently => !HasUnsavedChanges;
+    public bool CanCloseSilently => !HasUnsavedChanges; // Unsaved changes require a confirmation
 }

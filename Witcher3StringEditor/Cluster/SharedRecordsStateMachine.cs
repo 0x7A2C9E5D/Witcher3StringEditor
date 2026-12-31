@@ -43,6 +43,7 @@ internal sealed class SharedRecordsStateMachine(DirectoryInfo location) : Simple
     /// <returns>The recent file and backup maps</returns>
     private SharedRecordsSnapshot CreateSnapshot()
     {
+        // Copy both maps under the lock so the caller receives a consistent snapshot
         lock (sync)
         {
             return new SharedRecordsSnapshot(
@@ -56,6 +57,7 @@ internal sealed class SharedRecordsStateMachine(DirectoryInfo location) : Simple
     /// </summary>
     public void PublishCurrentState()
     {
+        // Hand a copy of the replayed state to the subscribers
         RaiseSnapshotProduced(CreateSnapshot());
     }
 
@@ -69,11 +71,13 @@ internal sealed class SharedRecordsStateMachine(DirectoryInfo location) : Simple
     {
         try
         {
+            // Read and parse the persisted snapshot document
             var document = JsonSerializer.Deserialize<SnapshotDocument>(
                 File.ReadAllBytes(snapshotFile.FullName));
             if (document is not null)
                 lock (sync)
                 {
+                    // Replace the current maps with the persisted records
                     recent.Clear();
                     backups.Clear();
                     foreach (var pair in document.RecentFiles) recent[pair.Key] = pair.Value;
@@ -82,6 +86,7 @@ internal sealed class SharedRecordsStateMachine(DirectoryInfo location) : Simple
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
+            // A missing or corrupt snapshot is logged; the log replay rebuilds the state
             Log.Warning(ex, "Failed to restore the shared records snapshot");
         }
 
@@ -99,11 +104,13 @@ internal sealed class SharedRecordsStateMachine(DirectoryInfo location) : Simple
         SnapshotDocument document;
         lock (sync)
         {
+            // Copy both maps under the lock so the persisted state is consistent
             document = new SnapshotDocument(
                 new Dictionary<string, string>(recent, StringComparer.Ordinal),
                 new Dictionary<string, string>(backups, StringComparer.Ordinal));
         }
 
+        // Write the JSON document bytes to the snapshot stream
         var payload = JsonSerializer.SerializeToUtf8Bytes(document);
         return writer.WriteAsync(payload, null, token);
     }
@@ -156,14 +163,17 @@ internal sealed class SharedRecordsStateMachine(DirectoryInfo location) : Simple
     /// <returns>True when the map changed, false when the incoming value was stale</returns>
     private static bool ApplyTo(Dictionary<string, string> map, SharedRecordCommand command)
     {
+        // A key seen for the first time is always stored
         if (!map.TryGetValue(command.Key, out var current))
         {
             map[command.Key] = command.Value;
             return true;
         }
 
+        // Compare the conflict resolution versions of the incoming and stored values
         var incoming = SharedRecordCodec.GetVersion(command.IsBackup, command.Value);
         var existing = SharedRecordCodec.GetVersion(command.IsBackup, current);
+        // Keep the stored value when the incoming one is older or equal and not a winning tombstone
         if (!incoming.Supersedes(existing)) return false;
 
         map[command.Key] = command.Value;
@@ -178,10 +188,12 @@ internal sealed class SharedRecordsStateMachine(DirectoryInfo location) : Simple
     {
         try
         {
+            // Notify the subscribers of the updated replicated state
             SnapshotProduced?.Invoke(snapshot);
         }
         catch (Exception ex)
         {
+            // A failing subscriber must not break the Raft apply loop
             Log.Warning(ex, "Failed to publish the replicated shared records");
         }
     }

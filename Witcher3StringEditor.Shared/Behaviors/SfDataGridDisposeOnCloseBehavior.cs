@@ -17,6 +17,7 @@ public sealed class SfDataGridDisposeOnCloseBehavior : Behavior<SfDataGrid>
     /// </summary>
     protected override void OnAttached()
     {
+        // Dispose the grid resources when the grid leaves the visual tree.
         AssociatedObject.Unloaded += AssociatedObject_Unloaded;
     }
 
@@ -26,6 +27,7 @@ public sealed class SfDataGridDisposeOnCloseBehavior : Behavior<SfDataGrid>
     /// </summary>
     protected override void OnDetaching()
     {
+        // Stop listening for Unloaded after the behavior is removed.
         AssociatedObject.Unloaded -= AssociatedObject_Unloaded;
     }
 
@@ -34,6 +36,7 @@ public sealed class SfDataGridDisposeOnCloseBehavior : Behavior<SfDataGrid>
     /// </summary>
     private void AssociatedObject_Unloaded(object sender, RoutedEventArgs e)
     {
+        // Release the search helper first, then dispose the grid itself.
         AssociatedObject.SearchHelper.Dispose();
         AssociatedObject.Dispose();
     }

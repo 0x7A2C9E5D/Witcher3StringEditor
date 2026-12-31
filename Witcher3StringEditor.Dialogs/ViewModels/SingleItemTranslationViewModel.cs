@@ -109,6 +109,7 @@ public sealed partial class SingleItemTranslationViewModel : TranslationViewMode
     /// <returns>The model holding the item's original text</returns>
     private TranslateItemModel CreateTranslateItemModel(int index)
     {
+        // Take the selected item and create a model that carries its tracking id and original text
         var selectedItem = W3StringItems[index];
         return new TranslateItemModel { Id = selectedItem.TrackingId, Text = selectedItem.Text };
     }
@@ -170,6 +171,9 @@ public sealed partial class SingleItemTranslationViewModel : TranslationViewMode
         }
     }
 
+    /// <summary>
+    ///     Runs the translator for the given text and waits until it finishes or cancellation is requested.
+    /// </summary>
     /// <param name="text">The text to translate</param>
     /// <param name="toLanguage">The target language</param>
     /// <param name="formLanguage">The source language</param>
@@ -251,7 +255,7 @@ public sealed partial class SingleItemTranslationViewModel : TranslationViewMode
     [RelayCommand(CanExecute = nameof(CanPrevious))]
     private async Task Previous()
     {
-        await Navigate(-1);
+        await Navigate(-1); // Move one item back (saves unsaved translation first)
     }
 
     /// <summary>
@@ -260,6 +264,6 @@ public sealed partial class SingleItemTranslationViewModel : TranslationViewMode
     [RelayCommand(CanExecute = nameof(CanNext))]
     private async Task Next()
     {
-        await Navigate(1);
+        await Navigate(1); // Move one item forward (saves unsaved translation first)
     }
 }

@@ -140,6 +140,7 @@ public partial class TranslationDialogViewModel : ObservableObject, IModalDialog
     /// </summary>
     private async Task DisposeCurrentViewModelAsync()
     {
+        // Release the resources (and any running cancellation source) of the active view model
         await CurrentViewModel.DisposeAsync();
     }
 
@@ -169,6 +170,7 @@ public partial class TranslationDialogViewModel : ObservableObject, IModalDialog
     [RelayCommand]
     private async Task Closed()
     {
+        // The dialog is gone, so release the active translation view model
         await DisposeCurrentViewModelAsync();
     }
 

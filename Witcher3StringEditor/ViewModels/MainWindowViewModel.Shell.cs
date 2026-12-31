@@ -15,12 +15,12 @@ internal partial class MainWindowViewModel
     ///     Gets a value indicating whether the working folder can be opened
     /// </summary>
     private bool CanOpenWorkingFolder
-        => Directory.Exists(OutputFolder);
+        => Directory.Exists(OutputFolder); // The folder can only be opened once it exists
 
     /// <summary>
     ///     Gets a value indicating whether the game can be played
     /// </summary>
-    private bool CanPlayGame => File.Exists(AppSettings.GameExePath);
+    private bool CanPlayGame => File.Exists(AppSettings.GameExePath); // The game can only be played when its executable exists
 
     /// <summary>
     ///     Starts the game process
@@ -28,6 +28,7 @@ internal partial class MainWindowViewModel
     [RelayCommand(CanExecute = nameof(CanPlayGame))]
     private async Task PlayGame()
     {
+        // Resolve the play game service inside its own scope and start the game
         await using var scope = serviceProvider.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<IPlayGameService>().PlayGame();
     }

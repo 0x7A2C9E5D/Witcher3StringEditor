@@ -66,6 +66,7 @@ public sealed class LogAccessService : ILogAccessService
     {
         lock (gate)
         {
+            // Register the handler and snapshot the history under the same lock
             handlers.Add(handler);
             return [.. logs];
         }
@@ -79,6 +80,7 @@ public sealed class LogAccessService : ILogAccessService
     {
         lock (gate)
         {
+            // Remove the handler under the same lock used for dispatching
             handlers.Remove(handler);
         }
     }

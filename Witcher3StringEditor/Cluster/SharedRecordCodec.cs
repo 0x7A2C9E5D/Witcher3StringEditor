@@ -68,6 +68,7 @@ internal readonly record struct SharedRecordVersion(long Timestamp, bool IsDelet
     /// <returns>True when this version wins, false otherwise</returns>
     public bool Supersedes(SharedRecordVersion other)
     {
+        // A newer timestamp always wins; at the same instant only a tombstone beats a live record
         return Timestamp > other.Timestamp || (Timestamp == other.Timestamp && IsDeleted && !other.IsDeleted);
     }
 }
@@ -88,6 +89,7 @@ internal static class SharedRecordCodec
     /// <returns>The normalized recent file key</returns>
     public static string RecentKey(string filePath)
     {
+        // Prefix the trimmed, case-normalized path so the same file maps to one key everywhere
         return RecentPrefix + filePath.Trim().ToLowerInvariant();
     }
 
@@ -100,6 +102,7 @@ internal static class SharedRecordCodec
     /// <returns>The normalized backup key</returns>
     public static string BackupKey(IBackupItem item)
     {
+        // Combine the normalized source path and hash so every record gets its own key
         return BackupPrefix + item.OrginPath.Trim().ToLowerInvariant() + '|' + item.Hash.Trim().ToLowerInvariant();
     }
 
@@ -110,6 +113,7 @@ internal static class SharedRecordCodec
     /// <returns>The serialized recent file payload</returns>
     public static string EncodeRecent(IRecentFileEntry entry)
     {
+        // Serialize a live recent file payload with the current timestamp and mark flag
         return JsonSerializer.Serialize(new RecentFilePayload(
             entry.FilePath, entry.OpenedTime, entry.IsMarked));
     }
@@ -121,6 +125,7 @@ internal static class SharedRecordCodec
     /// <returns>The serialized backup payload</returns>
     public static string EncodeBackup(IBackupItem item)
     {
+        // Serialize a live backup payload from the item fields
         return JsonSerializer.Serialize(new BackupPayload(
             item.FileName, item.Hash, item.OrginPath, item.BackupPath, item.BackupTime));
     }
@@ -133,6 +138,7 @@ internal static class SharedRecordCodec
     /// <returns>The serialized tombstone payload</returns>
     public static string EncodeDeletedRecent(string filePath)
     {
+        // Mark the payload as deleted and stamp it with the deletion time as its version
         return JsonSerializer.Serialize(new RecentFilePayload(
             filePath, DateTime.UtcNow, false, true));
     }
@@ -144,6 +150,7 @@ internal static class SharedRecordCodec
     /// <returns>The serialized tombstone payload</returns>
     public static string EncodeDeletedBackup(IBackupItem item)
     {
+        // Keep the identity fields and mark the payload as deleted at the current time
         return JsonSerializer.Serialize(new BackupPayload(
             item.FileName, item.Hash, item.OrginPath, item.BackupPath, DateTime.UtcNow, true));
     }
@@ -155,6 +162,7 @@ internal static class SharedRecordCodec
     /// <returns>The decoded payload, or null when it could not be read</returns>
     public static RecentFilePayload? DecodeRecent(string value)
     {
+        // Delegate to the shared tolerant decoder
         return TryDecode<RecentFilePayload>(value);
     }
 
@@ -165,6 +173,7 @@ internal static class SharedRecordCodec
     /// <returns>The decoded payload, or null when it could not be read</returns>
     public static BackupPayload? DecodeBackup(string value)
     {
+        // Delegate to the shared tolerant decoder
         return TryDecode<BackupPayload>(value);
     }
 
@@ -180,11 +189,13 @@ internal static class SharedRecordCodec
         if (isBackup)
         {
             var payload = DecodeBackup(value);
+            // Backup records are versioned by their backup time
             return payload is null
                 ? new SharedRecordVersion(0L, false)
                 : new SharedRecordVersion(payload.BackupTime.ToUniversalTime().Ticks, payload.IsDeleted);
         }
 
+        // Recent files are versioned by their opened time
         var recent = DecodeRecent(value);
         return recent is null
             ? new SharedRecordVersion(0L, false)
@@ -201,10 +212,12 @@ internal static class SharedRecordCodec
     {
         try
         {
+            // Deserialize the payload with the default JSON options
             return JsonSerializer.Deserialize<T>(value);
         }
         catch (JsonException ex)
         {
+            // Log the unreadable value and let the caller skip it
             Log.Warning(ex, "Ignoring an unreadable shared record of type {RecordType}", typeof(T).Name);
             return default;
         }

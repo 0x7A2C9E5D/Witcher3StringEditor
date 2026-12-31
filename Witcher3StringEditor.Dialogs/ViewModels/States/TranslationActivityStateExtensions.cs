@@ -15,6 +15,7 @@ internal static class TranslationActivityStateExtensions
     /// </returns>
     public static bool IsBusy(this TranslationActivityState state)
     {
+        // Translating and cancelling both mean the running call has not finished yet
         return state is TranslationActivityState.Translating or TranslationActivityState.Cancelling;
     }
 }

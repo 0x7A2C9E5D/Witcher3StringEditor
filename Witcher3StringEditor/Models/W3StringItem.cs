@@ -17,6 +17,7 @@ public partial class W3StringItem : ObservableObject, ITrackableW3StringItem
     /// <param name="iw3Iw3StringItem">The source IW3StringItem to copy values from</param>
     public W3StringItem(IW3StringItem iw3Iw3StringItem)
     {
+        // Copy every field of the source; TrackingId is not copied, each instance gets its own
         StrId = iw3Iw3StringItem.StrId;
         KeyHex = iw3Iw3StringItem.KeyHex;
         KeyName = iw3Iw3StringItem.KeyName;
@@ -30,12 +31,13 @@ public partial class W3StringItem : ObservableObject, ITrackableW3StringItem
     /// </summary>
     public W3StringItem()
     {
+        // All properties keep the defaults declared with them
     }
 
     /// <summary>
     ///     Gets a value indicating whether the Text property has been modified from its original value
     /// </summary>
-    public bool IsModified => !string.IsNullOrEmpty(OldText);
+    public bool IsModified => !string.IsNullOrEmpty(OldText); // OldText is filled on the first edit
 
     /// <summary>
     ///     Gets or sets the hexadecimal key of The Witcher 3 string item
@@ -87,6 +89,7 @@ public partial class W3StringItem : ObservableObject, ITrackableW3StringItem
     /// <returns>A shallow copy of the current object</returns>
     public object Clone()
     {
+        // Shallow copy is enough: every member is an immutable string, a Guid or a plain value
         return MemberwiseClone();
     }
 
@@ -98,15 +101,17 @@ public partial class W3StringItem : ObservableObject, ITrackableW3StringItem
     // ReSharper disable once UnusedParameterInPartialMethod
     partial void OnTextChanging(string value)
     {
+        // Remember the pre-edit text once, so later edits keep the original value
         if (string.IsNullOrWhiteSpace(OldText)) OldText = Text;
     }
 
     /// <summary>
     ///     Determines whether the ResetText command can be executed
     /// </summary>
-    /// <returns></returns>
+    /// <returns>True when an original text is remembered and can be restored; otherwise, false</returns>
     private bool CanResetText()
     {
+        // Reset is only meaningful while a modification can be reverted
         return IsModified;
     }
 
@@ -116,6 +121,7 @@ public partial class W3StringItem : ObservableObject, ITrackableW3StringItem
     [RelayCommand(CanExecute = nameof(CanResetText))]
     private void ResetText()
     {
+        // Restore the original text first, then drop it so the item is no longer marked as modified
         Text = OldText;
         OldText = string.Empty;
     }

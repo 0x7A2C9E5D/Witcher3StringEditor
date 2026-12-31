@@ -33,6 +33,7 @@ internal sealed class RecordReplicator(
     /// </summary>
     public void Dispose()
     {
+        // Release the semaphore so nothing can keep waiting on the queue signal
         publishSignal.Dispose();
     }
 
@@ -42,6 +43,7 @@ internal sealed class RecordReplicator(
     /// <param name="id">The identifier of the current instance</param>
     public void Attach(Guid id)
     {
+        // The identifier is part of the pipe name, so it has to be set before the pipe server starts
         instanceId = id;
     }
 
@@ -51,7 +53,9 @@ internal sealed class RecordReplicator(
     /// <param name="command">The record mutation to replicate</param>
     public void Publish(SharedRecordCommand command)
     {
+        // A newer mutation for the same key replaces the pending one; the latest value wins
         pending[command.Key] = command;
+        // Wake the publish loop so the new entry is picked up
         publishSignal.Release();
     }
 
@@ -61,10 +65,12 @@ internal sealed class RecordReplicator(
     /// <param name="snapshot">The point-in-time view of all replicated records</param>
     public void PublishAll(SharedRecordsSnapshot snapshot)
     {
+        // Recent files and backups share the pending map; the flag tells the record type apart
         foreach (var pair in snapshot.RecentFiles)
             pending[pair.Key] = new SharedRecordCommand(pair.Key, pair.Value, false);
         foreach (var pair in snapshot.Backups)
             pending[pair.Key] = new SharedRecordCommand(pair.Key, pair.Value, true);
+        // One signal is enough: the loop drains every pending entry in a single pass
         publishSignal.Release();
     }
 
@@ -80,6 +86,7 @@ internal sealed class RecordReplicator(
         {
             try
             {
+                // Wait for a queued mutation, or wake periodically to retry entries that failed earlier
                 await publishSignal.WaitAsync(TimeSpan.FromSeconds(2), token).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException)
@@ -87,11 +94,14 @@ internal sealed class RecordReplicator(
                 return;
             }
 
+            // Nothing can be replicated before the local node has started; retry on the next tick
             if (getNode() is null) continue;
 
+            // Take a copy of the queue so entries added during this pass are handled on the next one
             foreach (var (key, command) in pending.ToArray())
             {
                 if (token.IsCancellationRequested) return;
+                // Stop the pass at the first failure: the leader may still be changing, so retry later
                 if (!await TryPublishAsync(command, token).ConfigureAwait(false)) break;
 
                 // A newer value was queued while this write was in flight; keep it pending.
@@ -110,6 +120,7 @@ internal sealed class RecordReplicator(
     /// <returns>A task that represents the asynchronous pipe server loop</returns>
     public async Task RunPipeServerAsync(CancellationToken token)
     {
+        // Each forwarder gets one connection; the server keeps listening for the next one
         var name = PipeName(instanceId);
         while (!token.IsCancellationRequested)
         {
@@ -122,6 +133,7 @@ internal sealed class RecordReplicator(
             }
             catch (OperationCanceledException)
             {
+                // Shutdown requested while waiting: release the pending server instance and stop
                 await server.DisposeAsync().ConfigureAwait(false);
                 return;
             }
@@ -132,6 +144,7 @@ internal sealed class RecordReplicator(
                 continue;
             }
 
+            // Serve the connection off the loop so the next forwarder can be accepted meanwhile
             _ = Task.Run(() => HandleForwarderAsync(server, token), CancellationToken.None);
         }
     }
@@ -147,9 +160,12 @@ internal sealed class RecordReplicator(
         var node = getNode();
         if (node is null) return false;
 
+        // Forward the serialized form so the leader receives exactly the same record payload
         var payload = JsonSerializer.SerializeToUtf8Bytes(command);
         try
         {
+            // The leadership token is canceled on a follower: Raft writes are leader-only,
+            // so the command is handed to the instance that hosts the leader instead
             if (node.LeadershipToken.IsCancellationRequested)
                 return await ForwardToLeaderAsync(node, payload, token).ConfigureAwait(false);
             await node.ReplicateAsync(payload, token: token).ConfigureAwait(false);
@@ -157,6 +173,7 @@ internal sealed class RecordReplicator(
         }
         catch (OperationCanceledException)
         {
+            // Canceled, typically on shutdown: the entry stays queued and is not reported as committed
             return false;
         }
         catch (InvalidOperationException ex)
@@ -181,14 +198,17 @@ internal sealed class RecordReplicator(
     private async Task<bool> ForwardToLeaderAsync(
         IRaftCluster node, ReadOnlyMemory<byte> payload, CancellationToken token)
     {
+        // A local leader needs no forwarding, and without a known leader there is nobody to ask
         var leader = node.Leader;
         if (leader is null || !leader.IsRemote) return false;
 
+        // Translate the leader's Raft endpoint into the identifier of the instance that hosts it
         var address = leader.EndPoint.ToString() ?? string.Empty;
         var ownerId = resolveEndpointOwner(address);
         // ReSharper disable once InvertIf
         if (ownerId is null)
         {
+            // The registry may not know the leader yet; refresh the known instances and retry once
             refreshPeers();
             ownerId = resolveEndpointOwner(address);
         }
@@ -206,6 +226,7 @@ internal sealed class RecordReplicator(
     private static async Task<bool> SendToPipeAsync(
         Guid target, ReadOnlyMemory<byte> payload, CancellationToken token)
     {
+        // Bound connect and round trip so an unresponsive leader cannot stall the publish loop
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(TimeSpan.FromSeconds(3));
         try
@@ -215,6 +236,7 @@ internal sealed class RecordReplicator(
                 PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
             await client.ConnectAsync(timeout.Token).ConfigureAwait(false);
 
+            // The protocol is line based: one JSON line is sent and the leader answers "1" or "0"
             await using var writer = new StreamWriter(client, new UTF8Encoding(false), leaveOpen: true);
             writer.AutoFlush = true;
             using var reader = new StreamReader(client, new UTF8Encoding(false), leaveOpen: true);
@@ -243,6 +265,7 @@ internal sealed class RecordReplicator(
         {
             try
             {
+                // One JSON request line in, one acknowledgement line ("1" or "0") out
                 using var reader = new StreamReader(server, new UTF8Encoding(false), leaveOpen: true);
                 await using var writer = new StreamWriter(server, new UTF8Encoding(false), leaveOpen: true);
                 writer.AutoFlush = true;
@@ -279,6 +302,7 @@ internal sealed class RecordReplicator(
     /// <returns>True when the command was replicated, false otherwise</returns>
     private async Task<bool> TryCommitAsync(SharedRecordCommand? command, CancellationToken token)
     {
+        // Only a started leader can append to the log; anything else is reported as not committed
         var node = getNode();
         if (command is null || node is null || node.LeadershipToken.IsCancellationRequested) return false;
 
@@ -294,6 +318,7 @@ internal sealed class RecordReplicator(
     /// <returns>The named pipe address used for record forwarding</returns>
     private static string PipeName(Guid id)
     {
+        // The build flavor keeps Debug and Release instances from forwarding to each other
         return $"{PipePrefix}.{(DebugHelper.IsDebug ? "Debug" : "Release")}.{id:N}";
     }
 }

@@ -18,12 +18,12 @@ internal partial class MainWindowViewModel
     /// <summary>
     ///     Gets a value indicating whether a document with at least one item is loaded
     /// </summary>
-    public bool HasW3StringItems => documentStateMachine.Current.CanModify;
+    public bool HasW3StringItems => documentStateMachine.Current.CanModify; // Items exist once a non-empty document is loaded
 
     /// <summary>
     ///     Gets a value indicating whether the empty-state drop hint is visible
     /// </summary>
-    public bool ShowDropHint => documentStateMachine.Current.CanShowDropHint;
+    public bool ShowDropHint => documentStateMachine.Current.CanShowDropHint; // The hint shows while no document is loaded
 
     /// <summary>
     ///     Wires the state machine to the command refresh
@@ -48,6 +48,7 @@ internal partial class MainWindowViewModel
     /// </summary>
     private void RefreshCommandStates()
     {
+        // Every command that requires loaded items follows the document state
         EditCommand.NotifyCanExecuteChanged();
         DeleteCommand.NotifyCanExecuteChanged();
         MergeDataCommand.NotifyCanExecuteChanged();
@@ -96,8 +97,8 @@ internal partial class MainWindowViewModel
     /// <param name="item">The item to track</param>
     private void AttachItem(W3StringItem item)
     {
-        item.PropertyChanged += OnW3StringItemPropertyChanged;
-        if (item.IsModified) modifiedItems.Add(item);
+        item.PropertyChanged += OnW3StringItemPropertyChanged; // Watch the item for modification changes
+        if (item.IsModified) modifiedItems.Add(item); // Remember an item that is already modified
     }
 
     /// <summary>
@@ -106,8 +107,8 @@ internal partial class MainWindowViewModel
     /// <param name="item">The item to stop tracking</param>
     private void DetachItem(W3StringItem item)
     {
-        item.PropertyChanged -= OnW3StringItemPropertyChanged;
-        modifiedItems.Remove(item);
+        item.PropertyChanged -= OnW3StringItemPropertyChanged; // Stop watching the item
+        modifiedItems.Remove(item); // Forget the item as a modified one
     }
 
     /// <summary>
@@ -115,10 +116,11 @@ internal partial class MainWindowViewModel
     /// </summary>
     private void OnW3StringItemPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        // Only the modification flag of an item is relevant here
         if (e.PropertyName != nameof(W3StringItem.IsModified) || sender is not W3StringItem item) return;
-        if (item.IsModified) modifiedItems.Add(item);
-        else modifiedItems.Remove(item);
-        documentStateMachine.SetUnsavedChanges(modifiedItems.Count > 0);
+        if (item.IsModified) modifiedItems.Add(item); // Remember the newly modified item
+        else modifiedItems.Remove(item); // Forget the item that is no longer modified
+        documentStateMachine.SetUnsavedChanges(modifiedItems.Count > 0); // Publish whether any item is still modified
     }
 
     /// <summary>
@@ -126,9 +128,9 @@ internal partial class MainWindowViewModel
     /// </summary>
     private void SyncDocumentState()
     {
-        documentStateMachine.UpdateItemCount(W3StringItems?.Count ?? 0);
-        documentStateMachine.SetUnsavedChanges(modifiedItems.Count > 0);
-        RefreshCommandStates();
+        documentStateMachine.UpdateItemCount(W3StringItems?.Count ?? 0); // Publish the item count of the open document
+        documentStateMachine.SetUnsavedChanges(modifiedItems.Count > 0); // Publish whether any item holds unsaved text
+        RefreshCommandStates(); // Refresh the commands that depend on the document
     }
 
     /// <summary>
@@ -149,8 +151,9 @@ internal partial class MainWindowViewModel
     // ReSharper disable once UnusedParameterInPartialMethod
     partial void OnPagedSourceChanged(IList<W3StringItem>? value)
     {
+        // Publish whether a search filter is active together with the number of visible rows
         documentStateMachine.SetFilter(!string.IsNullOrWhiteSpace(SearchText), PagedSource?.Count ?? 0);
-        RefreshCommandStates();
+        RefreshCommandStates(); // The translate command depends on the visible rows
     }
 
     /// <summary>
@@ -158,6 +161,7 @@ internal partial class MainWindowViewModel
     /// </summary>
     partial void OnSearchTextChanged(string value)
     {
+        // A non-blank search text counts as an active filter
         documentStateMachine.SetFilter(!string.IsNullOrWhiteSpace(value), PagedSource?.Count ?? 0);
     }
 }

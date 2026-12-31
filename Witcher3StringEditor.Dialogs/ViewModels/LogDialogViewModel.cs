@@ -53,6 +53,7 @@ public sealed partial class LogDialogViewModel
     public LogDialogViewModel(ILogAccessService logAccessService, IAppSettings appSettings,
         IShellOpenService shellOpenService, IDialogService dialogService)
     {
+        // Store the injected services for later commands and disposal
         this.logAccessService = logAccessService;
         this.appSettings = appSettings;
         this.shellOpenService = shellOpenService;
@@ -82,6 +83,7 @@ public sealed partial class LogDialogViewModel
     /// <param name="logEvent">The log event to display</param>
     private void OnLogAdded(LogEvent logEvent)
     {
+        // Log events arrive on the thread that wrote the log, so the collection is updated on the UI thread
         Application.Current.Dispatcher.BeginInvoke(() => LogEvents.Add(new LogEventItemModel(logEvent)));
     }
 

@@ -22,11 +22,13 @@ internal class StringToCultureInfoConverter : IValueConverter
     {
         try
         {
+            // Only non-blank string values represent a valid culture name
             if (value is not string ci) return DependencyProperty.UnsetValue;
             return !string.IsNullOrWhiteSpace(ci) ? new CultureInfo(ci) : DependencyProperty.UnsetValue;
         }
         catch (CultureNotFoundException)
         {
+            // Unknown culture names leave the binding unset
             return DependencyProperty.UnsetValue;
         }
     }
@@ -41,6 +43,7 @@ internal class StringToCultureInfoConverter : IValueConverter
     /// <returns>The name of the CultureInfo as a string, or DependencyProperty.UnsetValue if conversion fails</returns>
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
+        // Only a CultureInfo can be converted back to its culture name
         return value is CultureInfo ci ? ci.Name : DependencyProperty.UnsetValue;
     }
 }

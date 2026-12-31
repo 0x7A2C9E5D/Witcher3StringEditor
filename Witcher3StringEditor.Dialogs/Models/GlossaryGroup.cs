@@ -11,12 +11,12 @@ namespace Witcher3StringEditor.Dialogs.Models;
 public class GlossaryGroup(CultureInfo targetLanguage, List<GlossaryInfo> glossaries)
 {
     /// <summary>
-    ///     Initializes a new instance of the GlossaryGroup class
+    ///     Gets the target language of the glossary group
     /// </summary>
     public CultureInfo TargetLanguage { get; } = targetLanguage;
 
     /// <summary>
-    ///     Initializes a new instance of the GlossaryGroup class
+    ///     Gets the glossaries that belong to the group
     /// </summary>
     public ObservableCollection<GlossaryInfo> Glossaries { get; } = glossaries.ToObservableCollection();
 }

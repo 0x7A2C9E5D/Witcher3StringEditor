@@ -18,6 +18,7 @@ internal partial class RecentItem : ObservableObject, IRecentFileEntry
     /// <param name="isMarked">A value indicating whether the item is marked (default is false)</param>
     public RecentItem(string filePath, DateTime openedTime, bool isMarked = false)
     {
+        // Store the constructor arguments in the observable properties
         IsMarked = isMarked;
         FilePath = filePath;
         OpenedTime = openedTime;

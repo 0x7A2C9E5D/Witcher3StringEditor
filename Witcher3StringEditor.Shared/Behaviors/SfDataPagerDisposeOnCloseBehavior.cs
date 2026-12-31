@@ -17,6 +17,7 @@ public sealed class SfDataPagerDisposeOnCloseBehavior : Behavior<SfDataPager>
     /// </summary>
     protected override void OnAttached()
     {
+        // Dispose the pager when it leaves the visual tree.
         AssociatedObject.Unloaded += AssociatedObject_Unloaded;
     }
 
@@ -26,6 +27,7 @@ public sealed class SfDataPagerDisposeOnCloseBehavior : Behavior<SfDataPager>
     /// </summary>
     protected override void OnDetaching()
     {
+        // Stop listening for Unloaded after the behavior is removed.
         AssociatedObject.Unloaded -= AssociatedObject_Unloaded;
     }
 
@@ -34,6 +36,7 @@ public sealed class SfDataPagerDisposeOnCloseBehavior : Behavior<SfDataPager>
     /// </summary>
     private void AssociatedObject_Unloaded(object sender, RoutedEventArgs e)
     {
+        // Free the resources held by the pager.
         AssociatedObject.Dispose();
     }
 }

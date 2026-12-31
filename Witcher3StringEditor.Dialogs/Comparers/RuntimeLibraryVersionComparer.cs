@@ -12,8 +12,8 @@ public class RuntimeLibraryVersionComparer : IComparer<object>, ISortDirection
     /// <summary>
     ///     Compares two RuntimeLibrary objects based on their version strings
     /// </summary>
-    /// <param name="x"></param>
-    /// <param name="y"></param>
+    /// <param name="x">The first RuntimeLibrary object to compare</param>
+    /// <param name="y">The second RuntimeLibrary object to compare</param>
     /// <returns>
     ///     A value indicating whether the first object is less than, equal to, or greater than the second object
     /// </returns>
@@ -51,6 +51,7 @@ public class RuntimeLibraryVersionComparer : IComparer<object>, ISortDirection
     /// <returns>The comparison result in the configured direction</returns>
     private int Apply(int result)
     {
+        // Negate the ascending result when sorting in descending order
         return SortDirection == ListSortDirection.Descending ? -result : result;
     }
 }

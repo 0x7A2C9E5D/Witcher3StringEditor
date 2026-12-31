@@ -34,7 +34,7 @@ internal interface IDynamicDictionaryReplacer
 /// <summary>
 ///     A service that provides dynamic glossary functionality.
 /// </summary>
-/// <param name="provider"></param>
+/// <param name="provider">The provider that supplies the glossary entries.</param>
 internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynamicDictionaryReplacer
 {
     private readonly AhoCorasickDoubleArrayTrie<int> matcher = new(); // Create term cache
@@ -50,8 +50,8 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
     /// <summary>
     ///     Binds the dynamic glossary to the given glossary.
     /// </summary>
-    /// <param name="glossary"></param>
-    /// <returns></returns>
+    /// <param name="glossary">The glossary whose entries are loaded into the replacer.</param>
+    /// <returns>A task that completes when the glossary has been loaded and the replacer state updated.</returns>
     public async Task Bind(GlossaryInfo glossary)
     {
         try
@@ -75,8 +75,8 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
     /// <summary>
     ///     Replaces all matches in the given text with their corresponding translations from the dynamic glossary.
     /// </summary>
-    /// <param name="text"></param>
-    /// <returns></returns>
+    /// <param name="text">The text in which glossary terms are replaced.</param>
+    /// <returns>The text with each matched term wrapped in dictionary markup, or the original text when nothing can be replaced.</returns>
     public string Replace(string text)
     {
         if (string.IsNullOrWhiteSpace(text) || termTranslations.Count == 0)
@@ -90,7 +90,7 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
     /// <summary>
     ///     Loads the entries of the given glossary into the term translation cache and builds the term cache.
     /// </summary>
-    /// <param name="glossary"></param>
+    /// <param name="glossary">The glossary whose entries are loaded.</param>
     private async Task LoadTerms(GlossaryInfo glossary)
     {
         termTranslations = (await provider.GetEntries(glossary))
@@ -103,20 +103,22 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
     /// <summary>
     ///     Determines whether the given glossary entry has both a non-empty term and translation.
     /// </summary>
-    /// <param name="x"></param>
+    /// <param name="x">The glossary entry to validate.</param>
     /// <returns><c>true</c> if both key and value are not empty or whitespace; otherwise, <c>false</c>.</returns>
     private static bool IsValidEntry(KeyValuePair<string, string> x)
     {
+        // An entry is usable only when both the term and its translation contain text
         return !string.IsNullOrWhiteSpace(x.Key) && !string.IsNullOrWhiteSpace(x.Value);
     }
 
     /// <summary>
     ///     Determines whether the given glossary is the same as the one currently bound.
     /// </summary>
-    /// <param name="glossary"></param>
+    /// <param name="glossary">The glossary to compare with the currently bound glossary.</param>
     /// <returns><c>true</c> if the glossary path matches the current one (case-insensitive); otherwise, <c>false</c>.</returns>
     private bool IsSameGlossary(GlossaryInfo glossary)
     {
+        // Compare paths case-insensitively because glossary files are identified by path
         return string.Equals(selectedGlossary?.Path, glossary.Path,
             StringComparison.OrdinalIgnoreCase);
     }
@@ -124,9 +126,9 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
     /// <summary>
     ///     Finds all matches in the given text and returns them sorted by position and length.
     /// </summary>
-    /// <param name="text"></param>
-    /// <param name="matcher"></param>
-    /// <returns></returns>
+    /// <param name="text">The text to scan for glossary terms.</param>
+    /// <param name="matcher">The term cache built from the current glossary.</param>
+    /// <returns>The matches found in the text, ordered by position and length.</returns>
     private static List<AhoCorasickDoubleArrayTrie<int>.Hit> FindAndSortMatches(string text,
         AhoCorasickDoubleArrayTrie<int> matcher)
     {
@@ -138,11 +140,12 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
     /// <summary>
     ///     Sorts the given hits by their position in ascending order, then by their length in descending order.
     /// </summary>
-    /// <param name="allHits"></param>
+    /// <param name="allHits">The hits to sort.</param>
     /// <returns>The hits ordered by position and length.</returns>
     private static IOrderedEnumerable<AhoCorasickDoubleArrayTrie<int>.Hit> SortHits(
         List<AhoCorasickDoubleArrayTrie<int>.Hit> allHits)
     {
+        // Prefer the longer match when several hits start at the same position
         return allHits
             .OrderBy(x => x.Begin)
             .ThenByDescending(x => x.Length);
@@ -151,9 +154,9 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
     /// <summary>
     ///     Filters out invalid hits from the given list of hits.
     /// </summary>
-    /// <param name="hits"></param>
-    /// <param name="textLength"></param>
-    /// <returns></returns>
+    /// <param name="hits">The sorted candidate hits.</param>
+    /// <param name="textLength">The length of the text the hits refer to.</param>
+    /// <returns>The non-overlapping hits in their original order.</returns>
     private static List<AhoCorasickDoubleArrayTrie<int>.Hit> FilterValidHits(
         IReadOnlyList<AhoCorasickDoubleArrayTrie<int>.Hit> hits, int textLength)
     {
@@ -174,10 +177,10 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
     /// <summary>
     ///     Replaces all matches in the given text with their corresponding translations from the dynamic glossary.
     /// </summary>
-    /// <param name="text"></param>
-    /// <param name="hits"></param>
-    /// <param name="entries"></param>
-    /// <returns></returns>
+    /// <param name="text">The original text.</param>
+    /// <param name="hits">The non-overlapping matches to replace.</param>
+    /// <param name="entries">The term-to-translation lookup built from the glossary.</param>
+    /// <returns>The text with each match replaced by its dictionary markup.</returns>
     private static string ReplaceMatches(string text, List<AhoCorasickDoubleArrayTrie<int>.Hit> hits,
         Dictionary<string, string> entries)
     {
@@ -206,11 +209,12 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
     /// <summary>
     ///     Creates the Microsoft Translator dictionary tag that pins the translation of the given phrase.
     /// </summary>
-    /// <param name="phrase"></param>
-    /// <param name="translation"></param>
+    /// <param name="phrase">The matched phrase to pin.</param>
+    /// <param name="translation">The translation the phrase should receive.</param>
     /// <returns>The escaped <c>&lt;mstrans:dictionary&gt;</c> tag.</returns>
     private static string CreateDynamicDictionaryTag(string phrase, string translation)
     {
+        // Escape both parts so the generated markup stays well-formed XML
         var escapedTranslation = SecurityElement.Escape(translation);
         var escapedPhrase = SecurityElement.Escape(phrase);
         return $"<mstrans:dictionary translation=\"{escapedTranslation}\">{escapedPhrase}</mstrans:dictionary>";

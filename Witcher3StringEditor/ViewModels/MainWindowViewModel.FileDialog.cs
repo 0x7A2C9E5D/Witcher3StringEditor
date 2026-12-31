@@ -14,6 +14,7 @@ internal partial class MainWindowViewModel
     /// </summary>
     private static OpenFileDialogSettings CreateOpenFileDialogSettings()
     {
+        // Offer the combined filter first, followed by one entry per readable format
         return new OpenFileDialogSettings
         {
             Filters =
@@ -31,6 +32,6 @@ internal partial class MainWindowViewModel
     /// </summary>
     private static bool IsSupportedFile(string path)
     {
-        return Path.GetExtension(path) is ".csv" or ".w3strings" or ".xlsx";
+        return Path.GetExtension(path) is ".csv" or ".w3strings" or ".xlsx"; // Match the extensions the editor can read
     }
 }

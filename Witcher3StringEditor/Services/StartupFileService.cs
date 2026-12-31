@@ -44,6 +44,7 @@ internal sealed class StartupFileService : IStartupFileService
     /// </returns>
     public string? GetStartupFile(string[] args)
     {
+        // Pick the first argument that exists and has a supported file extension
         return args.FirstOrDefault(arg =>
             SupportedExtensions.Contains(Path.GetExtension(arg), StringComparer.OrdinalIgnoreCase) &&
             File.Exists(arg));

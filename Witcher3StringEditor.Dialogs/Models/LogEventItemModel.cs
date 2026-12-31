@@ -15,17 +15,17 @@ public record LogEventItemModel(LogEvent LogEvent)
     ///     Gets the timestamp when the log event occurred
     /// </summary>
     [UsedImplicitly]
-    public DateTimeOffset Timestamp => LogEvent.Timestamp;
+    public DateTimeOffset Timestamp => LogEvent.Timestamp; // The moment the log event was created
 
     /// <summary>
     ///     Gets the level of the log event (e.g., Information, Warning, Error)
     /// </summary>
     [UsedImplicitly]
-    public LogEventLevel Level => LogEvent.Level;
+    public LogEventLevel Level => LogEvent.Level; // The severity of the log event
 
     /// <summary>
     ///     Gets the rendered message of the log event
     /// </summary>
     [UsedImplicitly]
-    public string Message => LogEvent.RenderMessage(CultureInfo.InvariantCulture);
+    public string Message => LogEvent.RenderMessage(CultureInfo.InvariantCulture); // Message rendered with invariant culture
 }

@@ -19,6 +19,9 @@ public class SfDataGridSearchBehavior : Behavior<SfDataGrid>
         nameof(SearchBox), typeof(AutoSuggestBox), typeof(SfDataGridSearchBehavior),
         new PropertyMetadata(null, OnSearchBoxChanged));
 
+    /// <summary>
+    ///     The search box currently subscribed to, tracked so old subscriptions can be removed.
+    /// </summary>
     private AutoSuggestBox? attachedSearchBox;
 
     /// <summary>
@@ -36,9 +39,11 @@ public class SfDataGridSearchBehavior : Behavior<SfDataGrid>
     /// </summary>
     protected override void OnAttached()
     {
+        // Configure the grid search helper for case-insensitive filtering without highlights.
         AssociatedObject.SearchHelper.AllowFiltering = true;
         AssociatedObject.SearchHelper.AllowCaseSensitiveSearch = false;
         AssociatedObject.SearchHelper.CanHighlightSearchText = false;
+        // Wire the configured search box, if one was set before attachment.
         AttachSearchBox(SearchBox);
     }
 
@@ -48,6 +53,7 @@ public class SfDataGridSearchBehavior : Behavior<SfDataGrid>
     /// </summary>
     protected override void OnDetaching()
     {
+        // Passing null unsubscribes from the current search box.
         AttachSearchBox(null);
     }
 
@@ -56,6 +62,7 @@ public class SfDataGridSearchBehavior : Behavior<SfDataGrid>
     /// </summary>
     private static void OnSearchBoxChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
+        // Rewire the behavior to the newly assigned search box.
         ((SfDataGridSearchBehavior)d).AttachSearchBox((AutoSuggestBox?)e.NewValue);
     }
 
@@ -65,7 +72,9 @@ public class SfDataGridSearchBehavior : Behavior<SfDataGrid>
     /// <param name="searchBox">The search box to subscribe to, or null to unsubscribe.</param>
     private void AttachSearchBox(AutoSuggestBox? searchBox)
     {
+        // Ignore no-op changes so existing subscriptions stay intact.
         if (ReferenceEquals(attachedSearchBox, searchBox)) return;
+        // Detach from the previous search box before switching.
         if (attachedSearchBox is not null)
         {
             attachedSearchBox.QuerySubmitted -= SearchBox_OnQuerySubmitted;
@@ -73,7 +82,9 @@ public class SfDataGridSearchBehavior : Behavior<SfDataGrid>
         }
 
         attachedSearchBox = searchBox;
+        // Nothing to attach when the search box was cleared.
         if (searchBox is null) return;
+        // Subscribe to the new search box events.
         searchBox.QuerySubmitted += SearchBox_OnQuerySubmitted;
         searchBox.TextChanged += SearchBox_OnTextChanged;
     }
@@ -83,6 +94,7 @@ public class SfDataGridSearchBehavior : Behavior<SfDataGrid>
     /// </summary>
     private void SearchBox_OnQuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
     {
+        // Ignore blank queries and search the grid with the submitted text.
         if (string.IsNullOrWhiteSpace(args.QueryText)) return;
         AssociatedObject.SearchHelper.Search(args.QueryText);
     }
@@ -92,6 +104,7 @@ public class SfDataGridSearchBehavior : Behavior<SfDataGrid>
     /// </summary>
     private void SearchBox_OnTextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
     {
+        // Clearing the search box resets any active grid filter.
         if (string.IsNullOrEmpty(sender.Text))
             AssociatedObject.SearchHelper.ClearSearch();
     }

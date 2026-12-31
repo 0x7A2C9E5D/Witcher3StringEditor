@@ -29,6 +29,7 @@ internal partial class MainWindowViewModel
     [RelayCommand]
     private async Task ShowBackupDialog()
     {
+        // Resolve the view model dependencies and show the backup dialog
         await dialogService.ShowDialogAsync(this,
             new BackupDialogViewModel(
                 serviceProvider.GetRequiredService<IAppSettings>(),
@@ -42,6 +43,7 @@ internal partial class MainWindowViewModel
     [RelayCommand(CanExecute = nameof(HasW3StringItems))]
     private async Task ShowSaveDialog()
     {
+        // Show the save dialog with the loaded items and the current output folder
         await dialogService.ShowDialogAsync(this,
             new SaveDialogViewModel(
                 serviceProvider.GetRequiredService<IAppSettings>(),

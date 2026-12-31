@@ -11,8 +11,16 @@ namespace Witcher3StringEditor.Contracts.W3Strings;
 [PublicAPI]
 public sealed class W3Language
 {
+    /// <summary>
+    ///     Initializes a new instance of the <see cref="W3Language" /> class
+    /// </summary>
+    /// <param name="code">The code the game's content files are named after.</param>
+    /// <param name="cultureCode">The culture code that code stands for.</param>
+    /// <param name="key">The full 32-bit language key stored by containers.</param>
+    /// <param name="magic">The magic used to obfuscate strings and ids.</param>
     private W3Language(string code, string cultureCode, uint key, uint magic)
     {
+        // Store the identity and obfuscation constants of the language
         Code = code;
         CultureCode = cultureCode;
         Key = key;
@@ -72,7 +80,7 @@ public sealed class W3Language
     /// <summary>
     ///     The language everything that cannot name one falls back to
     /// </summary>
-    public static W3Language Default => FromCode("en")!;
+    public static W3Language Default => FromCode("en")!; // English is the fallback when no language can be resolved
 
     /// <summary>
     ///     Gets the language that owns the given full key
@@ -97,6 +105,7 @@ public sealed class W3Language
     /// <returns>The language, or null when no language answers to the code</returns>
     public static W3Language? FromCode(string? code)
     {
+        // Match either the content-file code or the culture code, ignoring case
         return All.FirstOrDefault(language =>
             string.Equals(language.Code, code, StringComparison.OrdinalIgnoreCase) ||
             string.Equals(language.CultureCode, code, StringComparison.OrdinalIgnoreCase));
@@ -124,8 +133,13 @@ public sealed class W3Language
         return null;
     }
 
+    /// <summary>
+    ///     Returns the content-file code of the language
+    /// </summary>
+    /// <returns>The content-file code, for example "cn"</returns>
     public override string ToString()
     {
+        // The content-file code is the compact textual identity of the language
         return Code;
     }
 }

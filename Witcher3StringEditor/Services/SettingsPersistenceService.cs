@@ -104,6 +104,7 @@ internal class SettingsPersistenceService : ISettingsPersistenceService
     /// </remarks>
     public SettingsPersistenceService(string filePath)
     {
+        // Store the target file and make sure its folder exists
         this.filePath = filePath;
         var configDirectory = Directory.GetParent(filePath)!.FullName;
         Directory.CreateDirectory(configDirectory);
@@ -115,6 +116,7 @@ internal class SettingsPersistenceService : ISettingsPersistenceService
     /// </summary>
     public SettingsPersistenceService() : this(AppPaths.ConfigPath)
     {
+        // The application settings file path is passed to the other constructor
     }
 
     /// <summary>
@@ -199,6 +201,7 @@ internal class SettingsPersistenceService : ISettingsPersistenceService
     /// </remarks>
     private void WriteAtomically(string json)
     {
+        // Write to a temporary file first and move it over the target so the target is never partial
         var temporary = $"{filePath}.{Environment.ProcessId}.tmp";
         for (var attempt = 1; attempt <= SaveAttempts; attempt++)
             try

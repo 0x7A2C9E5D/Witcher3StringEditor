@@ -32,38 +32,40 @@ public enum MessageBoxIcon
 /// </remarks>
 public static class DialogServiceExtensions
 {
-    /// <param name="service"></param>
+    /// <param name="service">The dialog service that the message box helpers are added to.</param>
     extension(IDialogService service)
     {
         /// <summary>
         ///     Shows a notification dialog that the user can choose to dismiss.
         /// </summary>
-        /// <param name="owner"></param>
-        /// <param name="content"></param>
-        /// <param name="title"></param>
-        /// <param name="severity"></param>
-        /// <returns></returns>
+        /// <param name="owner">The view model that owns the calling view, used to parent the dialog.</param>
+        /// <param name="content">The message text displayed in the dialog.</param>
+        /// <param name="title">The caption shown in the dialog title bar.</param>
+        /// <param name="severity">The icon severity used to render the dialog.</param>
+        /// <returns>A task that completes once the dialog has been shown.</returns>
         public Task MessageBoxNotifyAsync(INotifyPropertyChanged owner,
             string content,
             string title,
             MessageBoxIcon severity = MessageBoxIcon.Information)
         {
+            // Show an informational box with a single OK button; the result is ignored on purpose.
             return Task.FromResult(ShowMessageBox(service, owner, content, title, MessageBoxButton.OK, severity));
         }
 
         /// <summary>
         ///     Shows a confirmation dialog that the user can choose to confirm or cancel.
         /// </summary>
-        /// <param name="owner"></param>
-        /// <param name="content"></param>
-        /// <param name="title"></param>
-        /// <param name="severity"></param>
-        /// <returns></returns>
+        /// <param name="owner">The view model that owns the calling view, used to parent the dialog.</param>
+        /// <param name="content">The question text displayed in the dialog.</param>
+        /// <param name="title">The caption shown in the dialog title bar.</param>
+        /// <param name="severity">The icon severity used to render the dialog.</param>
+        /// <returns>A task that completes with true if the user confirmed; otherwise false.</returns>
         public Task<bool> MessageBoxConfirmAsync(INotifyPropertyChanged owner,
             string content,
             string title,
             MessageBoxIcon severity = MessageBoxIcon.Information)
         {
+            // Show a Yes/No box and convert the result into a boolean answer.
             return Task.FromResult(ShowMessageBox(service, owner, content, title, MessageBoxButton.YesNo, severity) ==
                                    MessageBoxResult.Yes);
         }
@@ -72,14 +74,14 @@ public static class DialogServiceExtensions
     /// <summary>
     ///     Shows a message box with the specified content, caption, button, and icon.
     /// </summary>
-    /// <param name="service"></param>
-    /// <param name="owner"></param>
-    /// <param name="content"></param>
-    /// <param name="caption"></param>
-    /// <param name="button"></param>
-    /// <param name="severity"></param>
-    /// <returns></returns>
-    /// <exception cref="ArgumentNullException"></exception>
+    /// <param name="service">The dialog service used to resolve the window that owns the view model.</param>
+    /// <param name="owner">The view model that owns the calling view; must not be null.</param>
+    /// <param name="content">The message text displayed in the dialog.</param>
+    /// <param name="caption">The caption shown in the dialog title bar.</param>
+    /// <param name="button">The button set displayed in the dialog.</param>
+    /// <param name="severity">The icon severity used to render the dialog.</param>
+    /// <returns>The result of the message box indicating which button the user pressed.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="owner" /> is null.</exception>
     private static MessageBoxResult ShowMessageBox(
         IDialogService service,
         INotifyPropertyChanged owner,
@@ -100,10 +102,11 @@ public static class DialogServiceExtensions
     /// <summary>
     ///     Maps the <see cref="MessageBoxIcon" /> to the <see cref="MessageBoxImage" />
     /// </summary>
-    /// <param name="icon"></param>
-    /// <returns></returns>
+    /// <param name="icon">The severity icon requested by the caller.</param>
+    /// <returns>The matching platform message box image.</returns>
     private static MessageBoxImage ToMessageBoxImage(MessageBoxIcon icon)
     {
+        // Map known severities explicitly and fall back to the informational icon.
         return icon switch
         {
             MessageBoxIcon.Error => MessageBoxImage.Error,

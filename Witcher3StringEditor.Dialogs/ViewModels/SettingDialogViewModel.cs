@@ -71,11 +71,13 @@ public partial class SettingDialogViewModel(
     {
         try
         {
+            // Register or unregister the file association to match the new property value
             if (value) fileAssociationService.Register();
             else fileAssociationService.Unregister();
         }
         catch (Exception ex)
         {
+            // Registration can fail (for example due to missing rights), log it and keep the dialog usable
             Log.Error(ex, "Failed to change the .w3strings file association");
         }
     }

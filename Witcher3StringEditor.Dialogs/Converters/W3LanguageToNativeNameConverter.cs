@@ -39,6 +39,7 @@ public class W3LanguageToNativeNameConverter : IValueConverter
     /// <exception cref="NotImplementedException">This method is not implemented</exception>
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
+        // Reverse conversion is not supported because a native name cannot be mapped back to a W3Language value
         throw new NotImplementedException();
     }
 }

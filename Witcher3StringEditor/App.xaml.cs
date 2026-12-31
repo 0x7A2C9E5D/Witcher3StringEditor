@@ -125,6 +125,7 @@ public sealed partial class App
     {
         try
         {
+            // The cluster is optional: a failure here must not stop the application from starting
             Ioc.Default.GetRequiredService<IClusterRuntime>().Start();
         }
         catch (Exception ex)
@@ -138,6 +139,7 @@ public sealed partial class App
     /// </summary>
     private static void LogStartupInfo()
     {
+        // The diagnostics service writes the startup details to the log
         Ioc.Default.GetRequiredService<IAppDiagnosticsService>().LogStartupInfo();
     }
 
@@ -165,11 +167,13 @@ public sealed partial class App
     /// <returns>The culture, or <c>null</c> when the name is empty, null or unknown</returns>
     private static CultureInfo? ResolveConfiguredCulture(string? language)
     {
+        // No stored language means no preference: the caller falls back to the system culture
         if (string.IsNullOrWhiteSpace(language))
             return null;
 
         try
         {
+            // Throws CultureNotFoundException when the name is unknown or not available on this machine
             return CultureInfo.GetCultureInfo(language);
         }
         catch (CultureNotFoundException ex)
@@ -184,6 +188,7 @@ public sealed partial class App
     /// </summary>
     private static void ShowMainWindow()
     {
+        // Resolve the view model from the container so the window and the rest of the application share it
         var window = new MainWindow
         {
             DataContext = Ioc.Default.GetRequiredService<MainWindowViewModel>()
@@ -346,22 +351,20 @@ public sealed partial class App
     {
         try
         {
-            if (initialized)
+            if (!initialized) return;
+            // Save before the node stops: the persistence service writes the file only on the leader,
+            // and the node is no longer a leader once it has been stopped.
+            try
             {
-                // Save before the node stops: the persistence service writes the file only on the leader,
-                // and the node is no longer a leader once it has been stopped.
-                try
-                {
-                    SaveAppSettings(); // Save application settings
-                }
-                catch (Exception ex)
-                {
-                    // A save that fails must not keep the records below from being flushed.
-                    Log.Warning(ex, "Failed to save the application settings on exit");
-                }
-
-                StopClusterRuntime(); // Flush shared records and leave the cluster
+                SaveAppSettings(); // Save application settings
             }
+            catch (Exception ex)
+            {
+                // A save that fails must not keep the records below from being flushed.
+                Log.Warning(ex, "Failed to save the application settings on exit");
+            }
+
+            StopClusterRuntime(); // Flush shared records and leave the cluster
         }
         finally
         {
@@ -394,6 +397,7 @@ public sealed partial class App
     /// </summary>
     private static void SaveAppSettings()
     {
+        // The settings file is shared, so only the leader writes it; other instances leave it untouched
         if (!Ioc.Default.GetRequiredService<IClusterLeadership>().IsLeader) return;
         var appSettings = Ioc.Default.GetRequiredService<IAppSettings>();
         var configService = Ioc.Default.GetRequiredService<ISettingsPersistenceService>();

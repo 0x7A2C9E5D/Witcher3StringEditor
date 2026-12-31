@@ -20,6 +20,7 @@ public class W3StringsEncodingToDisplayStringConverter : IValueConverter
     /// <returns>The name of the game version that stores the payload encoding</returns>
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
+        // Non-encoding values have nothing to display
         if (value is not Encoding encoding) return string.Empty;
         // Only the two encodings a container can store are offered, each named after the game version that uses it
         return encoding.CodePage == Encoding.UTF8.CodePage ? "Remastered" : "Classic / Next-Gen";
@@ -36,6 +37,7 @@ public class W3StringsEncodingToDisplayStringConverter : IValueConverter
     /// <exception cref="NotImplementedException">This method is not implemented</exception>
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
+        // Reverse conversion is not supported because the display name is not a payload encoding
         throw new NotImplementedException();
     }
 }

@@ -19,7 +19,7 @@ internal sealed class W3StringsFile
     ///     The magic the ids and texts of the container are obfuscated with, derived from the key.
     /// </summary>
     /// <exception cref="W3StringsException">Thrown when the language key is not one this build knows.</exception>
-    public uint Magic => W3StringsStorage.MagicOf(Key);
+    public uint Magic => W3StringsStorage.MagicOf(Key); // Derived from the language key
 
     /// <summary>
     ///     The strings of the container, in the order they are stored.

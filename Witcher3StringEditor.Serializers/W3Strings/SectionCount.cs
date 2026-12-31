@@ -23,8 +23,8 @@ internal sealed class SectionCount
     /// <param name="bytes">The bytes the count is stored as.</param>
     private SectionCount(uint value, byte[] bytes)
     {
-        Value = value;
-        Bytes = bytes;
+        Value = value; // How many entries or units the section holds
+        Bytes = bytes; // The spelling the count was read or computed with
     }
 
     /// <summary>
@@ -107,6 +107,7 @@ internal sealed class SectionCount
     /// <returns>The number of bytes the count takes.</returns>
     private static int LengthOf(uint value)
     {
+        // The first byte holds six bits, and every further byte holds seven more
         var length = 1;
         for (var remaining = value >> 6; remaining > 0; remaining >>= 7) length++;
         return length;

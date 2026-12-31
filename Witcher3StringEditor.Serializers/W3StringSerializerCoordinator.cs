@@ -28,7 +28,7 @@ public class W3StringSerializerCoordinator : IW3StringSerializerCoordinator
     /// <param name="serializers">The serializers to delegate to</param>
     public W3StringSerializerCoordinator(IEnumerable<IW3StringSerializer> serializers)
     {
-        this.serializers = [.. serializers];
+        this.serializers = [.. serializers]; // Copy the serializers so the set stays fixed
     }
 
     /// <summary>
@@ -38,7 +38,7 @@ public class W3StringSerializerCoordinator : IW3StringSerializerCoordinator
     /// <returns>True when one of the serializers handles that format</returns>
     public bool CanHandle(W3StringFileFormat w3StringFileFormat)
     {
-        return serializers.Any(serializer => serializer.CanHandle(w3StringFileFormat));
+        return serializers.Any(serializer => serializer.CanHandle(w3StringFileFormat)); // Handled when any serializer claims the format
     }
 
     /// <summary>
@@ -54,8 +54,9 @@ public class W3StringSerializerCoordinator : IW3StringSerializerCoordinator
     /// <exception cref="Exception">Thrown when the file could not be read</exception>
     public async Task<IReadOnlyList<IW3StringItem>> Deserialize(string filePath)
     {
+        // Pick the serializer from the file extension and let it read the file
         var items = await Resolve(FormatOf(filePath)).Deserialize(filePath);
-        Log.Information("Deserialized {Count} item(s) from {Path}", items.Count, filePath);
+        Log.Information("Deserialized {Count} item(s) from {Path}", items.Count, filePath); // Record what was read
         return items;
     }
 
@@ -98,6 +99,7 @@ public class W3StringSerializerCoordinator : IW3StringSerializerCoordinator
     /// <exception cref="NotSupportedException">Thrown when no serializer handles the format</exception>
     private IW3StringSerializer Resolve(W3StringFileFormat w3StringFileFormat)
     {
+        // The first serializer that claims the format wins; an unknown format is an error
         return serializers.FirstOrDefault(serializer => serializer.CanHandle(w3StringFileFormat))
                ?? throw new NotSupportedException($"File format not supported: {w3StringFileFormat}");
     }
@@ -110,11 +112,12 @@ public class W3StringSerializerCoordinator : IW3StringSerializerCoordinator
     /// <exception cref="NotSupportedException">Thrown when the extension is not supported</exception>
     private static W3StringFileFormat FormatOf(string filePath)
     {
+        // Compare the extension without regard to case; an unknown extension is an error
         return Path.GetExtension(filePath).ToLowerInvariant() switch
         {
-            ".csv" => W3StringFileFormat.Csv,
-            ".xlsx" => W3StringFileFormat.Excel,
-            ".w3strings" => W3StringFileFormat.W3Strings,
+            ".csv" => W3StringFileFormat.Csv, // CSV text files
+            ".xlsx" => W3StringFileFormat.Excel, // Excel workbooks
+            ".w3strings" => W3StringFileFormat.W3Strings, // W3Strings containers
             _ => throw new NotSupportedException($"File format not supported: {filePath}")
         };
     }

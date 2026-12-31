@@ -36,6 +36,7 @@ public class SfDataGridQueryRowHeightBehavior : Behavior<SfDataGrid>
     /// </summary>
     protected override void OnAttached()
     {
+        // Subscribe to row height queries so variable-height rows can be measured.
         AssociatedObject.QueryRowHeight += AssociatedObject_QueryRowHeight;
     }
 
@@ -45,6 +46,7 @@ public class SfDataGridQueryRowHeightBehavior : Behavior<SfDataGrid>
     /// </summary>
     protected override void OnDetaching()
     {
+        // Stop handling row height queries when the behavior is removed.
         AssociatedObject.QueryRowHeight -= AssociatedObject_QueryRowHeight;
     }
 

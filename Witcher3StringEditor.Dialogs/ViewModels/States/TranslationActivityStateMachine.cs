@@ -20,6 +20,7 @@ internal sealed class TranslationActivityStateMachine
     /// </summary>
     public void Begin()
     {
+        // Ignore the request when a translation is already running
         if (Current.IsBusy()) return;
         Set(TranslationActivityState.Translating);
     }
@@ -29,6 +30,7 @@ internal sealed class TranslationActivityStateMachine
     /// </summary>
     public void RequestCancel()
     {
+        // Cancelling is only possible while a translation is actively running
         if (Current != TranslationActivityState.Translating) return;
         Set(TranslationActivityState.Cancelling);
     }
@@ -39,6 +41,7 @@ internal sealed class TranslationActivityStateMachine
     /// <param name="hasFailures">True when at least one item failed</param>
     public void Complete(bool hasFailures)
     {
+        // A translation can only complete while it is still busy (translating or cancelling)
         if (!Current.IsBusy()) return;
         Set(hasFailures
             ? TranslationActivityState.CompletedWithFailures
@@ -50,6 +53,7 @@ internal sealed class TranslationActivityStateMachine
     /// </summary>
     public void Cancel()
     {
+        // Only a running translation can be marked as canceled
         if (!Current.IsBusy()) return;
         Set(TranslationActivityState.Cancelled);
     }
@@ -59,6 +63,7 @@ internal sealed class TranslationActivityStateMachine
     /// </summary>
     public void Fail()
     {
+        // Only a running translation can be marked as failed
         if (!Current.IsBusy()) return;
         Set(TranslationActivityState.Failed);
     }
@@ -68,14 +73,20 @@ internal sealed class TranslationActivityStateMachine
     /// </summary>
     public void Reset()
     {
+        // Unconditionally return to idle; Set ignores the call when already idle
         Set(TranslationActivityState.Idle);
     }
 
+    /// <summary>
+    ///     Moves to the next state and raises <see cref="StateChanged" /> when the state actually changes.
+    /// </summary>
+    /// <param name="next">The state to move to</param>
     private void Set(TranslationActivityState next)
     {
+        // Nothing to do (and no notification) when the state stays the same
         if (next == Current) return;
         var previous = Current;
         Current = next;
-        StateChanged?.Invoke(previous, next);
+        StateChanged?.Invoke(previous, next); // Report the previous and the new state
     }
 }

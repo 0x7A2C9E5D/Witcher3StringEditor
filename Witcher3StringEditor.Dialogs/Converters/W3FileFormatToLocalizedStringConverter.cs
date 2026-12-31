@@ -26,7 +26,10 @@ internal class W3FileFormatToLocalizedStringConverter : IMultiValueConverter
     /// <returns>The localized string representation of the file format, or DependencyProperty.UnsetValue if conversion fails</returns>
     public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
     {
+        // The first bound value must be a W3StringFileFormat, otherwise the conversion is left unset
         if (values[0] is not W3StringFileFormat fileFormat) return DependencyProperty.UnsetValue;
+
+        // Map each known file format to its localized description
         return fileFormat switch
         {
             W3StringFileFormat.Csv => Strings.FileFormatTextFile,
@@ -47,6 +50,7 @@ internal class W3FileFormatToLocalizedStringConverter : IMultiValueConverter
     /// <exception cref="NotImplementedException">This method is not implemented</exception>
     public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
     {
+        // Reverse conversion is not supported because a localized description cannot be mapped back to a format
         throw new NotImplementedException();
     }
 }

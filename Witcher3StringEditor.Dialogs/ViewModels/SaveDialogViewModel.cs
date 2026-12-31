@@ -54,11 +54,13 @@ public partial class SaveDialogViewModel
         IDialogService dialogService,
         IReadOnlyList<IW3StringItem> w3StringItems, string outputDirectory)
     {
+        // Store the injected dependencies and the initial output directory
         OutputDirectory = outputDirectory;
         this.w3StringItems = w3StringItems;
         this.iw3StringSerializer = iw3StringSerializer;
         this.dialogService = dialogService;
         this.appSettings = appSettings;
+        // Pre-select the language, file format and encoding remembered in the settings
         TargetW3Language = appSettings.PreferredW3Language;
         TargetW3StringFileFormat = appSettings.PreferredW3StringFileType;
         TargetEncoding = appSettings.PreferredW3StringsEncoding;
@@ -154,7 +156,7 @@ public partial class SaveDialogViewModel
     [RelayCommand]
     private void Cancel()
     {
-        DialogResult = false;
-        RequestClose?.Invoke(this, EventArgs.Empty);
+        DialogResult = false; // Mark the save operation as canceled
+        RequestClose?.Invoke(this, EventArgs.Empty); // Ask the dialog window to close
     }
 }

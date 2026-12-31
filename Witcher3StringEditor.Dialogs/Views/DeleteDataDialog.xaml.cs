@@ -13,6 +13,6 @@ public partial class DeleteDataDialog
     /// </summary>
     public DeleteDataDialog()
     {
-        InitializeComponent();
+        InitializeComponent(); // Initialize the UI components defined in the XAML file
     }
 }

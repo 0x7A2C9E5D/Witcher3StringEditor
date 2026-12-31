@@ -15,6 +15,7 @@ internal record W3StringItem : IW3StringItem
     /// </summary>
     public W3StringItem()
     {
+        // Every property is initialized to an empty string by its own initializer
     }
 
     /// <summary>

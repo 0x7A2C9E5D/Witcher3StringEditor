@@ -47,8 +47,8 @@ public partial class EditDataDialogViewModel(ITrackableW3StringItem w3StringItem
     [RelayCommand]
     private void Submit()
     {
-        DialogResult = true;
-        RequestClose?.Invoke(this, EventArgs.Empty);
+        DialogResult = true; // Confirm the changes
+        RequestClose?.Invoke(this, EventArgs.Empty); // Ask the dialog window to close
     }
 
     /// <summary>
@@ -58,7 +58,7 @@ public partial class EditDataDialogViewModel(ITrackableW3StringItem w3StringItem
     [RelayCommand]
     private void Cancel()
     {
-        DialogResult = false;
-        RequestClose?.Invoke(this, EventArgs.Empty);
+        DialogResult = false; // Discard the changes
+        RequestClose?.Invoke(this, EventArgs.Empty); // Ask the dialog window to close
     }
 }

@@ -88,6 +88,7 @@ internal abstract class GlossaryTranslator : IGlossaryTranslator
     /// <returns>True when glossary support is available, false otherwise</returns>
     public bool IsGlossarySupported(CultureInfo sourceLanguage)
     {
+        // Validate the argument before delegating to the translator-specific check
         ArgumentNullException.ThrowIfNull(sourceLanguage);
         return SupportsGlossary(sourceLanguage);
     }
@@ -117,6 +118,7 @@ internal abstract class GlossaryTranslator : IGlossaryTranslator
     /// </summary>
     public void ClearGlossary()
     {
+        // Let the concrete translator release whatever glossary it currently holds
         OnGlossaryCleared();
     }
 

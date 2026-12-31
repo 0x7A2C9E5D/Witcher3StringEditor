@@ -58,6 +58,7 @@ public sealed partial class RecentDialogViewModel(IRecentFilesService recentFile
     [RelayCommand]
     private void Delete(IRecentFileEntry recentFileEntry)
     {
+        // Remove the entry through the service so the change is replicated and persisted
         recentFilesService.RemoveRecentFile(recentFileEntry);
     }
 
@@ -92,6 +93,7 @@ public sealed partial class RecentDialogViewModel(IRecentFilesService recentFile
     /// <returns>True if the user confirmed the notification, false otherwise</returns>
     private async Task<bool> NotifyFileNotFound()
     {
+        // Confirm with the user so the stale entry can be removed afterwards
         return await dialogService.MessageBoxConfirmAsync(this, Strings.FileOpenedNoFoundMessage,
             Strings.FileOpenedNoFoundCaption, MessageBoxIcon.Warning);
     }
@@ -102,6 +104,7 @@ public sealed partial class RecentDialogViewModel(IRecentFilesService recentFile
     /// <param name="filePath">The path of the missing file</param>
     private static void LogMissingFile(string filePath)
     {
+        // Warn that the recent entry points to a file that no longer exists
         Log.Warning("The file {Path} for the recent item being opened does not exist", filePath);
     }
 }

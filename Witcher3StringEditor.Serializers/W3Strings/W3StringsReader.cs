@@ -102,13 +102,14 @@ internal static class W3StringsReader
     /// <param name="count">The number of bytes to read past.</param>
     private static void Skip(Stream input, long count)
     {
-        if (count <= 0) return;
+        if (count <= 0) return; // Nothing to read past
 
+        // Read the gap in chunks of at most 4096 bytes so no large buffer is allocated for it
         var scratch = new byte[(int)Math.Min(count, 4096)];
         while (count > 0)
         {
             var chunk = (int)Math.Min(count, scratch.Length);
-            input.ReadExactly(scratch, 0, chunk);
+            input.ReadExactly(scratch, 0, chunk); // Read and discard one chunk
             count -= chunk;
         }
     }

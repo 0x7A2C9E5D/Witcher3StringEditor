@@ -13,6 +13,11 @@ using Witcher3StringEditor.Shared.Extensions;
 
 namespace Witcher3StringEditor.Dialogs.ViewModels;
 
+/// <summary>
+///     ViewModel for the glossary manager dialog window
+///     Displays glossaries grouped by target language, imports new glossaries and removes existing ones
+///     Implements IModalDialogViewModel to support dialog result handling
+/// </summary>
 public partial class GlossaryManagerDialogViewModel : ObservableObject, IModalDialogViewModel
 {
     /// <summary>
@@ -38,21 +43,24 @@ public partial class GlossaryManagerDialogViewModel : ObservableObject, IModalDi
     /// <summary>
     ///     Initializes a new instance of the GlossaryManagerDialogViewModel class.
     /// </summary>
-    /// <param name="glossaryManager"></param>
-    /// <param name="glossaryProvider"></param>
-    /// <param name="dialogService"></param>
+    /// <param name="glossaryManager">The glossary manager used to find, import and remove glossaries</param>
+    /// <param name="glossaryProvider">The glossary provider used to read the terms of a glossary</param>
+    /// <param name="dialogService">The dialog service used to show file dialogs and messages</param>
     public GlossaryManagerDialogViewModel(IGlossaryManager glossaryManager,
         IGlossaryProvider glossaryProvider,
         IDialogService dialogService)
     {
+        // Store the injected services
         this.dialogService = dialogService;
         this.glossaryManager = glossaryManager;
         this.glossaryProvider = glossaryProvider;
+
+        // Load all glossaries and group them by their target language
         var found = glossaryManager.Find(null).ToList();
         var groups = found.GroupBy(x => x.TargetLanguage);
         foreach (var group in groups)
             GlossaryGroups.Add(new GlossaryGroup(group.Key, [.. group]));
-        Log.Information(
+        Log.Information( // Record how many glossaries and language groups were loaded
             "Glossary manager dialog opened: {Count} glossary(ies) in {GroupCount} language group(s)",
             found.Count, GlossaryGroups.Count);
     }
@@ -86,8 +94,9 @@ public partial class GlossaryManagerDialogViewModel : ObservableObject, IModalDi
     /// <param name="value">The selected glossary, or <c>null</c> when the selection was cleared.</param>
     partial void OnSelectedGlossaryChanged(GlossaryInfo? value)
     {
+        // Bump the version so the terms of an older selection are dropped when they arrive late
         var version = ++glossaryTermsVersion;
-        _ = LoadGlossaryTermsAsync(value, version);
+        _ = LoadGlossaryTermsAsync(value, version); // Fire and forget; the version guards against stale results
     }
 
     /// <summary>
@@ -99,10 +108,12 @@ public partial class GlossaryManagerDialogViewModel : ObservableObject, IModalDi
     {
         try
         {
+            // Read the terms off the UI thread, an empty dictionary stands for "no selection"
             var terms = glossary is null
                 ? new Dictionary<string, string>()
                 : await glossaryProvider.GetEntries(glossary).ConfigureAwait(false);
 
+            // Only publish the terms when the selection that requested them is still the current one
             await Application.Current.Dispatcher.InvokeAsync(() =>
             {
                 if (version == glossaryTermsVersion) GlossaryTerms = terms;
@@ -110,6 +121,7 @@ public partial class GlossaryManagerDialogViewModel : ObservableObject, IModalDi
         }
         catch (Exception ex)
         {
+            // Log the failure and clear the terms unless the selection has moved on already
             Log.Error(ex, "Failed to load glossary terms: {Path}", glossary?.Path);
             await Application.Current.Dispatcher.InvokeAsync(() =>
             {
@@ -216,9 +228,10 @@ public partial class GlossaryManagerDialogViewModel : ObservableObject, IModalDi
     /// <summary>
     ///     Determines whether the RemoveGlossary command can be executed
     /// </summary>
-    /// <returns></returns>
+    /// <returns>True when a glossary is selected, otherwise false</returns>
     private bool CanRemoveGlossary()
     {
+        // Removing is only possible when a glossary is selected
         return SelectedGlossary is not null;
     }
 

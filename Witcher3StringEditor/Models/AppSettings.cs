@@ -23,6 +23,7 @@ internal partial class AppSettings : ObservableObject, IAppSettings
     /// </summary>
     public AppSettings()
     {
+        // Nothing to assign: every property keeps the default value declared with it
     }
 
     /// <summary>
@@ -40,6 +41,7 @@ internal partial class AppSettings : ObservableObject, IAppSettings
         ObservableCollection<IRecentFileEntry>? recentItems)
     {
         GameExePath = gameExePath;
+        // A settings file written by an older version may lack either collection, so null becomes empty
         BackupItems = backupItems is null ? [] : [.. backupItems];
         RecentItems = recentItems is null ? [] : [.. recentItems];
         PreferredW3StringFileType = preferredW3StringFileType;
@@ -59,7 +61,7 @@ internal partial class AppSettings : ObservableObject, IAppSettings
     private static W3Language DefaultPreferredW3Language =>
         W3Language.FromCulture(CultureInfo.CurrentUICulture)
         ?? W3Language.FromCulture(CultureInfo.InstalledUICulture)
-        ?? W3Language.Default;
+        ?? W3Language.Default; // First match wins; W3Language.Default is the English fallback
 
     /// <summary>
     ///     Gets or sets the path to the game executable
@@ -122,7 +124,7 @@ internal partial class AppSettings : ObservableObject, IAppSettings
     ///     This property is ignored during JSON serialization
     /// </summary>
     [JsonIgnore]
-    public string NexusModsUrl => "https://www.nexusmods.com/witcher3/mods/10032";
+    public string NexusModsUrl => "https://www.nexusmods.com/witcher3/mods/10032"; // Fixed link to the mod page, not a setting
 
     /// <summary>
     ///     Gets the collection of recently opened items

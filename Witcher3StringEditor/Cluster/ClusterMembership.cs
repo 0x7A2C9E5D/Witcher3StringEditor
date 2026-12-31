@@ -36,6 +36,7 @@ internal sealed class ClusterMembership(
     /// <param name="peers">The instance registrations known at startup</param>
     public void Initialize(IReadOnlyList<InstanceRegistration> peers)
     {
+        // Learn which instance owns each endpoint before the node starts talking to peers
         UpdateEndpointOwners(peers);
         CleanupStateDirectories(peers);
     }
@@ -46,6 +47,7 @@ internal sealed class ClusterMembership(
     /// <returns>The live instance registrations</returns>
     public IReadOnlyList<InstanceRegistration> GetLivePeers()
     {
+        // Refresh the endpoint owner map from the registry before returning the live peers
         var live = registry.GetLiveInstances();
         UpdateEndpointOwners(live);
         return live;
@@ -58,6 +60,7 @@ internal sealed class ClusterMembership(
     /// <returns>The owning instance identifier, or null when the owner is unknown</returns>
     public Guid? ResolveOwner(string endpoint)
     {
+        // Look up the recorded owner, returning null for an unknown endpoint
         return endpointOwners.TryGetValue(endpoint, out var owner) ? owner : null;
     }
 
@@ -67,6 +70,7 @@ internal sealed class ClusterMembership(
     /// <param name="leader">The current leader, or null when consensus is unavailable</param>
     public void RecordLeaderSeen(IClusterMember? leader)
     {
+        // Remember when a leader was last observed, even if the current check returned null
         lastLeaderSeenUtc = DateTime.UtcNow;
         if (leader is null)
             Log.Warning("Raft cluster cannot reach consensus; a new leader is required");
@@ -122,6 +126,7 @@ internal sealed class ClusterMembership(
     {
         var ownId = getInstanceId();
         foreach (var registration in registrations)
+            // Record the owner of each remote endpoint; the own entry is skipped
             if (registration.InstanceId != ownId)
                 endpointOwners[registration.Address] = registration.InstanceId;
     }
@@ -162,6 +167,7 @@ internal sealed class ClusterMembership(
     private HashSet<string> GetLiveAddresses(IReadOnlyList<InstanceRegistration> livePeers)
     {
         var ownId = getInstanceId();
+        // Project the other live instances to a case-insensitive set of addresses
         return livePeers
             .Where(x => x.InstanceId != ownId)
             .Select(x => x.Address)
@@ -175,6 +181,7 @@ internal sealed class ClusterMembership(
     /// <returns>The remote cluster members</returns>
     private static IReadOnlyList<IClusterMember> GetRemoteMembers(RaftCluster node)
     {
+        // Exclude the local member and keep only the remote ones
         return [.. node.Members.Where(x => x.IsRemote)];
     }
 
@@ -189,12 +196,14 @@ internal sealed class ClusterMembership(
     private static async Task AddMissingMembersAsync(RaftCluster node, HashSet<string> liveAddresses,
         IReadOnlyList<IClusterMember> remoteMembers, CancellationToken token)
     {
+        // Collect the endpoints of the current remote members for a quick lookup
         var memberAddresses = remoteMembers
             .Select(x => x.EndPoint.ToString() ?? string.Empty)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         foreach (var address in liveAddresses.Where(x => !memberAddresses.Contains(x)))
         {
+            // Skip addresses that are not valid IP endpoints
             if (!IPEndPoint.TryParse(address, out var endpoint)) continue;
             Log.Information("Adding Raft member {Address}", address);
             await node.AddMemberAsync(endpoint, token).ConfigureAwait(false);
@@ -212,6 +221,7 @@ internal sealed class ClusterMembership(
     private static async Task RemoveStaleMembersAsync(RaftCluster node, HashSet<string> liveAddresses,
         IReadOnlyList<IClusterMember> remoteMembers, CancellationToken token)
     {
+        // Remove every remote member whose endpoint no longer belongs to a live instance
         foreach (var endpoint in remoteMembers
                      .Where(x => !liveAddresses.Contains(x.EndPoint.ToString() ?? string.Empty))
                      .Select(x => x.EndPoint))
@@ -257,14 +267,17 @@ internal sealed class ClusterMembership(
     /// <param name="peers">The instance registrations known at startup</param>
     private void CleanupStateDirectories(IReadOnlyList<InstanceRegistration> peers)
     {
+        // State directories live under the cluster registry directory
         var root = Path.Combine(AppPaths.ClusterRegistryDirectory, "State");
         if (!Directory.Exists(root)) return;
 
+        // Collect the directory names (instance ids without dashes) that are still in use
         var live = peers.Select(x => x.InstanceId.ToString("N")).ToHashSet(StringComparer.OrdinalIgnoreCase);
         live.Add(getInstanceId().ToString("N"));
         foreach (var directory in Directory.EnumerateDirectories(root))
         {
             var name = Path.GetFileName(directory);
+            // Keep the state directory of every live or current instance
             if (live.Contains(name)) continue;
             try
             {
@@ -272,6 +285,7 @@ internal sealed class ClusterMembership(
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
+                // A directory still locked by another process is retried on a later launch
                 Log.Debug(ex, "Failed to remove the stale Raft state directory {Directory}", directory);
             }
         }

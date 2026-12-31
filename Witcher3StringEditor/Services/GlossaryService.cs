@@ -19,6 +19,7 @@ internal class GlossaryService(
     /// <returns>A task that completes when the glossaries are loaded.</returns>
     public Task InitializeAsync()
     {
+        // Loading is owned by the manager, which scans the glossary directory
         return glossaryManager.InitializeAsync();
     }
 
@@ -29,6 +30,7 @@ internal class GlossaryService(
     /// <returns>The information of the glossary.</returns>
     public Task<GlossaryInfo> GetGlossaryInfo(string filePath)
     {
+        // Parsing the glossary header is handled by the provider
         return provider.GetGlossaryInfo(filePath);
     }
 
@@ -39,6 +41,7 @@ internal class GlossaryService(
     /// <returns>The entries keyed by the source term.</returns>
     public Task<Dictionary<string, string>> GetEntries(GlossaryInfo glossary)
     {
+        // Reading and parsing the entries is handled by the provider
         return provider.GetEntries(glossary);
     }
 
@@ -49,6 +52,7 @@ internal class GlossaryService(
     /// <returns>The imported glossary, or <c>null</c> when the import failed.</returns>
     public Task<GlossaryInfo?> Import(string filePath)
     {
+        // Importing copies the file and registers it through the manager
         return glossaryManager.Import(filePath);
     }
 
@@ -59,6 +63,7 @@ internal class GlossaryService(
     /// <returns><c>true</c> when the glossary was removed, <c>false</c> when its file could not be deleted.</returns>
     public bool Remove(GlossaryInfo glossary)
     {
+        // Removal is handled by the manager, which also deletes the stored file
         return glossaryManager.Remove(glossary);
     }
 
@@ -69,6 +74,7 @@ internal class GlossaryService(
     /// <returns><c>true</c> when the same glossary is imported already.</returns>
     public bool ContainsDuplicate(string filePath)
     {
+        // Duplicate detection is delegated to the manager's registry
         return glossaryManager.ContainsDuplicate(filePath);
     }
 
@@ -79,6 +85,7 @@ internal class GlossaryService(
     /// <returns>The glossaries that translate into the language.</returns>
     public IEnumerable<GlossaryInfo> Find(CultureInfo? language)
     {
+        // Language matching is delegated to the manager
         return glossaryManager.Find(language);
     }
 }

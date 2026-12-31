@@ -28,6 +28,7 @@ internal class TranslationViewTemplateSelector : DataTemplateSelector
     /// <returns>The DataTemplate to use for the item, or null if no appropriate template is found</returns>
     public override DataTemplate? SelectTemplate(object? item, DependencyObject container)
     {
+        // Single item and batch translation view models each have their own view template
         return item switch
         {
             SingleItemTranslationViewModel => TranslateDataTemplate,

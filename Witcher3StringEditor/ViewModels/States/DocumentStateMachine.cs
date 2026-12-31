@@ -23,8 +23,9 @@ internal sealed class DocumentStateMachine
     /// </summary>
     public void BeginLoad()
     {
-        if (Current.Phase == DocumentPhase.Loading) return;
-        stateBeforeLoad = Current;
+        if (Current.Phase == DocumentPhase.Loading) return; // Do not record the loading state twice
+        stateBeforeLoad = Current; // Remember the state to restore when the load fails
+        // Enter the loading phase and drop any filter left over from the previous document
         Set(Current with { Phase = DocumentPhase.Loading, IsFiltering = false });
     }
 
@@ -35,13 +36,14 @@ internal sealed class DocumentStateMachine
     /// <param name="hasUnsavedChanges">Whether the loaded items already carry unsaved changes</param>
     public void LoadSucceeded(int itemCount, bool hasUnsavedChanges)
     {
+        // A file without items leaves the document in the empty phase; every item starts visible
         Set(Current with
         {
-            Phase = itemCount > 0 ? DocumentPhase.Loaded : DocumentPhase.Empty,
-            ItemCount = itemCount,
-            VisibleItemCount = itemCount,
-            IsFiltering = false,
-            HasUnsavedChanges = hasUnsavedChanges
+            Phase = itemCount > 0 ? DocumentPhase.Loaded : DocumentPhase.Empty, // Choose the phase from the item count
+            ItemCount = itemCount, // Publish the number of items the file holds
+            VisibleItemCount = itemCount, // Nothing is filtered out yet
+            IsFiltering = false, // A new document starts without a filter
+            HasUnsavedChanges = hasUnsavedChanges // Keep the change state reported by the loader
         });
     }
 
@@ -50,7 +52,7 @@ internal sealed class DocumentStateMachine
     /// </summary>
     public void LoadFailed()
     {
-        Set(stateBeforeLoad);
+        Set(stateBeforeLoad); // Roll back to the state that was active before the load began
     }
 
     /// <summary>
@@ -59,12 +61,13 @@ internal sealed class DocumentStateMachine
     /// <param name="itemCount">The current number of items</param>
     public void UpdateItemCount(int itemCount)
     {
+        // Only a document that is already open has a phase and a count to update
         if (Current.Phase is not (DocumentPhase.Loaded or DocumentPhase.Empty)) return;
         Set(Current with
         {
-            Phase = itemCount > 0 ? DocumentPhase.Loaded : DocumentPhase.Empty,
-            ItemCount = itemCount,
-            VisibleItemCount = Math.Min(Current.VisibleItemCount, itemCount)
+            Phase = itemCount > 0 ? DocumentPhase.Loaded : DocumentPhase.Empty, // Removing the last item empties the document
+            ItemCount = itemCount, // Publish the new number of items
+            VisibleItemCount = Math.Min(Current.VisibleItemCount, itemCount) // Never report more visible rows than items exist
         });
     }
 
@@ -74,8 +77,9 @@ internal sealed class DocumentStateMachine
     /// <param name="hasUnsavedChanges">True when at least one item was modified</param>
     public void SetUnsavedChanges(bool hasUnsavedChanges)
     {
+        // Changes only matter while a document is open
         if (Current.Phase is not (DocumentPhase.Loaded or DocumentPhase.Empty)) return;
-        Set(Current with { HasUnsavedChanges = hasUnsavedChanges });
+        Set(Current with { HasUnsavedChanges = hasUnsavedChanges }); // Publish the new unsaved-changes flag
     }
 
     /// <summary>
@@ -85,8 +89,9 @@ internal sealed class DocumentStateMachine
     /// <param name="visibleItemCount">The number of rows the current filter leaves visible</param>
     public void SetFilter(bool isFiltering, int visibleItemCount)
     {
+        // A filter only applies to an open document
         if (Current.Phase is not (DocumentPhase.Loaded or DocumentPhase.Empty)) return;
-        Set(Current with { IsFiltering = isFiltering, VisibleItemCount = visibleItemCount });
+        Set(Current with { IsFiltering = isFiltering, VisibleItemCount = visibleItemCount }); // Publish the filter state and visible rows
     }
 
     /// <summary>
@@ -95,8 +100,8 @@ internal sealed class DocumentStateMachine
     /// <param name="next">The state to apply</param>
     private void Set(DocumentState next)
     {
-        if (next == Current) return;
-        Current = next;
-        StateChanged?.Invoke(this, EventArgs.Empty);
+        if (next == Current) return; // Nothing changed, so no notification is needed
+        Current = next; // Store the new state
+        StateChanged?.Invoke(this, EventArgs.Empty); // Notify listeners about the state change
     }
 }

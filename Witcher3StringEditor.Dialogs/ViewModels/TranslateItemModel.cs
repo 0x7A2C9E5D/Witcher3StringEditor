@@ -17,6 +17,7 @@ public partial class TranslateItemModel : ObservableObject
     /// </summary>
     public TranslateItemModel()
     {
+        // Refresh the derived state properties whenever the item state machine changes state
         itemStateMachine.StateChanged += OnItemStateChanged;
     }
 
@@ -54,7 +55,7 @@ public partial class TranslateItemModel : ObservableObject
     /// </summary>
     internal void BeginTranslation()
     {
-        itemStateMachine.BeginTranslation();
+        itemStateMachine.BeginTranslation(); // Delegate the transition to the item state machine
     }
 
     /// <summary>
@@ -62,7 +63,7 @@ public partial class TranslateItemModel : ObservableObject
     /// </summary>
     internal void MarkTranslated()
     {
-        itemStateMachine.MarkTranslated();
+        itemStateMachine.MarkTranslated(); // Delegate the transition to the item state machine
     }
 
     /// <summary>
@@ -70,7 +71,7 @@ public partial class TranslateItemModel : ObservableObject
     /// </summary>
     internal void MarkFailed()
     {
-        itemStateMachine.MarkFailed();
+        itemStateMachine.MarkFailed(); // Delegate the transition to the item state machine
     }
 
     /// <summary>
@@ -78,7 +79,7 @@ public partial class TranslateItemModel : ObservableObject
     /// </summary>
     internal void MarkCancelled()
     {
-        itemStateMachine.MarkCancelled();
+        itemStateMachine.MarkCancelled(); // Delegate the transition to the item state machine
     }
 
     /// <summary>
@@ -86,7 +87,7 @@ public partial class TranslateItemModel : ObservableObject
     /// </summary>
     internal void MarkSaved()
     {
-        itemStateMachine.MarkSaved();
+        itemStateMachine.MarkSaved(); // Delegate the transition to the item state machine
     }
 
     /// <summary>
@@ -95,6 +96,7 @@ public partial class TranslateItemModel : ObservableObject
     /// <param name="value">The new translated text</param>
     partial void OnTranslatedTextChanged(string value)
     {
+        // Non-blank text counts as translated, an empty value clears the translation
         itemStateMachine.TextChanged(!string.IsNullOrWhiteSpace(value));
     }
 
@@ -103,6 +105,7 @@ public partial class TranslateItemModel : ObservableObject
     /// </summary>
     private void OnItemStateChanged()
     {
+        // Both properties depend on the current item state
         OnPropertyChanged(nameof(IsSaved));
         OnPropertyChanged(nameof(HasUnsavedTranslation));
     }

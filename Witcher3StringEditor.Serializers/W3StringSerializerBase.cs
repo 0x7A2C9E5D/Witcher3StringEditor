@@ -32,7 +32,7 @@ public abstract class W3StringSerializerBase(IBackupService backupService) : IW3
     /// <returns><c>true</c> when this serializer handles that format.</returns>
     public bool CanHandle(W3StringFileFormat w3StringFileFormat)
     {
-        return w3StringFileFormat == Format;
+        return w3StringFileFormat == Format; // Only the format this serializer declares is handled
     }
 
     /// <summary>
@@ -55,20 +55,25 @@ public abstract class W3StringSerializerBase(IBackupService backupService) : IW3
     {
         try
         {
+            // The destination is named after the target language and the format's extension
             var filePath = Path.Combine(options.OutputDirectory,
                 $"{options.TargetW3Language.Code.ToLowerInvariant()}{ExtensionOf(Format)}");
+            // The content is produced in memory before the destination is touched
             await using var stream = await SerializeContentAsync(w3StringItems, options);
-            if (stream is null) return false;
+            if (stream is null) return false; // Nothing could be serialized, so nothing is written
 
-            var hash = await ComputeHash(stream);
+            var hash = await ComputeHash(stream); // Hash the prepared content for comparison
+            // An unchanged file is left alone: no backup and no write
             if (!await HasChangedAsync(filePath, hash)) return true;
+            // A failed backup leaves the existing destination untouched
             if (!await BackupExistingFileAsync(filePath)) return false;
 
-            await WriteContentToFileAsync(filePath, stream);
+            await WriteContentToFileAsync(filePath, stream); // Replace the destination with the new content
             return true;
         }
         catch (Exception ex)
         {
+            // The serialization failure is reported as a false result rather than thrown
             Log.Error(ex, "An error occurred while serializing the {Format} file", Format);
             return false;
         }
@@ -114,6 +119,7 @@ public abstract class W3StringSerializerBase(IBackupService backupService) : IW3
     /// <returns><c>true</c> when the destination may be overwritten.</returns>
     private async Task<bool> BackupExistingFileAsync(string filePath)
     {
+        // A missing destination needs no backup; an existing one may be replaced only when backed up
         return !File.Exists(filePath) || await backupService.Backup(filePath);
     }
 
@@ -124,8 +130,8 @@ public abstract class W3StringSerializerBase(IBackupService backupService) : IW3
     /// <param name="content">The prepared content, read from its beginning.</param>
     private static async Task WriteContentToFileAsync(string filePath, Stream content)
     {
-        await using var file = File.Create(filePath);
-        await content.CopyToAsync(file);
+        await using var file = File.Create(filePath); // Create truncates the backed-up destination
+        await content.CopyToAsync(file); // Copy the prepared content into the file
     }
 
     /// <summary>
@@ -136,11 +142,12 @@ public abstract class W3StringSerializerBase(IBackupService backupService) : IW3
     /// <exception cref="NotSupportedException">Thrown when the format has no known extension.</exception>
     private static string ExtensionOf(W3StringFileFormat format)
     {
+        // Each supported format maps to the extension its files carry
         return format switch
         {
-            W3StringFileFormat.Csv => ".csv",
-            W3StringFileFormat.Excel => ".xlsx",
-            W3StringFileFormat.W3Strings => ".w3strings",
+            W3StringFileFormat.Csv => ".csv", // CSV text files
+            W3StringFileFormat.Excel => ".xlsx", // Excel workbooks
+            W3StringFileFormat.W3Strings => ".w3strings", // W3Strings containers
             _ => throw new NotSupportedException($"File format not supported: {format}")
         };
     }
@@ -152,14 +159,14 @@ public abstract class W3StringSerializerBase(IBackupService backupService) : IW3
     /// <returns>The hash in lowercase hexadecimal.</returns>
     private static async Task<string> ComputeHash(Stream stream)
     {
-        stream.Position = 0;
+        stream.Position = 0; // Hash the whole content from its beginning
         try
         {
-            return Convert.ToHexString(await SHA256.HashDataAsync(stream)).ToLowerInvariant();
+            return Convert.ToHexString(await SHA256.HashDataAsync(stream)).ToLowerInvariant(); // Lowercase hexadecimal hash
         }
         finally
         {
-            stream.Position = 0;
+            stream.Position = 0; // Rewind so the caller can still read the content
         }
     }
 
@@ -172,8 +179,8 @@ public abstract class W3StringSerializerBase(IBackupService backupService) : IW3
     {
         return Task.Run(async () =>
         {
-            await using var stream = File.OpenRead(filePath);
-            return await ComputeHash(stream);
+            await using var stream = File.OpenRead(filePath); // Open the file for reading only
+            return await ComputeHash(stream); // Hash it with the shared stream routine
         });
     }
 }

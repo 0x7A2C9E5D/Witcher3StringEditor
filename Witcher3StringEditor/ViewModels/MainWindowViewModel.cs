@@ -39,13 +39,13 @@ internal partial class MainWindowViewModel : ObservableObject, IDropTarget
     /// <summary>
     ///     Initializes a new instance of the MainWindowViewModel class
     /// </summary>
-    /// <param name="dialogService"></param>
-    /// <param name="shellOpenService"></param>
-    /// <param name="recentFilesService"></param>
-    /// <param name="settingsManagerService"></param>
-    /// <param name="serviceProvider"></param>
-    /// <param name="translatorProviderService"></param>
-    /// <param name="iw3StringSerializer"></param>
+    /// <param name="dialogService">The dialog service used to show dialogs</param>
+    /// <param name="shellOpenService">The service that opens folders and links with the shell</param>
+    /// <param name="recentFilesService">The service that tracks the recently opened files</param>
+    /// <param name="settingsManagerService">The service that manages the application settings</param>
+    /// <param name="serviceProvider">The service provider used to resolve dialog view models and services</param>
+    /// <param name="translatorProviderService">The service that provides the available translators</param>
+    /// <param name="iw3StringSerializer">The serializer that reads and writes The Witcher 3 string files</param>
     public MainWindowViewModel(
         IDialogService dialogService,
         IShellOpenService shellOpenService,
@@ -81,7 +81,8 @@ internal partial class MainWindowViewModel : ObservableObject, IDropTarget
     public partial ObservableCollection<W3StringItem>? W3StringItems { get; set; }
 
     /// <summary>
-    ///     Registers a message handler to listen for translator changes and update glossary support status
+    ///     Gets or sets a value indicating whether the selected translator supports glossaries
+    ///     Updated when the translator setting changes
     /// </summary>
     [ObservableProperty]
     public partial bool IsSupportGlossary { get; set; }
@@ -108,7 +109,7 @@ internal partial class MainWindowViewModel : ObservableObject, IDropTarget
     public partial int PageSize { get; private set; }
 
     /// <summary>
-    ///     Gets or sets the application settings
+    ///     Gets the application settings
     /// </summary>
-    private IAppSettings AppSettings => settingsManagerService.AppSettings;
+    private IAppSettings AppSettings => settingsManagerService.AppSettings; // Read the current settings from the settings manager
 }

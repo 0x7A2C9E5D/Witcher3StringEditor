@@ -40,7 +40,7 @@ internal sealed class TranslatorProviderService(IServiceProvider serviceProvider
     /// <summary>
     ///     Gets the display names of all registered translators
     /// </summary>
-    /// <returns></returns>
+    /// <returns>The display names of the registered translators.</returns>
     public IReadOnlyList<string> GetTranslatorNames()
     {
         var translators = serviceProvider.GetServices<ITranslator>().ToArray(); // Resolve all translators
@@ -60,8 +60,8 @@ internal sealed class TranslatorProviderService(IServiceProvider serviceProvider
     /// <summary>
     ///     Resolves the translator instance matching the specified settings name
     /// </summary>
-    /// <param name="name"></param>
-    /// <returns></returns>
+    /// <param name="name">The translator name stored in settings (e.g. "MicrosoftTranslator").</param>
+    /// <returns>The first registered translator whose name contains the specified name.</returns>
     public ITranslator GetTranslator(string name)
     {
         return serviceProvider.GetServices<ITranslator>() // Resolve all translators

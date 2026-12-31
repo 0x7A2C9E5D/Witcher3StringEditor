@@ -144,6 +144,7 @@ internal class SettingsManagerService : ISettingsManagerService
     /// <param name="appSettings">The application settings instance</param>
     private static void ApplyTranslatorChange(IAppSettings appSettings)
     {
+        // Log the change and notify listeners through the messenger
         Log.Information("Translator changed to {Translator}", appSettings.Translator);
         _ = WeakReferenceMessenger.Default.Send(new ValueChangedMessage<string>(appSettings.Translator),
             MessageTokens.TranslatorChanged); // Send message

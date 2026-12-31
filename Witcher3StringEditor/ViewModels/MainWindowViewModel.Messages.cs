@@ -62,6 +62,7 @@ internal partial class MainWindowViewModel
     /// </summary>
     private void RegisterSearchMessageHandlers()
     {
+        // Take over the paged source recomputed by the search and paging logic
         WeakReferenceMessenger.Default.Register<MainWindowViewModel, List<W3StringItem>, string>(
             this,
             MessageTokens.DataGridPagedSourceChanged,
@@ -73,6 +74,7 @@ internal partial class MainWindowViewModel
     /// </summary>
     private void RegisterGlossarySupportMessageHandler()
     {
+        // Only the Microsoft translator provides glossary support
         WeakReferenceMessenger.Default.Register<MainWindowViewModel, ValueChangedMessage<string>, string>(
             this,
             MessageTokens.TranslatorChanged,

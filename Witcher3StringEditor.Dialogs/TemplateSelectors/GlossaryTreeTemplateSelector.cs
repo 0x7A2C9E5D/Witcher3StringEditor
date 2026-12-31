@@ -23,13 +23,14 @@ public class GlossaryTreeTemplateSelector : DataTemplateSelector
     /// <summary>
     ///     Selects the appropriate data template based on the type of the item
     /// </summary>
-    /// <param name="item"></param>
-    /// <param name="container"></param>
+    /// <param name="item">The data object for which to select the template</param>
+    /// <param name="container">The data-bound object (not used in this implementation)</param>
     /// <returns>
     ///     The DataTemplate to use for the item, or null if no appropriate template is found
     /// </returns>
     public override DataTemplate? SelectTemplate(object? item, DependencyObject container)
     {
+        // Glossary groups and individual glossary items use their own templates
         return item switch
         {
             GlossaryGroup => GlossaryGroupTemplate,

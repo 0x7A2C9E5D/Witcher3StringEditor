@@ -18,6 +18,7 @@ public class SfDataGridSizeChangedBehavior : Behavior<SfDataGrid>
     /// </summary>
     protected override void OnAttached()
     {
+        // Reset cached row metrics whenever the grid is resized.
         AssociatedObject.SizeChanged += AssociatedObject_SizeChanged;
     }
 
@@ -27,6 +28,7 @@ public class SfDataGridSizeChangedBehavior : Behavior<SfDataGrid>
     /// </summary>
     protected override void OnDetaching()
     {
+        // Unsubscribe from the resize event when the behavior is removed.
         AssociatedObject.SizeChanged -= AssociatedObject_SizeChanged;
     }
 
@@ -39,6 +41,7 @@ public class SfDataGridSizeChangedBehavior : Behavior<SfDataGrid>
     /// <param name="e">SizeChanged event arguments containing information about the size change</param>
     private void AssociatedObject_SizeChanged(object sender, SizeChangedEventArgs e)
     {
+        // Drop cached row heights and force the visual container to re-measure.
         AssociatedObject.GetVisualContainer().RowHeightManager.Reset();
         AssociatedObject.GetVisualContainer().InvalidateMeasureInfo();
     }

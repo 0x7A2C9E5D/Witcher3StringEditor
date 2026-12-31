@@ -20,8 +20,8 @@ internal interface IAppDiagnosticsService
 /// <summary>
 ///     Provides application diagnostics functionality
 /// </summary>
-/// <param name="appSettings"></param>
-/// <param name="cultureResolver"></param>
+/// <param name="appSettings">The application settings providing the selected language.</param>
+/// <param name="cultureResolver">The resolver providing the supported cultures.</param>
 internal class AppDiagnosticsService(
     IAppSettings appSettings,
     ICultureResolver cultureResolver)
@@ -32,6 +32,7 @@ internal class AppDiagnosticsService(
     /// </summary>
     public void LogStartupInfo()
     {
+        // Log application, environment and localization details in turn
         LogApplicationInfo();
         LogEnvironmentInfo();
         LogLocalizationInfo();
@@ -42,6 +43,7 @@ internal class AppDiagnosticsService(
     /// </summary>
     private static void LogApplicationInfo()
     {
+        // Record the application version and whether this is a debug build
         Log.Information("Application started");
         Log.Information("Application Version: {Version}", ThisAssembly.AssemblyFileVersion);
         Log.Information("Is Debug: {IsDebug}", DebugHelper.IsDebug);
@@ -52,6 +54,7 @@ internal class AppDiagnosticsService(
     /// </summary>
     private static void LogEnvironmentInfo()
     {
+        // Record the operating system, runtime, working directory and AppData location
         Log.Information("OS Version: {Version}",
             $"{RuntimeInformation.OSDescription} ({RuntimeInformation.OSArchitecture})");
         Log.Information(".Net Runtime: {Runtime}", RuntimeInformation.FrameworkDescription);
@@ -64,6 +67,7 @@ internal class AppDiagnosticsService(
     /// </summary>
     private void LogLocalizationInfo()
     {
+        // Record the installed language packs and the currently selected language
         var supportedCultures = cultureResolver.SupportedCultures;
         Log.Information("Installed W3Language Packs: {Languages}",
             string.Join(", ", supportedCultures.Select(x => x.Name)));

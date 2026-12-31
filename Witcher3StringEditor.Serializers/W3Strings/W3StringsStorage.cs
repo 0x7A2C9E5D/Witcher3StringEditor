@@ -64,12 +64,13 @@ internal sealed class W3StringsStorage
     /// </summary>
     private W3StringsStorage()
     {
+        // Both places that build a storage model use an object initializer for its properties
     }
 
     /// <summary>
     ///     The magic bytes of the container: "RTSW".
     /// </summary>
-    private static ReadOnlySpan<byte> MagicBytes => "RTSW"u8;
+    private static ReadOnlySpan<byte> MagicBytes => "RTSW"u8; // The magic every container starts with
 
     /// <summary>
     ///     The strings of the container, in the order the container holds them.
@@ -111,7 +112,7 @@ internal sealed class W3StringsStorage
     ///     The number of bytes one unit takes in the version the texts are stored in: one for UTF-8, two for
     ///     UTF-16LE.
     /// </summary>
-    private int Unit => OffsetUnitSize(Version);
+    private int Unit => OffsetUnitSize(Version); // One byte per unit for UTF-8, two for UTF-16LE
 
     /// <summary>
     ///     The size the string buffer is stored with, in units.
@@ -125,7 +126,7 @@ internal sealed class W3StringsStorage
     /// <summary>
     ///     The offset the string buffer starts at, in bytes.
     /// </summary>
-    public long BufferOffset => bufferStart ?? Preamble.Length;
+    public long BufferOffset => bufferStart ?? Preamble.Length; // A read container records it, a laid-out one follows its preamble
 
     /// <summary>
     ///     The bytes a container holds before its string buffer: the head, the two blocks of entries and the
@@ -134,12 +135,12 @@ internal sealed class W3StringsStorage
     /// <remarks>
     ///     The texts themselves are not part of them, so a container is never held whole in memory.
     /// </remarks>
-    public byte[] Preamble => field ??= BuildPreamble();
+    public byte[] Preamble => field ??= BuildPreamble(); // Built once and kept for the lifetime of the model
 
     /// <summary>
     ///     The two bytes of the tail half of the language key, which close a container.
     /// </summary>
-    public byte[] Tail => [(byte)Key, (byte)(Key >> 8)];
+    public byte[] Tail => [(byte)Key, (byte)(Key >> 8)]; // The low two bytes of the language key
 
     /// <summary>
     ///     Gets the magic a container of the given language key obfuscates its ids and texts with.
@@ -155,8 +156,9 @@ internal sealed class W3StringsStorage
     public static uint MagicOf(uint key)
     {
         var language = W3Language.FromKey(key);
-        if (language is not null) return language.Magic;
-        if (key == 0) return 0;
+        if (language is not null) return language.Magic; // A known language owns its magic
+        if (key == 0) return 0; // Key 0 means no language, so the container is stored in clear text
+        // Any other unknown key means the texts were obfuscated with a magic this build does not know
         throw new W3StringsException(
             $"unknown language key 0x{key:X8}, so the stored texts cannot be decoded " +
             "(the language is not supported by this build)");
@@ -169,7 +171,7 @@ internal sealed class W3StringsStorage
     /// <returns>The size of the offset unit in bytes.</returns>
     private static int OffsetUnitSize(uint version)
     {
-        return version >= FirstUtf8Version ? 1 : 2;
+        return version >= FirstUtf8Version ? 1 : 2; // UTF-8 counts bytes, UTF-16LE counts characters
     }
 
     /// <summary>
@@ -183,7 +185,7 @@ internal sealed class W3StringsStorage
     /// </remarks>
     private static uint WrittenVersion(uint version)
     {
-        return version >= FirstUtf8Version ? version : Utf16LeVersion;
+        return version >= FirstUtf8Version ? version : Utf16LeVersion; // The older generation always becomes 162
     }
 
     /// <summary>
@@ -300,7 +302,7 @@ internal sealed class W3StringsStorage
     /// <returns>The offset the stored bytes of its text start at, in bytes.</returns>
     public long ByteOffsetOf(W3StringEntry entry)
     {
-        return BufferOffset + entry.Offset * Unit;
+        return BufferOffset + entry.Offset * Unit; // The offset is counted in units from the buffer start
     }
 
     /// <summary>
@@ -310,7 +312,7 @@ internal sealed class W3StringsStorage
     /// <returns>The size of the stored bytes of its text, in bytes.</returns>
     public int ByteLengthOf(W3StringEntry entry)
     {
-        return checked((int)(entry.Length * (uint)Unit));
+        return checked((int)(entry.Length * (uint)Unit)); // The length is counted in units, scaled to bytes
     }
 
     /// <summary>
@@ -327,6 +329,7 @@ internal sealed class W3StringsStorage
     /// </remarks>
     public string TextOf(W3StringEntry entry, byte[] stored)
     {
+        // The stored bytes are decoded on a copy with the container magic
         return StoredText.FromBytes(stored, (int)entry.Length, Unit).Decode(Magic, Unit);
     }
 
@@ -337,7 +340,7 @@ internal sealed class W3StringsStorage
     /// <returns>The id the string is stored under.</returns>
     public uint IdOf(W3StringEntry entry)
     {
-        return entry.Id ^ Magic;
+        return entry.Id ^ Magic; // The stored id is obfuscated by exclusive-or with the magic
     }
 
     /// <summary>
@@ -347,7 +350,7 @@ internal sealed class W3StringsStorage
     /// <returns>The id the key resolves to.</returns>
     public uint IdOf(W3KeyEntry key)
     {
-        return key.Id ^ Magic;
+        return key.Id ^ Magic; // The stored id is obfuscated by exclusive-or with the magic
     }
 
     /// <summary>
@@ -435,11 +438,12 @@ internal sealed class W3StringsStorage
     private static List<T> ReadBlock<T>(BinaryReader reader, int entrySize, long key2Offset, string name,
         Func<BinaryReader, T> readEntry)
     {
+        // The count is checked against the file before any entry is read
         var count = CheckBlockFits(reader.BaseStream.Position, SectionCount.Read(reader.BaseStream).Value,
             entrySize, key2Offset, name);
 
         var entries = new List<T>(count);
-        for (var i = 0; i < count; i++) entries.Add(readEntry(reader));
+        for (var i = 0; i < count; i++) entries.Add(readEntry(reader)); // Read each entry in the order it is stored
         return entries;
     }
 
@@ -489,8 +493,9 @@ internal sealed class W3StringsStorage
     /// </remarks>
     private static uint OlderGeneration(uint version)
     {
-        if (version == Utf16LeVersion) return version;
+        if (version == Utf16LeVersion) return version; // The single version of the older generation
 
+        // Another version of the older generation is read as 162, with a warning
         Log.Warning(
             "The container declares version {Declared}, which is read as version {Stored}: the older " +
             "generation of the game has one layout",
@@ -599,6 +604,6 @@ internal sealed class W3StringsStorage
     /// <param name="value">The value to write as a count.</param>
     private static void WriteCount(BinaryWriter writer, uint value)
     {
-        writer.Write(SectionCount.Of(value).Bytes);
+        writer.Write(SectionCount.Of(value).Bytes); // The count is stored in the bit6 framing
     }
 }

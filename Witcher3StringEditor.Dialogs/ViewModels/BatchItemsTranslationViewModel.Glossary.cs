@@ -46,11 +46,13 @@ public sealed partial class BatchItemsTranslationViewModel
     {
         try
         {
+            // Only a change of the source or target language affects which glossaries apply
             if (e.PropertyName is nameof(FormLanguage) or nameof(ToLanguage))
                 await UpdateGlossaryAvailabilityAsync();
         }
         catch (Exception ex)
         {
+            // Property change handlers cannot propagate exceptions, so failures are only logged
             Log.Error(ex, "Failed to update the glossary availability on translation property change");
         }
     }
@@ -123,6 +125,7 @@ public sealed partial class BatchItemsTranslationViewModel
     /// </summary>
     private void ResetGlossaries()
     {
+        // Start the list over with only the "none" entry selected
         Glossaries.Clear();
         Glossaries.Add(NoneGlossary);
         SelectedGlossary = NoneGlossary;
@@ -133,6 +136,7 @@ public sealed partial class BatchItemsTranslationViewModel
     /// </summary>
     private void AddMatchingGlossaries(GlossaryInfo[] matchingGlossaries)
     {
+        // Append every glossary that matches the current target language
         matchingGlossaries.ForEach(x => Glossaries.Add(x));
     }
 }

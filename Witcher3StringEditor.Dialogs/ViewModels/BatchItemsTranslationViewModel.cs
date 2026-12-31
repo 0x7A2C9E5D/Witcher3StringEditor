@@ -29,6 +29,7 @@ public sealed partial class BatchItemsTranslationViewModel : TranslationViewMode
         IDialogService dialogService) : base(appSettings, translator,
         w3StringItems, dialogService)
     {
+        // Keep the glossary capable translator (if any) and observe language changes for glossary availability
         glossaryTranslator = translator as IGlossaryTranslator;
         PropertyChanged += OnTranslationPropertyChanged;
         StartIndex = startIndex; // Set start index
@@ -98,6 +99,7 @@ public sealed partial class BatchItemsTranslationViewModel : TranslationViewMode
     private protected override void OnTranslationStateChanged(TranslationActivityState previous,
         TranslationActivityState current)
     {
+        // Start and Cancel are available exactly when the opposite busy state applies
         StartCommand.NotifyCanExecuteChanged();
         CancelCommand.NotifyCanExecuteChanged();
     }
@@ -108,6 +110,7 @@ public sealed partial class BatchItemsTranslationViewModel : TranslationViewMode
     /// <returns>A task that represents the asynchronous dispose operation</returns>
     public override async ValueTask DisposeAsync()
     {
+        // Stop listening for property changes and let the base class cancel and release resources
         PropertyChanged -= OnTranslationPropertyChanged;
         await base.DisposeAsync();
         glossaryTranslator?.ClearGlossary(); // Do not carry the selected glossary into another view model

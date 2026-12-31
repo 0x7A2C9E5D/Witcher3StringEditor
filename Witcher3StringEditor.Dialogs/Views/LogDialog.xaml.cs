@@ -12,6 +12,6 @@ public partial class LogDialog
     /// </summary>
     public LogDialog()
     {
-        InitializeComponent();
+        InitializeComponent(); // Initialize the UI components defined in the XAML file
     }
 }

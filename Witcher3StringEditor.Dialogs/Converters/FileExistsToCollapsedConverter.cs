@@ -26,8 +26,9 @@ public class FileExistsToCollapsedConverter : IValueConverter
     /// </returns>
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
+        // Hide the element when there is no path to validate or the file exists on disk
         if (value is not string path || File.Exists(path)) return Visibility.Collapsed;
-        return Visibility.Visible;
+        return Visibility.Visible; // Show the element when the path does not exist (invalid path indicator)
     }
 
     /// <summary>
@@ -41,6 +42,7 @@ public class FileExistsToCollapsedConverter : IValueConverter
     /// <exception cref="NotImplementedException">This method is not implemented</exception>
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
+        // Reverse conversion is not supported because visibility cannot be turned back into a file path
         throw new NotImplementedException();
     }
 }

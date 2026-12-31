@@ -87,14 +87,15 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     public bool IsBusy => activityStateMachine.Current.IsBusy();
 
     /// <summary>
-    ///     Gets a value indicating whether the translation operation is busy
+    ///     Disposes the view model asynchronously, cancelling and releasing any still running translation
     /// </summary>
     /// <returns>A ValueTask representing the asynchronous dispose operation</returns>
     public virtual async ValueTask DisposeAsync()
     {
-        GC.SuppressFinalize(this);
+        GC.SuppressFinalize(this); // No finalizer is needed for this type
         if (CancellationTokenSource is not null)
         {
+            // Cancel a still running translation before releasing the token source
             if (!CancellationTokenSource.IsCancellationRequested)
                 await CancellationTokenSource.CancelAsync();
             CancellationTokenSource.Dispose();
@@ -106,7 +107,7 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     /// </summary>
     protected void BeginTranslation()
     {
-        activityStateMachine.Begin();
+        activityStateMachine.Begin(); // Delegate the transition to the activity state machine
     }
 
     /// <summary>
@@ -115,7 +116,7 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     /// <param name="hasFailures">True when at least one item failed</param>
     protected void CompleteTranslation(bool hasFailures)
     {
-        activityStateMachine.Complete(hasFailures);
+        activityStateMachine.Complete(hasFailures); // Delegates the transition, including the failure outcome
     }
 
     /// <summary>
@@ -123,7 +124,7 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     /// </summary>
     protected void RequestTranslationCancellation()
     {
-        activityStateMachine.RequestCancel();
+        activityStateMachine.RequestCancel(); // Delegate the transition to the activity state machine
     }
 
     /// <summary>
@@ -131,7 +132,7 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     /// </summary>
     protected void CancelTranslation()
     {
-        activityStateMachine.Cancel();
+        activityStateMachine.Cancel(); // Delegate the transition to the activity state machine
     }
 
     /// <summary>
@@ -139,7 +140,7 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     /// </summary>
     protected void FailTranslation()
     {
-        activityStateMachine.Fail();
+        activityStateMachine.Fail(); // Delegate the transition to the activity state machine
     }
 
     /// <summary>
@@ -147,7 +148,7 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     /// </summary>
     protected void ResetTranslationActivity()
     {
-        activityStateMachine.Reset();
+        activityStateMachine.Reset(); // Delegate the transition to the activity state machine
     }
 
     /// <summary>
@@ -160,8 +161,9 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     private protected static async Task<bool> WaitWithCancellationAsync<TResult>(
         Task<TResult> operation, CancellationToken cancellationToken)
     {
+        // Whichever task finishes first wins: the operation itself or the infinitely delayed cancellation task
         var completedTask = await Task.WhenAny(operation, Task.Delay(Timeout.Infinite, cancellationToken));
-        return completedTask == operation;
+        return completedTask == operation; // True only when the operation finished before cancellation
     }
 
     /// <summary>
@@ -172,6 +174,7 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     private protected virtual void OnTranslationStateChanged(TranslationActivityState previous,
         TranslationActivityState current)
     {
+        // Nothing to do in the base class; derived view models override this to react to state changes
     }
 
     /// <summary>
@@ -179,9 +182,10 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     /// </summary>
     private void OnActivityStateChanged(TranslationActivityState previous, TranslationActivityState current)
     {
+        // Only notify when the busy flag actually flipped
         if (previous.IsBusy() != current.IsBusy())
             OnPropertyChanged(nameof(IsBusy)); // Keep the IsBusy binding in the translation template in sync
-        OnTranslationStateChanged(previous, current);
+        OnTranslationStateChanged(previous, current); // Let the derived view model react to the transition
     }
 
     /// <summary>
@@ -190,6 +194,7 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     /// <param name="value">The new source language value</param>
     partial void OnFormLanguageChanged(ILanguage value)
     {
+        // Record the new source language for diagnostics
         Log.Debug("The source language has been changed to: {Name}", value.Name);
     }
 
@@ -199,6 +204,7 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     /// <param name="value">The new target language value</param>
     partial void OnToLanguageChanged(ILanguage value)
     {
+        // Record the new target language for diagnostics
         Log.Debug("The target language has been changed to: {Name}", value.Name);
     }
 
@@ -214,6 +220,7 @@ public abstract partial class TranslationViewModelBase : ObservableObject, IAsyn
     /// </remarks>
     private static IEnumerable<ILanguage> GetSupportedLanguages(ITranslator translator)
     {
+        // The translator decides which languages it accepts, so only those are offered in the UI
         return Language.LanguageDictionary.Values.Where(translator.IsLanguageSupported);
     }
 

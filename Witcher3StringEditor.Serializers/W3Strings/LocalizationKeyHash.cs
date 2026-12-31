@@ -13,7 +13,7 @@ internal sealed class LocalizationKeyHash
     /// <param name="hash">The hash the key resolves to.</param>
     private LocalizationKeyHash(uint hash)
     {
-        Hash = hash;
+        Hash = hash; // The hash is immutable once computed
     }
 
     /// <summary>
@@ -31,13 +31,14 @@ internal sealed class LocalizationKeyHash
     public static LocalizationKeyHash Of(string key)
     {
         ArgumentNullException.ThrowIfNull(key);
-        var lower = key.ToLowerInvariant();
-        var utf16 = Encoding.Unicode.GetBytes(lower);
+        var lower = key.ToLowerInvariant(); // The hash is computed over the lowercase name
+        var utf16 = Encoding.Unicode.GetBytes(lower); // The UTF-16LE bytes of the name
         uint hash = 0;
         for (var i = 0; i < utf16.Length; i += 2)
         {
+            // Reassemble one UTF-16 code unit from its two little-endian bytes
             var unit = (uint)(utf16[i] | (utf16[i + 1] << 8));
-            hash = unchecked(hash * 31 + unit);
+            hash = unchecked(hash * 31 + unit); // Multiply by 31 and add the code unit
         }
 
         return new LocalizationKeyHash(hash);

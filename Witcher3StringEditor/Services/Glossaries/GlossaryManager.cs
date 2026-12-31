@@ -44,6 +44,7 @@ internal class GlossaryManager : IGlossaryManager
     /// <returns>A task that completes when the glossaries are loaded.</returns>
     public Task InitializeAsync()
     {
+        // Trigger the lazy loading of the glossary directory on first use
         return initialization.Value;
     }
 
@@ -54,6 +55,7 @@ internal class GlossaryManager : IGlossaryManager
     /// <returns>The imported glossary.</returns>
     public async Task<GlossaryInfo?> Import(string filePath)
     {
+        // Copy the file into the glossary directory and add it to the collection
         return await CopyAndRegisterGlossary(filePath);
     }
 
@@ -64,6 +66,7 @@ internal class GlossaryManager : IGlossaryManager
     /// <returns><c>true</c> when importing would overwrite an existing glossary.</returns>
     public bool ContainsDuplicate(string filePath)
     {
+        // A duplicate exists when another glossary uses the same file name
         return FindDuplicates(filePath).Count != 0;
     }
 
@@ -116,10 +119,11 @@ internal class GlossaryManager : IGlossaryManager
     /// <summary>
     ///     Find glossaries registered under the same file name
     /// </summary>
-    /// <param name="filePath"></param>
-    /// <returns></returns>
+    /// <param name="filePath">The path whose file name is compared against the registered glossaries.</param>
+    /// <returns>The registered glossaries that share the same file name.</returns>
     private List<GlossaryInfo> FindDuplicates(string filePath)
     {
+        // Compare file names case-insensitively, ignoring their directories
         var fileName = Path.GetFileName(filePath);
         return
         [
@@ -131,9 +135,10 @@ internal class GlossaryManager : IGlossaryManager
     /// <summary>
     ///     Removes glossaries registered under the same file name, so that importing overwrites them
     /// </summary>
-    /// <param name="filePath"></param>
+    /// <param name="filePath">The path whose file name identifies the glossaries to remove.</param>
     private void RemoveDuplicates(string filePath)
     {
+        // Drop existing records with the same file name so the new import replaces them
         FindDuplicates(filePath).ForEach(x => glossaries.Remove(x));
     }
 
@@ -172,6 +177,7 @@ internal class GlossaryManager : IGlossaryManager
     /// <returns><c>true</c> when both paths resolve to the same file.</returns>
     private static bool IsSamePath(string left, string right)
     {
+        // Resolve both paths to full paths and compare them case-insensitively
         return string.Equals(Path.GetFullPath(left), Path.GetFullPath(right),
             StringComparison.OrdinalIgnoreCase);
     }

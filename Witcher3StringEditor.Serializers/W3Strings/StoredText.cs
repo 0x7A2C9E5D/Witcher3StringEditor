@@ -7,8 +7,8 @@ namespace Witcher3StringEditor.Serializers.W3Strings;
 ///     those bytes take.
 /// </summary>
 /// <remarks>
-///     Writing runs <c>text --From--> stored text --Bytes--> container</c>, reading runs
-///     <c>stored bytes --FromBytes--> stored text --Decode--> text</c>. The text is encoded as UTF-8 or
+///     Writing runs <c>text -From-&gt; stored text -Bytes-&gt; container</c>, reading runs
+///     <c>stored bytes -FromBytes-&gt; stored text -Decode-&gt; text</c>. The text is encoded as UTF-8 or
 ///     UTF-16LE (one or two bytes per character) and then obfuscated with a key rotated one bit per
 ///     character. The key follows from the character count, so <see cref="Length" /> is kept with the
 ///     bytes.
@@ -32,8 +32,8 @@ internal sealed class StoredText
     /// <param name="length">The length of the text, in characters.</param>
     private StoredText(byte[] bytes, int length)
     {
-        Bytes = bytes;
-        Length = length;
+        Bytes = bytes; // The bytes the text is stored as, already obfuscated
+        Length = length; // The number of characters the bytes hold
     }
 
     /// <summary>
@@ -64,9 +64,9 @@ internal sealed class StoredText
     /// <exception cref="ArgumentOutOfRangeException">Thrown when the unit is neither one nor two.</exception>
     public static StoredText From(string text, uint magic, int unit)
     {
-        var bytes = EncodeToBytes(text, unit);
-        var length = bytes.Length / unit;
-        return new StoredText(Obfuscate(bytes, length, magic, unit), length);
+        var bytes = EncodeToBytes(text, unit); // The bytes of the text, not yet obfuscated
+        var length = bytes.Length / unit; // The number of characters those bytes hold
+        return new StoredText(Obfuscate(bytes, length, magic, unit), length); // Obfuscate them with the container magic
     }
 
     /// <summary>
@@ -86,8 +86,8 @@ internal sealed class StoredText
     /// </remarks>
     public static StoredText FromBytes(byte[] stored, int length, int unit)
     {
-        CheckLength(stored.Length, length, unit);
-        return new StoredText(stored, length);
+        CheckLength(stored.Length, length, unit); // The bytes must hold exactly the characters the length says
+        return new StoredText(stored, length); // The bytes are kept as they were read
     }
 
     /// <summary>
@@ -106,6 +106,7 @@ internal sealed class StoredText
     /// </remarks>
     public string Decode(uint magic, int unit)
     {
+        // Deobfuscate a copy so the stored bytes stay usable for another decode
         return DecodeFromBytes(Deobfuscate([.. Bytes], Length, magic, unit), Length, unit);
     }
 
@@ -123,7 +124,8 @@ internal sealed class StoredText
     /// </remarks>
     public static int EncodedLength(string text, int unit)
     {
-        CheckUnit(unit);
+        CheckUnit(unit); // Only the two unit sizes of the format are allowed
+        // Measure the encoded size in bytes, then count the characters those bytes hold
         var bytes = unit == Utf16UnitSize ? Encoding.Unicode.GetByteCount(text) : Encoding.UTF8.GetByteCount(text);
         return bytes / unit;
     }
@@ -142,8 +144,8 @@ internal sealed class StoredText
     /// </exception>
     private static Span<byte> Deobfuscate(Span<byte> stored, int length, uint magic, int unit)
     {
-        CheckLength(stored.Length, length, unit);
-        return ObfuscateCharacters(stored, length, unit, FirstKey(magic));
+        CheckLength(stored.Length, length, unit); // The buffer must match the length the container declares
+        return ObfuscateCharacters(stored, length, unit, FirstKey(magic)); // The same rotation obfuscates and deobfuscates
     }
 
     /// <summary>
@@ -164,8 +166,8 @@ internal sealed class StoredText
     /// </remarks>
     private static byte[] Obfuscate(byte[] bytes, int length, uint magic, int unit)
     {
-        CheckLength(bytes.Length, length, unit);
-        ObfuscateCharacters(bytes, length, unit, FirstKey(magic));
+        CheckLength(bytes.Length, length, unit); // The buffer must match the length the container declares
+        ObfuscateCharacters(bytes, length, unit, FirstKey(magic)); // The bytes are obfuscated in place
         return bytes;
     }
 
@@ -178,7 +180,8 @@ internal sealed class StoredText
     /// <exception cref="ArgumentOutOfRangeException">Thrown when the unit is neither one nor two.</exception>
     private static byte[] EncodeToBytes(string text, int unit)
     {
-        CheckUnit(unit);
+        CheckUnit(unit); // Only the two unit sizes of the format are allowed
+        // UTF-16LE takes two bytes per character, the UTF-8 generation takes one
         return unit == Utf16UnitSize ? Encoding.Unicode.GetBytes(text) : Encoding.UTF8.GetBytes(text);
     }
 
@@ -195,7 +198,8 @@ internal sealed class StoredText
     /// </exception>
     private static string DecodeFromBytes(ReadOnlySpan<byte> bytes, int length, int unit)
     {
-        CheckLength(bytes.Length, length, unit);
+        CheckLength(bytes.Length, length, unit); // The buffer must match the length the container declares
+        // Decode with the encoding the unit size stands for
         return unit == Utf16UnitSize
             ? Encoding.Unicode.GetString(bytes)
             : Encoding.UTF8.GetString(bytes);
@@ -212,7 +216,7 @@ internal sealed class StoredText
     /// </remarks>
     private static ushort FirstKey(uint magic)
     {
-        return (ushort)((magic >> 8) & 0xFFFF);
+        return (ushort)((magic >> 8) & 0xFFFF); // Bits 8 to 23 of the magic
     }
 
     /// <summary>
@@ -252,7 +256,7 @@ internal sealed class StoredText
     /// <returns>The key of the character after it.</returns>
     private static ushort Rotate(ushort key)
     {
-        return (ushort)(((key << 1) | (key >> 15)) & 0xFFFF);
+        return (ushort)(((key << 1) | (key >> 15)) & 0xFFFF); // Rotate left by one bit within 16 bits
     }
 
     /// <summary>
@@ -262,6 +266,7 @@ internal sealed class StoredText
     /// <exception cref="ArgumentOutOfRangeException">Thrown when the unit is neither one nor two.</exception>
     private static void CheckUnit(int unit)
     {
+        // Only the two unit sizes of the format are allowed
         if (unit is not (Utf8UnitSize or Utf16UnitSize))
             throw new ArgumentOutOfRangeException(nameof(unit), unit,
                 "one character takes either one byte (UTF-8) or two (UTF-16LE)");
@@ -282,7 +287,8 @@ internal sealed class StoredText
     /// </remarks>
     private static void CheckLength(int bytes, int length, int unit)
     {
-        CheckUnit(unit);
+        CheckUnit(unit); // Only the two unit sizes of the format are allowed
+        // A negative length or a buffer that does not hold exactly that many characters is refused
         if (length < 0 || (long)length * unit != bytes)
             throw new ArgumentOutOfRangeException(nameof(length), (long)length,
                 $"a text that long takes {length * (long)unit} byte(s), but the buffer holds {bytes}");

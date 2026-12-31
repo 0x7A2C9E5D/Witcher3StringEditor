@@ -13,16 +13,16 @@ internal partial class MainWindowViewModel
     /// <summary>
     ///     Handles the drag over event
     /// </summary>
-    /// <param name="dropInfo"></param>
+    /// <param name="dropInfo">The drag-and-drop information supplied by the drag drop handler</param>
     public void DragOver(IDropInfo dropInfo)
     {
-        dropInfo.Effects = DragDropEffects.Copy;
+        dropInfo.Effects = DragDropEffects.Copy; // Always accept the dragged data as a copy
     }
 
     /// <summary>
     ///     Handles the drop event
     /// </summary>
-    /// <param name="dropInfo"></param>
+    /// <param name="dropInfo">The drag-and-drop information supplied by the drag drop handler</param>
     public async void Drop(IDropInfo dropInfo)
     {
         try

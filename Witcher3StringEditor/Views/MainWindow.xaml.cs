@@ -144,6 +144,7 @@ public partial class MainWindow
     /// <param name="e">The event arguments</param>
     private void ThemeSwitchBtn_OnClick(object sender, RoutedEventArgs e)
     {
+        // Toggle to the opposite of the theme currently in effect
         ThemeManager.Current.ApplicationTheme =
             ThemeManager.Current.ActualApplicationTheme == ApplicationTheme.Light
                 ? ApplicationTheme.Dark
@@ -153,8 +154,8 @@ public partial class MainWindow
     /// <summary>
     ///     Handles the SortColumnsChanged event of the data grid
     /// </summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
+    /// <param name="sender">The data grid whose sort columns changed</param>
+    /// <param name="e">The event arguments describing the sort column change</param>
     private async void SfDataGrid_OnSortColumnsChanged(object? sender, GridSortColumnsChangedEventArgs e)
     {
         try

@@ -15,6 +15,7 @@ internal class ShellOpenService : IShellOpenService
     /// <param name="path">The path to open in Windows Explorer</param>
     public void Open(string path)
     {
+        // Let the shell open the path with its registered handler and release the process handle
         using var _ = Process.Start(new ProcessStartInfo
         {
             FileName = path,

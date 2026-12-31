@@ -87,6 +87,7 @@ internal sealed class ClusterRuntime(
     {
         try
         {
+            // Give pending mutations a bounded amount of time to reach the replicated state
             await state.FlushAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is TimeoutException or OperationCanceledException)
@@ -94,12 +95,14 @@ internal sealed class ClusterRuntime(
             Log.Warning(ex, "Shared records were not fully replicated before shutdown");
         }
 
+        // Cancel the background loops before stopping the node they depend on
         if (lifetime is { } cancellation) await cancellation.CancelAsync().ConfigureAwait(false);
 
         host.LeaderChanged -= OnLeaderChanged;
         host.SnapshotProduced -= OnSnapshotProduced;
         await host.StopAsync().ConfigureAwait(false);
 
+        // Leave the registry so other instances stop treating this one as live
         registry.Unregister(instanceId);
         lifetime?.Dispose();
         lifetime = null;
@@ -110,6 +113,7 @@ internal sealed class ClusterRuntime(
     /// </summary>
     public void Dispose()
     {
+        // Release the shutdown token source and the replication resources; both fields are cleared afterwards
         lifetime?.Dispose();
         lifetime = null;
         replicator?.Dispose();
@@ -122,6 +126,7 @@ internal sealed class ClusterRuntime(
     /// <param name="command">The record mutation to replicate</param>
     public void Publish(SharedRecordCommand command)
     {
+        // The replicator only exists once Start has run; mutations published before that are dropped
         replicator?.Publish(command);
     }
 
@@ -134,6 +139,7 @@ internal sealed class ClusterRuntime(
     {
         try
         {
+            // Start the node first; the replication and membership loops require a running node
             await StartCoreAsync(coldStart, token).ConfigureAwait(false);
             await Task.WhenAll(
                 replicator!.RunPublishLoopAsync(state.NotifyUpdateCompleted, token),
@@ -161,8 +167,10 @@ internal sealed class ClusterRuntime(
     /// <param name="token">Token that signals runtime shutdown</param>
     private async Task StartCoreAsync(bool coldStart, CancellationToken token)
     {
+        // Start the node on the reserved endpoint, then hand it every record this instance knows
         await host.StartAsync(instanceId, localEndpoint!, coldStart, token).ConfigureAwait(false);
         replicator!.PublishAll(state.CreateCurrentSnapshot());
+        // The started node reports its real listening address, which replaces the reserved one
         registry.Register(instanceId, host.GetLocalAddress());
 
         Log.Information(
@@ -211,6 +219,7 @@ internal sealed class ClusterRuntime(
     {
         try
         {
+            // The coordinator applies the snapshot to its bindable collections on the UI thread
             state.ApplySnapshot(snapshot);
         }
         catch (Exception ex)
@@ -225,10 +234,12 @@ internal sealed class ClusterRuntime(
     /// <returns>A task that represents the asynchronous restart operation</returns>
     private async Task RestartAsStandaloneAsync()
     {
+        // Drop the unreachable cluster and bootstrap a new one on the same endpoint and state directory
         await host.StopAsync().ConfigureAwait(false);
         if (lifetime is not { IsCancellationRequested: false } cancellation) return;
 
         await host.StartAsync(instanceId, localEndpoint!, true, cancellation.Token).ConfigureAwait(false);
+        // Re-publish the local records so the restarted node does not start empty
         replicator?.PublishAll(state.CreateCurrentSnapshot());
         registry.Register(instanceId, host.GetLocalAddress());
     }
@@ -239,6 +250,7 @@ internal sealed class ClusterRuntime(
     /// <returns>The reserved loopback endpoint</returns>
     private static IPEndPoint ReserveLoopbackEndpoint()
     {
+        // Binding port 0 lets the OS pick a free port; the listener is closed again before returning it
         using var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
         var port = ((IPEndPoint)listener.LocalEndpoint).Port;

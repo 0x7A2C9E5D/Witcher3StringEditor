@@ -23,6 +23,7 @@ public sealed class CustomTitleBarBehavior : Behavior<Window>
     /// </summary>
     protected override void OnAttached()
     {
+        // Subscribe to window events that affect the title bar padding.
         AssociatedObject.Loaded += AssociatedObject_Loaded;
         AssociatedObject.SizeChanged += AssociatedObject_SizeChanged;
     }
@@ -33,6 +34,7 @@ public sealed class CustomTitleBarBehavior : Behavior<Window>
     /// </summary>
     protected override void OnDetaching()
     {
+        // Remove the event handlers registered in OnAttached.
         AssociatedObject.Loaded -= AssociatedObject_Loaded;
         AssociatedObject.SizeChanged -= AssociatedObject_SizeChanged;
     }
@@ -44,6 +46,7 @@ public sealed class CustomTitleBarBehavior : Behavior<Window>
     /// <param name="e">The event arguments</param>
     private void AssociatedObject_Loaded(object sender, RoutedEventArgs e)
     {
+        // Apply the initial title bar padding once the window template is ready.
         SetRegionsForCustomTitleBar();
     }
 
@@ -54,6 +57,7 @@ public sealed class CustomTitleBarBehavior : Behavior<Window>
     /// <param name="e">The event arguments containing size change information</param>
     private void AssociatedObject_SizeChanged(object sender, SizeChangedEventArgs e)
     {
+        // Recompute the padding column width after a resize.
         SetRegionsForCustomTitleBar();
     }
 
@@ -63,8 +67,11 @@ public sealed class CustomTitleBarBehavior : Behavior<Window>
     /// </summary>
     private void SetRegionsForCustomTitleBar()
     {
+        // Only adjust the layout when the window actually extends its view into the title bar.
         if (!TitleBar.GetExtendViewIntoTitleBar(AssociatedObject)) return;
+        // The padding column is optional, so bail out when the template does not define it.
         if (AssociatedObject.FindName(RightPaddingColumnName) is not ColumnDefinition paddingColumn) return;
+        // Reserve the width of the system caption buttons on the right side of the title bar.
         paddingColumn.Width = new GridLength(TitleBar.GetSystemOverlayRightInset(AssociatedObject));
     }
 }

@@ -26,18 +26,19 @@ internal sealed class MicrosoftGlossaryTranslator(
     /// <summary>
     ///     Gets the underlying Microsoft translator through the shared <see cref="ITranslator" /> interface
     /// </summary>
-    private ITranslator Translator => microsoftTranslator;
+    private ITranslator Translator => microsoftTranslator; // Expose the concrete translator through the shared interface
 
     /// <summary>
     ///     Gets the display name of the Microsoft translator
     /// </summary>
-    public override string Name => Translator.Name;
+    public override string Name => Translator.Name; // Use the wrapped translator's display name
 
     /// <summary>
     ///     Releases the underlying Microsoft translator
     /// </summary>
     public void Dispose()
     {
+        // Release the resources held by the wrapped Microsoft translator
         microsoftTranslator.Dispose();
     }
 
@@ -51,6 +52,7 @@ internal sealed class MicrosoftGlossaryTranslator(
     public override Task<ITranslationResult> TranslateAsync(
         string text, string toLanguage, string? fromLanguage = null)
     {
+        // Wrap glossary terms in dictionary markup before sending the text to the translator
         return Translator.TranslateAsync(ApplyGlossary(text), toLanguage, fromLanguage);
     }
 
@@ -64,6 +66,7 @@ internal sealed class MicrosoftGlossaryTranslator(
     public override Task<ITranslationResult> TranslateAsync(
         string text, ILanguage toLanguage, ILanguage? fromLanguage = null)
     {
+        // Wrap glossary terms in dictionary markup before sending the text to the translator
         return Translator.TranslateAsync(ApplyGlossary(text), toLanguage, fromLanguage);
     }
 
@@ -77,6 +80,7 @@ internal sealed class MicrosoftGlossaryTranslator(
     public override Task<ITransliterationResult> TransliterateAsync(
         string text, string toLanguage, string? fromLanguage = null)
     {
+        // Transliteration is delegated unchanged because it does not use glossary replacement
         return Translator.TransliterateAsync(text, toLanguage, fromLanguage);
     }
 
@@ -90,6 +94,7 @@ internal sealed class MicrosoftGlossaryTranslator(
     public override Task<ITransliterationResult> TransliterateAsync(
         string text, ILanguage toLanguage, ILanguage? fromLanguage = null)
     {
+        // Transliteration is delegated unchanged because it does not use glossary replacement
         return Translator.TransliterateAsync(text, toLanguage, fromLanguage);
     }
 
@@ -100,6 +105,7 @@ internal sealed class MicrosoftGlossaryTranslator(
     /// <returns>A task that resolves to the detected language</returns>
     public override Task<ILanguage> DetectLanguageAsync(string text)
     {
+        // Delegate language detection to the wrapped Microsoft translator
         return Translator.DetectLanguageAsync(text);
     }
 
@@ -110,6 +116,7 @@ internal sealed class MicrosoftGlossaryTranslator(
     /// <returns>True when the language is supported, false otherwise</returns>
     public override bool IsLanguageSupported(string language)
     {
+        // Delegate the capability check to the wrapped Microsoft translator
         return Translator.IsLanguageSupported(language);
     }
 
@@ -120,6 +127,7 @@ internal sealed class MicrosoftGlossaryTranslator(
     /// <returns>True when the language is supported, false otherwise</returns>
     public override bool IsLanguageSupported(ILanguage language)
     {
+        // Delegate the capability check to the wrapped Microsoft translator
         return Translator.IsLanguageSupported(language);
     }
 
@@ -130,6 +138,7 @@ internal sealed class MicrosoftGlossaryTranslator(
     /// <returns>True when the source language is English, false otherwise</returns>
     protected override bool SupportsGlossary(CultureInfo sourceLanguage)
     {
+        // Dynamic dictionary markup is only supported when the source language is English
         var englishName = CultureInfo.GetCultureInfo("en").Name;
         return sourceLanguage.Name == englishName || sourceLanguage.Parent.Name == englishName;
     }
@@ -140,6 +149,7 @@ internal sealed class MicrosoftGlossaryTranslator(
     /// <returns>A task that completes when the glossaries are ready</returns>
     public override Task InitializeGlossariesAsync()
     {
+        // Delegate glossary loading to the local glossary service
         return glossaryService.InitializeAsync();
     }
 
@@ -150,6 +160,7 @@ internal sealed class MicrosoftGlossaryTranslator(
     /// <returns>The available glossaries</returns>
     public override IEnumerable<GlossaryInfo> FindGlossaries(CultureInfo? targetLanguage)
     {
+        // Delegate glossary lookup to the local glossary service
         return glossaryService.Find(targetLanguage);
     }
 
@@ -172,6 +183,7 @@ internal sealed class MicrosoftGlossaryTranslator(
     /// </summary>
     protected override void OnGlossaryCleared()
     {
+        // Stop applying glossary markup to subsequent translations
         glossaryEnabled = false;
     }
 
@@ -182,6 +194,7 @@ internal sealed class MicrosoftGlossaryTranslator(
     /// <returns>The marked-up text when glossary replacement is active, otherwise the original text</returns>
     private string ApplyGlossary(string text)
     {
+        // Apply dictionary markup only when a glossary is enabled and the replacer is ready
         return glossaryEnabled && dynamicDictionaryReplacer.IsReady
             ? dynamicDictionaryReplacer.Replace(text)
             : text;

@@ -90,6 +90,7 @@ internal sealed class FileAssociationService : IFileAssociationService
     /// <exception cref="InvalidOperationException">Thrown when the current process path is unavailable</exception>
     private static string GetExecutablePath()
     {
+        // The shell command needs the path of the executable that is running now
         return Environment.ProcessPath ??
                throw new InvalidOperationException("The current process path could not be determined.");
     }
@@ -101,6 +102,7 @@ internal sealed class FileAssociationService : IFileAssociationService
     /// <returns>The executable path, or null when the command is empty or malformed</returns>
     private static string? GetExecutablePathFromCommand(string? command)
     {
+        // Registered commands are quoted, so the executable path ends at the closing quote
         if (string.IsNullOrWhiteSpace(command) || !command.StartsWith('"')) return null;
         var endQuote = command.IndexOf('"', 1);
         return endQuote > 1 ? command[1..endQuote] : null;

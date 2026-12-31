@@ -22,10 +22,12 @@ public class LangKeyToStringConverter : IValueConverter
     {
         try
         {
+            // Only string keys can be translated, anything else leaves the binding unset
             return value is not string key ? DependencyProperty.UnsetValue : I18NExtension.Translate(key);
         }
         catch (Exception)
         {
+            // Translation failures are reported as unset value so the UI does not crash
             return DependencyProperty.UnsetValue;
         }
     }
@@ -41,6 +43,7 @@ public class LangKeyToStringConverter : IValueConverter
     /// <exception cref="NotImplementedException">This method is not implemented</exception>
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
+        // Reverse conversion is not supported because the resource key cannot be recovered from its translation
         throw new NotImplementedException();
     }
 }
