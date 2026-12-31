@@ -4,5 +4,6 @@
     <Project Path="Witcher3StringEditor.Locales/Witcher3StringEditor.Locales.csproj"/>
     <Project Path="Witcher3StringEditor.Serializers/Witcher3StringEditor.Serializers.csproj"/>
     <Project Path="Witcher3StringEditor.Shared/Witcher3StringEditor.Shared.csproj"/>
+    <Project Path="Witcher3StringEditor.Translation/Witcher3StringEditor.Translation.csproj"/>
     <Project Path="Witcher3StringEditor/Witcher3StringEditor.csproj"/>
 </Solution>

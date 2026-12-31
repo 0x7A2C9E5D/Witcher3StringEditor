@@ -16,7 +16,7 @@ namespace Witcher3StringEditor.Translators;
 /// <param name="microsoftTranslator">The translator that performs the actual translation</param>
 /// <param name="glossaryService">The service that reads and manages local glossary files</param>
 /// <param name="dynamicDictionaryReplacer">The service that applies Microsoft dynamic dictionary markup</param>
-internal sealed class MicrosoftGlossaryTranslator(
+public sealed class MicrosoftGlossaryTranslator(
     MicrosoftTranslator microsoftTranslator,
     IGlossaryService glossaryService,
     IDynamicDictionaryReplacer dynamicDictionaryReplacer) : GlossaryTranslator, IDisposable
@@ -26,7 +26,8 @@ internal sealed class MicrosoftGlossaryTranslator(
     /// <summary>
     ///     Gets the underlying Microsoft translator through the shared <see cref="ITranslator" /> interface
     /// </summary>
-    private ITranslator Translator => microsoftTranslator; // Expose the concrete translator through the shared interface
+    private ITranslator Translator =>
+        microsoftTranslator; // Expose the concrete translator through the shared interface
 
     /// <summary>
     ///     Gets the display name of the Microsoft translator

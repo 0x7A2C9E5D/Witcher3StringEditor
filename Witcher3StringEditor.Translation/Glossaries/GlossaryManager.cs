@@ -1,16 +1,15 @@
 using System.Globalization;
-using System.IO;
 using Serilog;
 using Witcher3StringEditor.Contracts.Glossaries;
 using Witcher3StringEditor.Locales;
 using Witcher3StringEditor.Shared.Application;
 
-namespace Witcher3StringEditor.Services.Glossaries;
+namespace Witcher3StringEditor.Glossaries;
 
 /// <summary>
 ///     Dictionary manager
 /// </summary>
-internal class GlossaryManager : IGlossaryManager
+public class GlossaryManager : IGlossaryManager
 {
     private readonly ICultureResolver cultureResolver; // Culture resolver
 

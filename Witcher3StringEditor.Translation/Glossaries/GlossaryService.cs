@@ -8,7 +8,7 @@ namespace Witcher3StringEditor.Services;
 /// </summary>
 /// <param name="provider">The provider that parses glossary files.</param>
 /// <param name="glossaryManager">The manager that tracks the imported glossaries.</param>
-internal class GlossaryService(
+public class GlossaryService(
     IGlossaryProvider provider,
     IGlossaryManager glossaryManager)
     : IGlossaryService

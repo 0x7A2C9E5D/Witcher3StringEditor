@@ -25,7 +25,7 @@ using Witcher3StringEditor.Models;
 using Witcher3StringEditor.Serializers;
 using Witcher3StringEditor.Serializers.Abstractions;
 using Witcher3StringEditor.Services;
-using Witcher3StringEditor.Services.Glossaries;
+using Witcher3StringEditor.Glossaries;
 using Witcher3StringEditor.Shared.Application;
 using Witcher3StringEditor.Translators;
 using Witcher3StringEditor.ViewModels;

@@ -1,8 +1,7 @@
 using System.Globalization;
-using System.IO;
 using Witcher3StringEditor.Contracts.Glossaries;
 
-namespace Witcher3StringEditor.Services.Glossaries;
+namespace Witcher3StringEditor.Glossaries;
 
 /// <summary>
 ///     A glossary provider for custom format glossary files
@@ -10,7 +9,7 @@ namespace Witcher3StringEditor.Services.Glossaries;
 ///     Line 1: ;Dictionary Name|SourceLang|TargetLang
 ///     Line 2+: ;Note|... or KEY|VALUE
 /// </summary>
-internal class GlossaryProvider : IGlossaryProvider
+public class GlossaryProvider : IGlossaryProvider
 {
     private const string CommentPrefix = ";"; // Comment prefix
     private const char Separator = '|'; // Separator between key and value

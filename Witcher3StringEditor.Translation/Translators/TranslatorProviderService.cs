@@ -9,7 +9,7 @@ namespace Witcher3StringEditor.Services;
 ///     <see cref="ITranslatorProviderService.GetTranslator" />
 ///     is a fresh instance that the caller must dispose after use
 /// </summary>
-internal interface ITranslatorProviderService
+public interface ITranslatorProviderService
 {
     /// <summary>
     ///     Gets the display names of all registered translators
@@ -35,7 +35,7 @@ internal interface ITranslatorProviderService
 ///     a fresh instance that the caller must dispose after use
 /// </summary>
 /// <param name="serviceProvider">The service provider used to resolve translators</param>
-internal sealed class TranslatorProviderService(IServiceProvider serviceProvider) : ITranslatorProviderService
+public sealed class TranslatorProviderService(IServiceProvider serviceProvider) : ITranslatorProviderService
 {
     /// <summary>
     ///     Gets the display names of all registered translators

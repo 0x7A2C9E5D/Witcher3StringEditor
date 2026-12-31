@@ -13,7 +13,7 @@ namespace Witcher3StringEditor.Translators;
 ///     The base class makes no assumption about how a glossary is stored or applied: a local glossary service,
 ///     a cloud glossary API, or another mechanism may be used by a concrete implementation.
 /// </remarks>
-internal abstract class GlossaryTranslator : IGlossaryTranslator
+public abstract class GlossaryTranslator : IGlossaryTranslator
 {
     /// <summary>
     ///     Gets the display name of the translator

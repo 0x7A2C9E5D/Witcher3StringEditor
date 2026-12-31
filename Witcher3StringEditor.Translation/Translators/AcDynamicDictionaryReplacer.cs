@@ -13,7 +13,7 @@ namespace Witcher3StringEditor.Translators;
 ///     The replacement syntax is specific to Microsoft Translator. This service is an implementation detail of
 ///     glossary support, not the glossary contract itself.
 /// </remarks>
-internal interface IDynamicDictionaryReplacer
+public interface IDynamicDictionaryReplacer
 {
     /// <summary>
     ///     Indicates whether the service is ready to use.
@@ -35,7 +35,7 @@ internal interface IDynamicDictionaryReplacer
 ///     A service that provides dynamic glossary functionality.
 /// </summary>
 /// <param name="provider">The provider that supplies the glossary entries.</param>
-internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynamicDictionaryReplacer
+public class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynamicDictionaryReplacer
 {
     private readonly AhoCorasickDoubleArrayTrie<int> matcher = new(); // Create term cache
 
@@ -76,7 +76,10 @@ internal class AcDynamicDictionaryReplacer(IGlossaryProvider provider) : IDynami
     ///     Replaces all matches in the given text with their corresponding translations from the dynamic glossary.
     /// </summary>
     /// <param name="text">The text in which glossary terms are replaced.</param>
-    /// <returns>The text with each matched term wrapped in dictionary markup, or the original text when nothing can be replaced.</returns>
+    /// <returns>
+    ///     The text with each matched term wrapped in dictionary markup, or the original text when nothing can be
+    ///     replaced.
+    /// </returns>
     public string Replace(string text)
     {
         if (string.IsNullOrWhiteSpace(text) || termTranslations.Count == 0)
