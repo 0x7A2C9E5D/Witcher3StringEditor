@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Witcher3StringEditor.Contracts.Glossaries;
+namespace Witcher3StringEditor.Glossaries;
 
 /// <summary>
 ///     A class that represents a glossary info.

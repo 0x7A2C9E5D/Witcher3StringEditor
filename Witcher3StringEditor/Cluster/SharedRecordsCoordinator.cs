@@ -108,12 +108,14 @@ internal sealed class SharedRecordsCoordinator(
     /// <summary>
     ///     Gets the recent file entries shown in the application.
     /// </summary>
-    public ObservableCollection<IRecentFileEntry> RecentItems => appSettings.RecentItems; // Expose the settings collection directly
+    public ObservableCollection<IRecentFileEntry> RecentItems =>
+        appSettings.RecentItems; // Expose the settings collection directly
 
     /// <summary>
     ///     Gets the backup entries shown in the application.
     /// </summary>
-    public ObservableCollection<IBackupItem> BackupItems => appSettings.BackupItems; // Expose the settings collection directly
+    public ObservableCollection<IBackupItem> BackupItems =>
+        appSettings.BackupItems; // Expose the settings collection directly
 
     /// <summary>
     ///     Registers the publisher that receives local record mutations.

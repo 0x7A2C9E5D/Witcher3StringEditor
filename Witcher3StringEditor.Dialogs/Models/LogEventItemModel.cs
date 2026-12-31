@@ -27,5 +27,6 @@ public record LogEventItemModel(LogEvent LogEvent)
     ///     Gets the rendered message of the log event
     /// </summary>
     [UsedImplicitly]
-    public string Message => LogEvent.RenderMessage(CultureInfo.InvariantCulture); // Message rendered with invariant culture
+    public string Message =>
+        LogEvent.RenderMessage(CultureInfo.InvariantCulture); // Message rendered with invariant culture
 }

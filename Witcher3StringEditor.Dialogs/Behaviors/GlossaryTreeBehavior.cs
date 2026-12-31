@@ -1,7 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Xaml.Behaviors;
-using Witcher3StringEditor.Contracts.Glossaries;
+using Witcher3StringEditor.Glossaries;
 
 namespace Witcher3StringEditor.Dialogs.Behaviors;
 
@@ -32,7 +32,8 @@ internal class GlossaryTreeBehavior : Behavior<TreeView>
     /// </summary>
     protected override void OnAttached()
     {
-        AssociatedObject.SelectedItemChanged += AssociatedObject_SelectedItemChanged; // Track selection changes of the tree view
+        AssociatedObject.SelectedItemChanged +=
+            AssociatedObject_SelectedItemChanged; // Track selection changes of the tree view
     }
 
     /// <summary>

@@ -1,7 +1,7 @@
 using GTranslate.Translators;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Witcher3StringEditor.Services;
+namespace Witcher3StringEditor.Translators;
 
 /// <summary>
 ///     Provides access to the registered translators

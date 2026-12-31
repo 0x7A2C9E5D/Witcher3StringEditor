@@ -2,7 +2,7 @@ using System.Security;
 using System.Text;
 using NReco.Text;
 using Serilog;
-using Witcher3StringEditor.Contracts.Glossaries;
+using Witcher3StringEditor.Glossaries;
 
 namespace Witcher3StringEditor.Translators;
 

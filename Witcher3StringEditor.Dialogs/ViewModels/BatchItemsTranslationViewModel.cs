@@ -2,9 +2,9 @@
 using GTranslate.Translators;
 using HanumanInstitute.MvvmDialogs;
 using Witcher3StringEditor.Contracts.Settings;
-using Witcher3StringEditor.Contracts.Translators;
 using Witcher3StringEditor.Contracts.W3Strings;
 using Witcher3StringEditor.Dialogs.ViewModels.States;
+using Witcher3StringEditor.Translators;
 
 namespace Witcher3StringEditor.Dialogs.ViewModels;
 

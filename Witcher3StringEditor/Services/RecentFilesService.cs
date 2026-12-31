@@ -14,7 +14,8 @@ internal class RecentFilesService(ISharedRecordsCoordinator sharedRecords) : IRe
     /// <summary>
     ///     Gets the collection of recent files.
     /// </summary>
-    public ObservableCollection<IRecentFileEntry> RecentItems => sharedRecords.RecentItems; // The collection is owned by the shared records state
+    public ObservableCollection<IRecentFileEntry> RecentItems =>
+        sharedRecords.RecentItems; // The collection is owned by the shared records state
 
     /// <summary>
     ///     Adds or updates the specified file path in the recent files list.

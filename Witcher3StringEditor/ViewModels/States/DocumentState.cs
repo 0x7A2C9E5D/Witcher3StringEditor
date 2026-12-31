@@ -20,14 +20,16 @@ internal readonly record struct DocumentState(
     ///     Gets a value indicating whether the drop-target hint should be shown.
     ///     Loading is excluded so opening a file never flashes the empty state.
     /// </summary>
-    public bool CanShowDropHint => Phase is DocumentPhase.Unloaded or DocumentPhase.Empty; // Hint while no items are shown
+    public bool CanShowDropHint =>
+        Phase is DocumentPhase.Unloaded or DocumentPhase.Empty; // Hint while no items are shown
 
     /// <summary>
     ///     Gets a value indicating whether the translation dialog can be shown.
     ///     An active search that yields no row disables it; otherwise the loaded document decides.
     /// </summary>
     public bool CanTranslate =>
-        Phase == DocumentPhase.Loaded && (!IsFiltering || VisibleItemCount > 0); // Nothing to translate without visible rows
+        Phase == DocumentPhase.Loaded &&
+        (!IsFiltering || VisibleItemCount > 0); // Nothing to translate without visible rows
 
     /// <summary>
     ///     Gets a value indicating whether the window can close without asking the user first.

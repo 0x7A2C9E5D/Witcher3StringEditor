@@ -36,7 +36,11 @@ internal sealed class RaftNodeHost
     /// <summary>
     ///     Gets a value indicating whether this node currently owns leadership.
     /// </summary>
-    public bool IsLeader => Node is { LeadershipToken.IsCancellationRequested: false }; // Node exists and its leadership token is still live
+    public bool IsLeader =>
+        Node is
+        {
+            LeadershipToken.IsCancellationRequested: false
+        }; // Node exists and its leadership token is still live
 
     /// <summary>
     ///     Occurs when the Raft leader changes.

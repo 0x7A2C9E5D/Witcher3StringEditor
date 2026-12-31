@@ -145,7 +145,8 @@ internal sealed class StoredText
     private static Span<byte> Deobfuscate(Span<byte> stored, int length, uint magic, int unit)
     {
         CheckLength(stored.Length, length, unit); // The buffer must match the length the container declares
-        return ObfuscateCharacters(stored, length, unit, FirstKey(magic)); // The same rotation obfuscates and deobfuscates
+        return ObfuscateCharacters(stored, length, unit,
+            FirstKey(magic)); // The same rotation obfuscates and deobfuscates
     }
 
     /// <summary>

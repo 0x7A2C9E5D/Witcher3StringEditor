@@ -15,7 +15,8 @@ public class W3StringsSerializer(IBackupService backupService) : W3StringSeriali
     /// <summary>
     ///     The W3Strings container file format
     /// </summary>
-    protected override W3StringFileFormat Format => W3StringFileFormat.W3Strings; // This serializer reads and writes W3Strings containers
+    protected override W3StringFileFormat Format =>
+        W3StringFileFormat.W3Strings; // This serializer reads and writes W3Strings containers
 
     /// <summary>
     ///     Deserializes The Witcher 3 string items from a W3Strings file

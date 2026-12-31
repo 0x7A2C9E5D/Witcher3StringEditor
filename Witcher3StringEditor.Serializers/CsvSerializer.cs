@@ -12,7 +12,8 @@ public class CsvSerializer(IBackupService backupService) : W3StringSerializerBas
     /// <summary>
     ///     The CSV file format
     /// </summary>
-    protected override W3StringFileFormat Format => W3StringFileFormat.Csv; // This serializer reads and writes CSV files
+    protected override W3StringFileFormat Format =>
+        W3StringFileFormat.Csv; // This serializer reads and writes CSV files
 
     /// <summary>
     ///     Deserializes The Witcher 3 string items from a CSV file

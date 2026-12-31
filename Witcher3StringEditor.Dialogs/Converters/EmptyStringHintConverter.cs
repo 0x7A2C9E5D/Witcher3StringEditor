@@ -44,7 +44,10 @@ public class EmptyStringHintConverter : IMultiValueConverter
     /// <param name="parameter">An optional converter parameter (not used in this implementation)</param>
     /// <param name="culture">The culture to use in the converter (not used in this implementation)</param>
     /// <returns>This method never returns; it always throws</returns>
-    /// <exception cref="NotImplementedException">Reverse conversion is not supported because the converter only produces display text</exception>
+    /// <exception cref="NotImplementedException">
+    ///     Reverse conversion is not supported because the converter only produces
+    ///     display text
+    /// </exception>
     public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
     {
         // Reverse conversion is not supported because the converter only produces display text

@@ -33,7 +33,8 @@ internal sealed class ClusterLeadership : IClusterLeadership
     ///     Gets a value indicating whether this instance currently owns the shared resources.
     ///     Without a running cluster the instance is on its own and remains the owner.
     /// </summary>
-    public bool IsLeader => leaderResolver?.Invoke() ?? true; // No attached runtime means this instance owns its resources
+    public bool IsLeader =>
+        leaderResolver?.Invoke() ?? true; // No attached runtime means this instance owns its resources
 
     /// <summary>
     ///     Registers the resolver that reports the role of the cluster runtime on demand.

@@ -5,13 +5,13 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyModel;
 using Syncfusion.Data.Extensions;
 using Witcher3StringEditor.Contracts.Backups;
-using Witcher3StringEditor.Contracts.Glossaries;
 using Witcher3StringEditor.Contracts.Logging;
 using Witcher3StringEditor.Contracts.RecentFiles;
 using Witcher3StringEditor.Contracts.Settings;
 using Witcher3StringEditor.Contracts.ShellIntegration;
 using Witcher3StringEditor.Contracts.W3Strings;
 using Witcher3StringEditor.Dialogs.ViewModels;
+using Witcher3StringEditor.Glossaries;
 using Witcher3StringEditor.Locales;
 using Witcher3StringEditor.Serializers;
 

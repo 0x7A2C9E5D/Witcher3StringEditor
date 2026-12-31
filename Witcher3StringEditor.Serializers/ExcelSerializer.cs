@@ -13,7 +13,8 @@ public class ExcelSerializer(IBackupService backupService) : W3StringSerializerB
     /// <summary>
     ///     The Excel workbook file format
     /// </summary>
-    protected override W3StringFileFormat Format => W3StringFileFormat.Excel; // This serializer reads and writes Excel workbooks
+    protected override W3StringFileFormat Format =>
+        W3StringFileFormat.Excel; // This serializer reads and writes Excel workbooks
 
     /// <summary>
     ///     Deserializes The Witcher 3 string items from an Excel file

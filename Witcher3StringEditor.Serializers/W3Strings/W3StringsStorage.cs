@@ -126,7 +126,8 @@ internal sealed class W3StringsStorage
     /// <summary>
     ///     The offset the string buffer starts at, in bytes.
     /// </summary>
-    public long BufferOffset => bufferStart ?? Preamble.Length; // A read container records it, a laid-out one follows its preamble
+    public long BufferOffset =>
+        bufferStart ?? Preamble.Length; // A read container records it, a laid-out one follows its preamble
 
     /// <summary>
     ///     The bytes a container holds before its string buffer: the head, the two blocks of entries and the

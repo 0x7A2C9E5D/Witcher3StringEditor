@@ -42,7 +42,8 @@ internal static class W3StringsBuilder
             return true;
         }
 
-        Log.Error("String ID {StringId} is not a 32-bit unsigned integer", item.StrId); // An id that cannot be parsed makes the item invalid
+        Log.Error("String ID {StringId} is not a 32-bit unsigned integer",
+            item.StrId); // An id that cannot be parsed makes the item invalid
         return false;
     }
 

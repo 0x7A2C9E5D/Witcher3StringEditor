@@ -65,9 +65,12 @@ internal sealed class DocumentStateMachine
         if (Current.Phase is not (DocumentPhase.Loaded or DocumentPhase.Empty)) return;
         Set(Current with
         {
-            Phase = itemCount > 0 ? DocumentPhase.Loaded : DocumentPhase.Empty, // Removing the last item empties the document
+            Phase = itemCount > 0
+                ? DocumentPhase.Loaded
+                : DocumentPhase.Empty, // Removing the last item empties the document
             ItemCount = itemCount, // Publish the new number of items
-            VisibleItemCount = Math.Min(Current.VisibleItemCount, itemCount) // Never report more visible rows than items exist
+            VisibleItemCount =
+            Math.Min(Current.VisibleItemCount, itemCount) // Never report more visible rows than items exist
         });
     }
 
@@ -91,7 +94,10 @@ internal sealed class DocumentStateMachine
     {
         // A filter only applies to an open document
         if (Current.Phase is not (DocumentPhase.Loaded or DocumentPhase.Empty)) return;
-        Set(Current with { IsFiltering = isFiltering, VisibleItemCount = visibleItemCount }); // Publish the filter state and visible rows
+        Set(Current with
+        {
+            IsFiltering = isFiltering, VisibleItemCount = visibleItemCount
+        }); // Publish the filter state and visible rows
     }
 
     /// <summary>

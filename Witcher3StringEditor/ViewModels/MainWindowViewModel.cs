@@ -3,13 +3,13 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using HanumanInstitute.MvvmDialogs;
 using iNKORE.UI.WPF.DragDrop;
 using Microsoft.Extensions.DependencyInjection;
-using Witcher3StringEditor.Contracts.Glossaries;
 using Witcher3StringEditor.Contracts.RecentFiles;
 using Witcher3StringEditor.Contracts.Settings;
 using Witcher3StringEditor.Contracts.ShellIntegration;
+using Witcher3StringEditor.Glossaries;
 using Witcher3StringEditor.Models;
 using Witcher3StringEditor.Serializers;
-using Witcher3StringEditor.Services;
+using Witcher3StringEditor.Translators;
 
 namespace Witcher3StringEditor.ViewModels;
 
@@ -111,5 +111,6 @@ internal partial class MainWindowViewModel : ObservableObject, IDropTarget
     /// <summary>
     ///     Gets the application settings
     /// </summary>
-    private IAppSettings AppSettings => settingsManagerService.AppSettings; // Read the current settings from the settings manager
+    private IAppSettings AppSettings =>
+        settingsManagerService.AppSettings; // Read the current settings from the settings manager
 }

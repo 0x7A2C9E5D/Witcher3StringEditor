@@ -18,12 +18,14 @@ internal partial class MainWindowViewModel
     /// <summary>
     ///     Gets a value indicating whether a document with at least one item is loaded
     /// </summary>
-    public bool HasW3StringItems => documentStateMachine.Current.CanModify; // Items exist once a non-empty document is loaded
+    public bool HasW3StringItems =>
+        documentStateMachine.Current.CanModify; // Items exist once a non-empty document is loaded
 
     /// <summary>
     ///     Gets a value indicating whether the empty-state drop hint is visible
     /// </summary>
-    public bool ShowDropHint => documentStateMachine.Current.CanShowDropHint; // The hint shows while no document is loaded
+    public bool ShowDropHint =>
+        documentStateMachine.Current.CanShowDropHint; // The hint shows while no document is loaded
 
     /// <summary>
     ///     Wires the state machine to the command refresh

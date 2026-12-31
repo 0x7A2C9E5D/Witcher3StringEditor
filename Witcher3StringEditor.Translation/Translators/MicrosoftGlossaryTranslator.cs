@@ -2,7 +2,7 @@ using System.Globalization;
 using GTranslate;
 using GTranslate.Results;
 using GTranslate.Translators;
-using Witcher3StringEditor.Contracts.Glossaries;
+using Witcher3StringEditor.Glossaries;
 
 namespace Witcher3StringEditor.Translators;
 

@@ -4,9 +4,9 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Serilog;
 using Syncfusion.Data.Extensions;
-using Witcher3StringEditor.Contracts.Glossaries;
-using Witcher3StringEditor.Contracts.Translators;
+using Witcher3StringEditor.Glossaries;
 using Witcher3StringEditor.Locales;
+using Witcher3StringEditor.Translators;
 
 namespace Witcher3StringEditor.Dialogs.ViewModels;
 

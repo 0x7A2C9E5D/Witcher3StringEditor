@@ -162,7 +162,8 @@ public abstract class W3StringSerializerBase(IBackupService backupService) : IW3
         stream.Position = 0; // Hash the whole content from its beginning
         try
         {
-            return Convert.ToHexString(await SHA256.HashDataAsync(stream)).ToLowerInvariant(); // Lowercase hexadecimal hash
+            return Convert.ToHexString(await SHA256.HashDataAsync(stream))
+                .ToLowerInvariant(); // Lowercase hexadecimal hash
         }
         finally
         {

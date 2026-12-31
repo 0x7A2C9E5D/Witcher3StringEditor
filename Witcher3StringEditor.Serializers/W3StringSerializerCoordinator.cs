@@ -38,7 +38,8 @@ public class W3StringSerializerCoordinator : IW3StringSerializerCoordinator
     /// <returns>True when one of the serializers handles that format</returns>
     public bool CanHandle(W3StringFileFormat w3StringFileFormat)
     {
-        return serializers.Any(serializer => serializer.CanHandle(w3StringFileFormat)); // Handled when any serializer claims the format
+        return serializers.Any(serializer =>
+            serializer.CanHandle(w3StringFileFormat)); // Handled when any serializer claims the format
     }
 
     /// <summary>

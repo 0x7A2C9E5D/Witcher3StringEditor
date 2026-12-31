@@ -20,7 +20,8 @@ internal partial class MainWindowViewModel
     /// <summary>
     ///     Gets a value indicating whether the game can be played
     /// </summary>
-    private bool CanPlayGame => File.Exists(AppSettings.GameExePath); // The game can only be played when its executable exists
+    private bool CanPlayGame =>
+        File.Exists(AppSettings.GameExePath); // The game can only be played when its executable exists
 
     /// <summary>
     ///     Starts the game process

@@ -124,7 +124,8 @@ internal partial class AppSettings : ObservableObject, IAppSettings
     ///     This property is ignored during JSON serialization
     /// </summary>
     [JsonIgnore]
-    public string NexusModsUrl => "https://www.nexusmods.com/witcher3/mods/10032"; // Fixed link to the mod page, not a setting
+    public string NexusModsUrl =>
+        "https://www.nexusmods.com/witcher3/mods/10032"; // Fixed link to the mod page, not a setting
 
     /// <summary>
     ///     Gets the collection of recently opened items
