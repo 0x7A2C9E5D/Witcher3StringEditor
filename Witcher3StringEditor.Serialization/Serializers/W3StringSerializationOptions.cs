@@ -1,7 +1,7 @@
 using System.Text;
 using Witcher3StringEditor.Contracts.W3Strings;
 
-namespace Witcher3StringEditor.Serializers;
+namespace Witcher3StringEditor.Serialization.Serializers;
 
 /// <summary>
 ///     Represents the context information required for The Witcher 3 serialization operations

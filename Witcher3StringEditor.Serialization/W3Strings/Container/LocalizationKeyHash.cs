@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Witcher3StringEditor.Serializers.W3Strings;
+namespace Witcher3StringEditor.Serialization.W3Strings.Container;
 
 /// <summary>
 ///     The hash of one localization key, which the game resolves key by.

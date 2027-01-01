@@ -8,7 +8,7 @@ using Witcher3StringEditor.Contracts.Settings;
 using Witcher3StringEditor.Contracts.ShellIntegration;
 using Witcher3StringEditor.Glossaries;
 using Witcher3StringEditor.Models;
-using Witcher3StringEditor.Serializers;
+using Witcher3StringEditor.Serialization.Serializers;
 using Witcher3StringEditor.Translators;
 
 namespace Witcher3StringEditor.ViewModels;

@@ -1,6 +1,7 @@
 using System.Globalization;
+using Witcher3StringEditor.Serialization.Models;
 
-namespace Witcher3StringEditor.Serializers.W3Strings;
+namespace Witcher3StringEditor.Serialization.W3Strings.Container;
 
 /// <summary>
 ///     Reads the items a container is shown as out of it, the reverse of <see cref="W3StringsBuilder" />.

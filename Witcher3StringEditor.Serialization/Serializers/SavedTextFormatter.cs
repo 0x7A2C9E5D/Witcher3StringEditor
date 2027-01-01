@@ -1,4 +1,4 @@
-namespace Witcher3StringEditor.Serializers;
+namespace Witcher3StringEditor.Serialization.Serializers;
 
 /// <summary>
 ///     The text of a string item as a save writes it

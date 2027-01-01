@@ -1,4 +1,4 @@
-namespace Witcher3StringEditor.Serializers.W3Strings;
+namespace Witcher3StringEditor.Serialization.W3Strings.Container;
 
 /// <summary>
 ///     One key of a container: the hash of a localization key, and the id it resolves to.

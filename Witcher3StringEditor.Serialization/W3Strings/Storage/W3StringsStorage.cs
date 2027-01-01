@@ -1,8 +1,9 @@
 using System.Text;
 using Serilog;
 using Witcher3StringEditor.Contracts.W3Strings;
+using Witcher3StringEditor.Serialization.W3Strings.Container;
 
-namespace Witcher3StringEditor.Serializers.W3Strings;
+namespace Witcher3StringEditor.Serialization.W3Strings.Storage;
 
 /// <summary>
 ///     The storage model of the w3strings format: the fixed facts of the format, and the stored form of one

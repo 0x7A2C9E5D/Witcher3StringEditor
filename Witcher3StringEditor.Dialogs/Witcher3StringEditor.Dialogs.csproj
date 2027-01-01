@@ -39,7 +39,7 @@
     <ItemGroup>
         <ProjectReference Include="..\Witcher3StringEditor.Locales\Witcher3StringEditor.Locales.csproj"/>
         <ProjectReference Include="..\Witcher3StringEditor.Contracts\Witcher3StringEditor.Contracts.csproj"/>
-        <ProjectReference Include="..\Witcher3StringEditor.Serializers\Witcher3StringEditor.Serializers.csproj"/>
+        <ProjectReference Include="..\Witcher3StringEditor.Serialization\Witcher3StringEditor.Serialization.csproj"/>
         <ProjectReference Include="..\Witcher3StringEditor.Shared\Witcher3StringEditor.Shared.csproj"/>
         <ProjectReference Include="..\Witcher3StringEditor.Translation\Witcher3StringEditor.Translation.csproj"/>
     </ItemGroup>

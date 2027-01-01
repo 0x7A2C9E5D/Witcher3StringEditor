@@ -1,4 +1,6 @@
-namespace Witcher3StringEditor.Serializers.W3Strings;
+using Witcher3StringEditor.Serialization.W3Strings.Container;
+
+namespace Witcher3StringEditor.Serialization.W3Strings.Storage;
 
 /// <summary>
 ///     Reads a container out of the stream its stored form was read from.

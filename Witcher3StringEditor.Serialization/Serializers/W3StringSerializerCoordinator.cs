@@ -1,8 +1,7 @@
 using Serilog;
 using Witcher3StringEditor.Contracts.W3Strings;
-using Witcher3StringEditor.Serializers.Abstractions;
 
-namespace Witcher3StringEditor.Serializers;
+namespace Witcher3StringEditor.Serialization.Serializers;
 
 /// <summary>
 ///     Defines a contract for the serialization facade the rest of the application depends on

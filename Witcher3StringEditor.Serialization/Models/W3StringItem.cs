@@ -1,6 +1,6 @@
 using Witcher3StringEditor.Contracts.W3Strings;
 
-namespace Witcher3StringEditor.Serializers;
+namespace Witcher3StringEditor.Serialization.Models;
 
 /// <summary>
 ///     Represents The Witcher 3 string item with string-based properties

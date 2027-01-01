@@ -1,4 +1,4 @@
-namespace Witcher3StringEditor.Serializers.W3Strings;
+namespace Witcher3StringEditor.Serialization.W3Strings.Storage;
 
 /// <summary>
 ///     Thrown when a file is not a w3strings container this build can decode, or cannot be written as one.

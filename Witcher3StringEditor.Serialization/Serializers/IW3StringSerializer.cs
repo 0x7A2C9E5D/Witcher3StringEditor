@@ -1,6 +1,6 @@
 using Witcher3StringEditor.Contracts.W3Strings;
 
-namespace Witcher3StringEditor.Serializers.Abstractions;
+namespace Witcher3StringEditor.Serialization.Serializers;
 
 /// <summary>
 ///     Defines a contract for serialization and deserialization of The Witcher 3 string items

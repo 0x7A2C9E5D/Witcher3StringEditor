@@ -2,9 +2,8 @@ using System.Security.Cryptography;
 using Serilog;
 using Witcher3StringEditor.Contracts.Backups;
 using Witcher3StringEditor.Contracts.W3Strings;
-using Witcher3StringEditor.Serializers.Abstractions;
 
-namespace Witcher3StringEditor.Serializers;
+namespace Witcher3StringEditor.Serialization.Serializers;
 
 /// <summary>
 ///     Provides the shared file-writing pipeline for The Witcher 3 string item serializers.

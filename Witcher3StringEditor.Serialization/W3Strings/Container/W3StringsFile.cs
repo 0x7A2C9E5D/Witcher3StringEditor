@@ -1,4 +1,6 @@
-namespace Witcher3StringEditor.Serializers.W3Strings;
+using Witcher3StringEditor.Serialization.W3Strings.Storage;
+
+namespace Witcher3StringEditor.Serialization.W3Strings.Container;
 
 /// <summary>
 ///     The container of strings: the texts and the keys that resolve them.

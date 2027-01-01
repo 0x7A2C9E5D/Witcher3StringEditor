@@ -1,8 +1,9 @@
 using System.Text;
 using Witcher3StringEditor.Contracts.Backups;
 using Witcher3StringEditor.Contracts.W3Strings;
+using Witcher3StringEditor.Serialization.Models;
 
-namespace Witcher3StringEditor.Serializers;
+namespace Witcher3StringEditor.Serialization.Serializers;
 
 /// <summary>
 ///     Provides CSV serialization functionality for The Witcher 3 string items

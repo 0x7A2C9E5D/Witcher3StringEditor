@@ -13,7 +13,7 @@ using Witcher3StringEditor.Contracts.W3Strings;
 using Witcher3StringEditor.Dialogs.ViewModels;
 using Witcher3StringEditor.Glossaries;
 using Witcher3StringEditor.Locales;
-using Witcher3StringEditor.Serializers;
+using Witcher3StringEditor.Serialization.Serializers;
 
 namespace Witcher3StringEditor.ViewModels;
 
