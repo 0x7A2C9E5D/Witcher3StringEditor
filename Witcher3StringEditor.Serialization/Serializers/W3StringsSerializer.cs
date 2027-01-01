@@ -102,6 +102,6 @@ public class W3StringsSerializer(IBackupService backupService) : W3StringSeriali
 
         // Reading only decodes: what the container says about itself is not checked here, the check
         // belongs to the save that would produce a w3strings file again.
-        return [.. W3StringsItemExtractor.Extract(container)];
+        return [.. container.ToItems()];
     }
 }
