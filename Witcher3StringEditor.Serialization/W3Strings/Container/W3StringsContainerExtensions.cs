@@ -1,8 +1,7 @@
 using System.Globalization;
 using Witcher3StringEditor.Serialization.Models;
-using Witcher3StringEditor.Serialization.W3Strings.Container;
 
-namespace Witcher3StringEditor.Serialization.Serializers;
+namespace Witcher3StringEditor.Serialization.W3Strings.Container;
 
 /// <summary>
 ///     Extensions on <see cref="W3StringsContainer" /> that turn its entries into string items,

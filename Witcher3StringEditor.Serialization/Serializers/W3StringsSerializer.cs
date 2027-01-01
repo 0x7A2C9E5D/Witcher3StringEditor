@@ -2,6 +2,7 @@ using System.Text;
 using Serilog;
 using Witcher3StringEditor.Contracts.Backups;
 using Witcher3StringEditor.Contracts.W3Strings;
+using Witcher3StringEditor.Serialization.W3Strings.Container;
 using Witcher3StringEditor.Serialization.W3Strings.Storage;
 
 namespace Witcher3StringEditor.Serialization.Serializers;

@@ -1,9 +1,8 @@
 using System.Globalization;
 using Serilog;
 using Witcher3StringEditor.Contracts.W3Strings;
-using Witcher3StringEditor.Serialization.W3Strings.Container;
 
-namespace Witcher3StringEditor.Serialization.Serializers;
+namespace Witcher3StringEditor.Serialization.W3Strings.Container;
 
 /// <summary>
 ///     Builds a <see cref="W3StringsContainer" /> from a list of string items.
