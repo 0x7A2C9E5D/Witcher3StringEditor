@@ -120,14 +120,6 @@ internal partial class AppSettings : ObservableObject, IAppSettings
     public partial string Translator { get; set; } = "MicrosoftTranslator";
 
     /// <summary>
-    ///     Gets the URL to the NexusMods page for this application
-    ///     This property is ignored during JSON serialization
-    /// </summary>
-    [JsonIgnore]
-    public string NexusModsUrl =>
-        "https://www.nexusmods.com/witcher3/mods/10032"; // Fixed link to the mod page, not a setting
-
-    /// <summary>
     ///     Gets the collection of recently opened items
     ///     This collection supports data binding through the ObservableObject base class
     /// </summary>

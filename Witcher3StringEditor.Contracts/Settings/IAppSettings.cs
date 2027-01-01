@@ -33,11 +33,6 @@ public interface IAppSettings
     public string GameExePath { get; set; }
 
     /// <summary>
-    ///     Gets the URL to the NexusMods page for this application
-    /// </summary>
-    public string NexusModsUrl { get; }
-
-    /// <summary>
     ///     Gets or sets the preferred translator service
     /// </summary>
     public string Translator { get; set; }

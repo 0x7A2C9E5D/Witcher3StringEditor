@@ -65,7 +65,7 @@
             </ui:AutoSuggestBox>
             <!--
                 Log management buttons, left to right (the group is right aligned):
-                delete old logs (leftmost, kept away from the window caption buttons)
+                clean up logs (leftmost, kept away from the window caption buttons)
                 -> open log folder -> report a bug (rightmost)
             -->
             <StackPanel
@@ -74,13 +74,13 @@
                 HorizontalAlignment="Right"
                 VerticalAlignment="Center"
                 Orientation="Horizontal">
-                <!-- Delete old logs button (kept leftmost, away from the window caption buttons) -->
+                <!-- Clean up logs button (kept leftmost, away from the window caption buttons) -->
                 <Button
                     Width="48"
                     Height="48"
                     Background="Transparent"
                     BorderThickness="0"
-                    Command="{Binding DeleteOldLogsCommand}">
+                    Command="{Binding CleanupLogsCommand}">
                     <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Broom}" />
                 </Button>
                 <!-- Open log folder button -->

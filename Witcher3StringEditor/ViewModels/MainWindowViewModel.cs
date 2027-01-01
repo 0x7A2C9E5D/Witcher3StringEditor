@@ -26,37 +26,41 @@ namespace Witcher3StringEditor.ViewModels;
 internal partial class MainWindowViewModel : ObservableObject, IDropTarget
 {
     // Dependency services
+    private readonly IAppLinksService appLinksService; // Get application links service
     private readonly IDialogService dialogService; // Get dialog service
+    private readonly IFolderOpenService folderOpenService; // Get folder open service
     private readonly IGlossaryManager glossaryManager; // Get glossary manager
     private readonly IW3StringSerializerCoordinator iw3StringSerializer; // Get iw3StringSerializer service
     private readonly IRecentFilesService recentFilesService; // Get recent files service
     private readonly IServiceProvider serviceProvider; // Get service provider
     private readonly ISettingsManagerService settingsManagerService; // Get settings manager service
-    private readonly IShellOpenService shellOpenService; // Get explorer service
     private readonly ITranslatorProviderService translatorProviderService; // Get translator provider service
 
 
     /// <summary>
     ///     Initializes a new instance of the MainWindowViewModel class
     /// </summary>
+    /// <param name="appLinksService">The service that opens the application's external web pages</param>
     /// <param name="dialogService">The dialog service used to show dialogs</param>
-    /// <param name="shellOpenService">The service that opens folders and links with the shell</param>
+    /// <param name="folderOpenService">The service that opens local folders in the file manager</param>
     /// <param name="recentFilesService">The service that tracks the recently opened files</param>
     /// <param name="settingsManagerService">The service that manages the application settings</param>
     /// <param name="serviceProvider">The service provider used to resolve dialog view models and services</param>
     /// <param name="translatorProviderService">The service that provides the available translators</param>
     /// <param name="iw3StringSerializer">The serializer that reads and writes The Witcher 3 string files</param>
     public MainWindowViewModel(
+        IAppLinksService appLinksService,
         IDialogService dialogService,
-        IShellOpenService shellOpenService,
+        IFolderOpenService folderOpenService,
         IRecentFilesService recentFilesService,
         ISettingsManagerService settingsManagerService,
         IServiceProvider serviceProvider,
         ITranslatorProviderService translatorProviderService,
         IW3StringSerializerCoordinator iw3StringSerializer)
     {
+        this.appLinksService = appLinksService;
         this.dialogService = dialogService;
-        this.shellOpenService = shellOpenService;
+        this.folderOpenService = folderOpenService;
         this.recentFilesService = recentFilesService;
         this.settingsManagerService = settingsManagerService;
         this.serviceProvider = serviceProvider;

@@ -40,7 +40,7 @@ internal partial class MainWindowViewModel
     [RelayCommand(CanExecute = nameof(CanOpenWorkingFolder))]
     private void OpenWorkingFolder()
     {
-        shellOpenService.Open(OutputFolder); // Open the working folder
+        folderOpenService.Open(OutputFolder); // Open the working folder
     }
 
     /// <summary>
@@ -49,6 +49,6 @@ internal partial class MainWindowViewModel
     [RelayCommand]
     private void OpenNexusMods()
     {
-        shellOpenService.Open(AppSettings.NexusModsUrl); // Open the NexusMods page
+        appLinksService.OpenHomePage(); // Open the NexusMods page
     }
 }

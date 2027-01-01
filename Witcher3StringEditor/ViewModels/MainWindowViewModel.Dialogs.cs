@@ -61,8 +61,9 @@ internal partial class MainWindowViewModel
     {
         using var logDialogViewModel = new LogDialogViewModel(
             serviceProvider.GetRequiredService<ILogAccessService>(),
-            serviceProvider.GetRequiredService<IAppSettings>(),
-            serviceProvider.GetRequiredService<IShellOpenService>(),
+            serviceProvider.GetRequiredService<ILogCleanupService>(),
+            serviceProvider.GetRequiredService<IFolderOpenService>(),
+            serviceProvider.GetRequiredService<IAppLinksService>(),
             serviceProvider.GetRequiredService<IDialogService>());
         await dialogService.ShowDialogAsync<LogDialogViewModel>(this, logDialogViewModel); // Show the log dialog
     }

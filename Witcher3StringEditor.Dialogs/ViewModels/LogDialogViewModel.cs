@@ -1,12 +1,9 @@
 using System.Collections.ObjectModel;
-using System.IO;
 using System.Windows;
 using CommunityToolkit.Mvvm.Input;
 using HanumanInstitute.MvvmDialogs;
-using Serilog;
 using Serilog.Events;
 using Witcher3StringEditor.Contracts.Logging;
-using Witcher3StringEditor.Contracts.Settings;
 using Witcher3StringEditor.Contracts.ShellIntegration;
 using Witcher3StringEditor.Dialogs.Models;
 using Witcher3StringEditor.Locales;
@@ -24,9 +21,9 @@ public sealed partial class LogDialogViewModel
     : DisposableViewModel, IModalDialogViewModel
 {
     /// <summary>
-    ///     The application settings used to resolve external URLs
+    ///     The service that opens the application's external web pages
     /// </summary>
-    private readonly IAppSettings appSettings;
+    private readonly IAppLinksService appLinksService;
 
     /// <summary>
     ///     The dialog service used to show notification messages
@@ -34,29 +31,36 @@ public sealed partial class LogDialogViewModel
     private readonly IDialogService dialogService;
 
     /// <summary>
+    ///     The service that opens the log directory in the file manager
+    /// </summary>
+    private readonly IFolderOpenService folderOpenService;
+
+    /// <summary>
     ///     The log access service feeding new log events to this view model
     /// </summary>
     private readonly ILogAccessService logAccessService;
 
     /// <summary>
-    ///     The shell open service used to open the log folder and external pages
+    ///     The service that removes old log files
     /// </summary>
-    private readonly IShellOpenService shellOpenService;
+    private readonly ILogCleanupService logCleanupService;
 
     /// <summary>
     ///     Initializes a new instance of the LogDialogViewModel class
     /// </summary>
     /// <param name="logAccessService">The log access service</param>
-    /// <param name="appSettings">The application settings</param>
-    /// <param name="shellOpenService">The shell open service</param>
+    /// <param name="logCleanupService">The log cleanup service</param>
+    /// <param name="folderOpenService">The folder open service</param>
+    /// <param name="appLinksService">The application links service</param>
     /// <param name="dialogService">The dialog service</param>
-    public LogDialogViewModel(ILogAccessService logAccessService, IAppSettings appSettings,
-        IShellOpenService shellOpenService, IDialogService dialogService)
+    public LogDialogViewModel(ILogAccessService logAccessService, ILogCleanupService logCleanupService,
+        IFolderOpenService folderOpenService, IAppLinksService appLinksService, IDialogService dialogService)
     {
         // Store the injected services for later commands and disposal
         this.logAccessService = logAccessService;
-        this.appSettings = appSettings;
-        this.shellOpenService = shellOpenService;
+        this.logCleanupService = logCleanupService;
+        this.folderOpenService = folderOpenService;
+        this.appLinksService = appLinksService;
         this.dialogService = dialogService;
         // Take the history and register for new events in one step: an event is either in the returned
         // history or delivered to OnLogAdded afterward, so the view never shows one twice nor misses one
@@ -93,43 +97,17 @@ public sealed partial class LogDialogViewModel
     [RelayCommand]
     private void OpenLogFolder()
     {
-        shellOpenService.Open(AppPaths.LogDirectory); // Open the log folder.
-        Log.Information("Opened log folder"); // Log that the log folder has been opened.
+        folderOpenService.Open(AppPaths.LogDirectory); // Open the log folder.
     }
 
     /// <summary>
-    ///     Deletes old log files
+    ///     Cleans up old log files and shows the result
     /// </summary>
+    /// <returns>A task that completes after the cleanup notification is shown</returns>
     [RelayCommand]
-    private async Task DeleteOldLogs()
+    private async Task CleanupLogs()
     {
-        var files = Directory.GetFiles(AppPaths.LogDirectory); // Get all log files in the log folder.
-        if (files.Length == 1) // If there is only one log file, do nothing.
-        {
-            Log.Information("No log cleanup needed: only one log file exists"); // Log that only one log file exists
-            await dialogService.MessageBoxNotifyAsync(this, Strings.LogsNoNeedToCleanMessage,
-                Strings.LogCleanupCaption); // Tell the user that there is nothing to clean up.
-            return;
-        }
-
-        var filesToDelete =
-            files.OrderByDescending(File.GetLastWriteTime)
-                .Skip(1); // Get all log files in the log folder, ordered by last write time, and skip the first one.
-
-        var deletedFilesCount = 0; // Initialize the deleted files count.
-        foreach (var file in filesToDelete) // Loop through all log files in the log folder.
-            try
-            {
-                File.Delete(file); // Delete the log file.
-                deletedFilesCount++; // Increment the deleted files count.
-                Log.Information("Deleted log file: {Path}", file); // Log the deletion.
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex, "Failed to delete log file: {Path}", file); // Log the error.
-            }
-
-        Log.Information("Deleted {Count} log files", deletedFilesCount); // Log the number of deleted log files.
+        logCleanupService.Cleanup(); // Delete all log files except the most recently written one.
         await dialogService.MessageBoxNotifyAsync(this, Strings.LogsCleanedMessage,
             Strings.LogCleanupCaption); // Tell the user that the log files have been cleaned.
     }
@@ -140,8 +118,7 @@ public sealed partial class LogDialogViewModel
     [RelayCommand]
     private void ReportBug()
     {
-        shellOpenService.Open($"{appSettings.NexusModsUrl}?tab=bugs"); // Open the bugs page.
-        Log.Information("Opened NexusMods bugs page"); // Log that the bugs page has been opened.
+        appLinksService.OpenBugsPage(); // Open the bugs page.
     }
 
     /// <summary>
