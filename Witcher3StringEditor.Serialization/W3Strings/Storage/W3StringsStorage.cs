@@ -76,7 +76,7 @@ internal sealed class W3StringsStorage
     /// <summary>
     ///     The strings of the container, in the order the container holds them.
     /// </summary>
-    public List<W3StringEntry> Strings { get; private init; } = [];
+    public List<W3StringEntry> Entries { get; private init; } = [];
 
     /// <summary>
     ///     The keys of the container, in the order the container holds them.
@@ -250,7 +250,7 @@ internal sealed class W3StringsStorage
                 Magic = MagicOf(key),
                 BufferUnits = held,
                 bufferStart = start,
-                Strings = entries,
+                Entries = entries,
                 Keys = keys
             };
         }
@@ -292,7 +292,7 @@ internal sealed class W3StringsStorage
             Key = file.Key,
             Magic = file.Magic, // Every id and text is obfuscated with it
             BufferUnits = cursor, // The buffer holds exactly what the texts and their terminators take
-            Strings = file.Strings,
+            Entries = file.Strings,
             Keys = file.Keys
         };
     }
@@ -390,8 +390,8 @@ internal sealed class W3StringsStorage
         writer.Write(Version);
         writer.Write((ushort)(Key >> 16)); // The head half of the language key
 
-        WriteCount(writer, (uint)Strings.Count);
-        foreach (var entry in Strings.OrderBy(entry => entry.Id ^ Magic))
+        WriteCount(writer, (uint)Entries.Count);
+        foreach (var entry in Entries.OrderBy(entry => entry.Id ^ Magic))
         {
             writer.Write(entry.Id ^ Magic); // The id as the container stores it
             writer.Write(entry.Offset);

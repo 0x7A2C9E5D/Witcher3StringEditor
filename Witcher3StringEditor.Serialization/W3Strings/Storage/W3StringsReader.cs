@@ -46,7 +46,7 @@ internal static class W3StringsReader
     /// <returns>The stored bytes of every text, in entry order.</returns>
     private static byte[][] ReadTexts(Stream input, W3StringsStorage storage)
     {
-        var storedTexts = new byte[storage.Strings.Count][];
+        var storedTexts = new byte[storage.Entries.Count][];
         var cursor = storage.BufferOffset;
         // The stored form was read out of order, so the stream is at the tail half of the language key:
         // the buffer is sought first, and the texts move forward from there.
@@ -54,9 +54,9 @@ internal static class W3StringsReader
 
         // Texts are fetched in the order they occupy the buffer, so the stream mostly keeps moving forward.
         // Every one of them was checked against the buffer before this.
-        foreach (var i in Enumerable.Range(0, storage.Strings.Count).OrderBy(index => storage.Strings[index].Offset))
+        foreach (var i in Enumerable.Range(0, storage.Entries.Count).OrderBy(index => storage.Entries[index].Offset))
         {
-            var entry = storage.Strings[i];
+            var entry = storage.Entries[i];
             var at = storage.ByteOffsetOf(entry);
             if (at < cursor) input.Seek(at, SeekOrigin.Begin); // An entry out of order has to be sought
             else Skip(input, at - cursor); // A gap is read past, which keeps the read sequential
@@ -82,9 +82,9 @@ internal static class W3StringsReader
 
         // The id is decoded and the text fetched, turning each entry of the block into the entry the
         // container holds. Where a text sits and how long it was said to be stayed on the entry.
-        for (var i = 0; i < storage.Strings.Count; i++)
+        for (var i = 0; i < storage.Entries.Count; i++)
         {
-            var entry = storage.Strings[i];
+            var entry = storage.Entries[i];
             entry.Id = storage.IdOf(entry);
             entry.Value = storage.TextOf(entry, storedTexts[i]);
             file.Strings.Add(entry);
