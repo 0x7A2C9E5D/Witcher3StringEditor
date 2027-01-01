@@ -1,19 +1,20 @@
 using System.Globalization;
 using Witcher3StringEditor.Serialization.Models;
+using Witcher3StringEditor.Serialization.W3Strings.Container;
 
-namespace Witcher3StringEditor.Serialization.W3Strings.Container;
+namespace Witcher3StringEditor.Serialization.Serializers;
 
 /// <summary>
-///     Reads the items a container is shown as out of it, the reverse of <see cref="W3StringsContainerBuilder" />.
+///     Extracts the items a container is shown as out of it, the reverse of <see cref="W3StringsContainerBuilder" />.
 /// </summary>
-internal static class W3StringsItemReader
+internal static class W3StringsItemExtractor
 {
     /// <summary>
-    ///     Reads the entries of a container into the items they are shown as.
+    ///     Extracts the entries of a container into the items they are shown as.
     /// </summary>
-    /// <param name="container">The container to read the items of.</param>
+    /// <param name="container">The container to extract the items of.</param>
     /// <returns>The items of the container, in container order.</returns>
-    public static List<W3StringItem> Read(W3StringsContainer container)
+    public static List<W3StringItem> Extract(W3StringsContainer container)
     {
         // Block 2 maps a localization-key hash to an id. A hash of zero means "no key" and is passed over,
         // and an id can carry several keys, so the first hash found is the one shown next to the entry.

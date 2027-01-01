@@ -2,7 +2,6 @@ using System.Text;
 using Serilog;
 using Witcher3StringEditor.Contracts.Backups;
 using Witcher3StringEditor.Contracts.W3Strings;
-using Witcher3StringEditor.Serialization.W3Strings.Container;
 using Witcher3StringEditor.Serialization.W3Strings.Storage;
 
 namespace Witcher3StringEditor.Serialization.Serializers;
@@ -103,6 +102,6 @@ public class W3StringsSerializer(IBackupService backupService) : W3StringSeriali
 
         // Reading only decodes: what the container says about itself is not checked here, the check
         // belongs to the save that would produce a w3strings file again.
-        return [.. W3StringsItemReader.Read(container)];
+        return [.. W3StringsItemExtractor.Extract(container)];
     }
 }
