@@ -149,7 +149,7 @@ internal sealed class W3StringsStorage
     /// </summary>
     /// <param name="key">The full 32-bit language key, both halves together.</param>
     /// <returns>The magic of the language that owns the key, or zero for a key no language owns.</returns>
-    /// <exception cref="W3StringsException">Thrown when the language key is not one this build knows.</exception>
+    /// <exception cref="InvalidDataException">Thrown when the language key is not one this build knows.</exception>
     /// <remarks>
     ///     Every language the game added after release shares key 0, which identifies no language but is
     ///     not an error either: those containers are stored without obfuscation. Any other unknown key
@@ -161,7 +161,7 @@ internal sealed class W3StringsStorage
         if (language is not null) return language.Magic; // A known language owns its magic
         if (key == 0) return 0; // Key 0 means no language, so the container is stored in clear text
         // Any other unknown key means the texts were obfuscated with a magic this build does not know
-        throw new W3StringsException(
+        throw new InvalidDataException(
             $"unknown language key 0x{key:X8}, so the stored texts cannot be decoded " +
             "(the language is not supported by this build)");
     }
@@ -195,7 +195,7 @@ internal sealed class W3StringsStorage
     /// </summary>
     /// <param name="input">The stream to read from.</param>
     /// <returns>The stored form of the container, with the version its texts are really stored in.</returns>
-    /// <exception cref="W3StringsException">Thrown when the stream does not hold a container this build can decode.</exception>
+    /// <exception cref="InvalidDataException">Thrown when the stream does not hold a container this build can decode.</exception>
     /// <remarks>
     ///     The first block points into a buffer that follows it, and the tail half of the language key sits
     ///     in the last two bytes, so the stream is read by offset. The stored bytes of the texts are not read
@@ -207,14 +207,14 @@ internal sealed class W3StringsStorage
         {
             var length = input.Length;
             if (length < MinSize)
-                throw new W3StringsException($"file too small to be a w3strings container ({length} byte(s))");
+                throw new InvalidDataException($"file too small to be a w3strings container ({length} byte(s))");
 
             using var reader = new BinaryReader(input, Encoding.UTF8, true); // The stream stays open for the caller
 
             // The magic is compared as it is stored, so the error can quote what was actually found.
             var magic = reader.ReadBytes(MagicBytes.Length);
             if (!magic.AsSpan().SequenceEqual(MagicBytes))
-                throw new W3StringsException(
+                throw new InvalidDataException(
                     $"bad magic: expected \"RTSW\", got \"{Encoding.ASCII.GetString(magic)}\"");
 
             var declared = reader.ReadUInt32(); // The version the container declares
@@ -254,10 +254,10 @@ internal sealed class W3StringsStorage
                 Keys = keys
             };
         }
-        catch (Exception ex) when (ex is not W3StringsException)
+        catch (Exception ex) when (ex is not InvalidDataException)
         {
             // The codec answers with one exception type, with whatever went wrong below as its cause.
-            throw new W3StringsException(UnreadableStream, ex);
+            throw new InvalidDataException(UnreadableStream, ex);
         }
     }
 
@@ -267,7 +267,7 @@ internal sealed class W3StringsStorage
     /// <param name="container">The container to lay out, whose entries the slots are recorded on.</param>
     /// <param name="version">The version to write it with.</param>
     /// <returns>The stored form of the container, ready to be written out.</returns>
-    /// <exception cref="W3StringsException">Thrown when the language key is not one this build knows.</exception>
+    /// <exception cref="InvalidDataException">Thrown when the language key is not one this build knows.</exception>
     /// <remarks>
     ///     The texts are laid out one behind the other, each closed by its terminator, so the buffer holds
     ///     exactly what the texts need. The block of offsets and lengths sits before the buffer, which is
@@ -513,7 +513,7 @@ internal sealed class W3StringsStorage
     /// <param name="version">The version the container is stored in.</param>
     /// <param name="key2Offset">The offset the language key at the end of the container starts at.</param>
     /// <returns>The size of the buffer, in units.</returns>
-    /// <exception cref="W3StringsException">
+    /// <exception cref="InvalidDataException">
     ///     Thrown when the buffer reaches past the end of the file and the container are not one to read up
     ///     to what the file holds.
     /// </exception>
@@ -527,7 +527,7 @@ internal sealed class W3StringsStorage
         if (start + units * unit <= key2Offset) return units; // The buffer fits what the file holds
 
         if (version < FirstUtf8Version)
-            throw new W3StringsException(
+            throw new InvalidDataException(
                 $"string buffer overruns file ({start + units * unit} > {key2Offset})");
 
         var held = (uint)(Math.Max(0, key2Offset - start) / unit); // How many units of the buffer the file has
@@ -545,7 +545,7 @@ internal sealed class W3StringsStorage
     /// <param name="units">The size of the string buffer the file holds, in units.</param>
     /// <param name="version">The version the container is stored in.</param>
     /// <returns>The entries whose text lies inside the buffer, in entry order.</returns>
-    /// <exception cref="W3StringsException">
+    /// <exception cref="InvalidDataException">
     ///     Thrown when an entry points outside the buffer of a container that is not read up to what the file
     ///     holds.
     /// </exception>
@@ -560,7 +560,7 @@ internal sealed class W3StringsStorage
         if (outside < 0) return entries; // Every text is inside the buffer, which is what a container holds
 
         if (version < FirstUtf8Version)
-            throw new W3StringsException(
+            throw new InvalidDataException(
                 $"string entry #{outside} points outside the string buffer " +
                 $"(offset {entries[outside].Offset}, length {entries[outside].Length}, buffer {units} unit(s))");
 
@@ -581,7 +581,7 @@ internal sealed class W3StringsStorage
     /// <param name="key2Offset">The offset the language key at the end of the file starts at.</param>
     /// <param name="name">The name of the block, used in the error message.</param>
     /// <returns>The number of entries, as an index.</returns>
-    /// <exception cref="W3StringsException">Thrown when the block does not fit before the end of the file.</exception>
+    /// <exception cref="InvalidDataException">Thrown when the block does not fit before the end of the file.</exception>
     /// <remarks>
     ///     Unlike the string buffer, a block is not read up to what the file holds: every later section
     ///     starts where the block ends, so a count that does not fit makes the file refused rather than
@@ -592,7 +592,7 @@ internal sealed class W3StringsStorage
         var end = start + count * entrySize;
         // The next section and, at the very least, the string buffer have to follow.
         if (end >= key2Offset)
-            throw new W3StringsException(
+            throw new InvalidDataException(
                 $"{name} declares {count} entries, which does not fit before the end of the file ({end} >= {key2Offset})");
 
         // A block that fits a file of this size cannot hold more entries than an index can address.

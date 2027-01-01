@@ -19,7 +19,7 @@ internal static class W3StringsReader
     /// <param name="storage">The stored form to read the container of.</param>
     /// <param name="input">The stream the stored form was read from, which holds the string buffer.</param>
     /// <returns>The container, which holds the texts and the keys that resolve them.</returns>
-    /// <exception cref="W3StringsException">Thrown when the stored bytes of a text cannot be read.</exception>
+    /// <exception cref="InvalidDataException">Thrown when the stored bytes of a text cannot be read.</exception>
     /// <remarks>
     ///     The texts are fetched one at a time, in the order they occupy the buffer, so the container is never
     ///     held whole: only the decoded texts are kept.
@@ -31,10 +31,10 @@ internal static class W3StringsReader
             var storedTexts = ReadTexts(input, storage); // The stored bytes of every text, in entry order
             return Assemble(storage, storedTexts);
         }
-        catch (Exception ex) when (ex is not W3StringsException)
+        catch (Exception ex) when (ex is not InvalidDataException)
         {
             // The codec answers with one exception type, with whatever went wrong below as its cause.
-            throw new W3StringsException(W3StringsStorage.UnreadableStream, ex);
+            throw new InvalidDataException(W3StringsStorage.UnreadableStream, ex);
         }
     }
 

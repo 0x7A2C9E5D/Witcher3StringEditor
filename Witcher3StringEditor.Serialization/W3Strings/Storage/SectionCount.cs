@@ -42,13 +42,13 @@ internal sealed class SectionCount
     /// </summary>
     /// <param name="input">The stream to read from, left after the count.</param>
     /// <returns>The count, with the bytes it was stored as.</returns>
-    /// <exception cref="W3StringsException">Thrown when the stream ends inside the count, or holds no valid one.</exception>
+    /// <exception cref="InvalidDataException">Thrown when the stream ends inside the count, or holds no valid one.</exception>
     public static SectionCount Read(Stream input)
     {
         var bytes = new byte[MaxLength]; // At most as many as a count can take
         var first = input.ReadByte();
         if (first < 0)
-            throw new W3StringsException("bit6: the stream ends where a count has to stand");
+            throw new InvalidDataException("bit6: the stream ends where a count has to stand");
 
         bytes[0] = (byte)first;
         var value = (ulong)(first & 0x3F); // The six lowest bits of the first byte
@@ -59,7 +59,7 @@ internal sealed class SectionCount
         {
             var next = input.ReadByte();
             if (next < 0)
-                throw new W3StringsException("bit6: the stream ends inside a count");
+                throw new InvalidDataException("bit6: the stream ends inside a count");
 
             bytes[length - 1] = (byte)next;
             value |= (ulong)(next & 0x7F) << (6 + 7 * (length - 2));
@@ -67,12 +67,12 @@ internal sealed class SectionCount
             // The flag of this byte is clear, so the count ends here.
             if ((next & 0x80) != 0) continue;
             if (value > uint.MaxValue)
-                throw new W3StringsException(
+                throw new InvalidDataException(
                     $"bit6: the count {value} does not fit a 32-bit unsigned integer");
             return new SectionCount((uint)value, bytes[..length]);
         }
 
-        throw new W3StringsException(
+        throw new InvalidDataException(
             $"bit6: the count does not end inside the {MaxLength} bytes a count can take");
     }
 

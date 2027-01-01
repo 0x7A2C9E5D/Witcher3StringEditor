@@ -9,7 +9,7 @@ namespace Witcher3StringEditor.Serialization.W3Strings.Container;
 ///     It holds neither the version nor the byte layout, which belong to the file and to
 ///     <see cref="W3StringsStorage" />.
 /// </remarks>
-/// <exception cref="W3StringsException">Thrown when the container is not one this build knows.</exception>
+/// <exception cref="InvalidDataException">Thrown when the container is not one this build knows.</exception>
 internal sealed class W3StringsContainer
 {
     /// <summary>
@@ -20,7 +20,7 @@ internal sealed class W3StringsContainer
     /// <summary>
     ///     The magic the ids and texts of the container are obfuscated with, derived from the key.
     /// </summary>
-    /// <exception cref="W3StringsException">Thrown when the language key is not one this build knows.</exception>
+    /// <exception cref="InvalidDataException">Thrown when the language key is not one this build knows.</exception>
     public uint Magic => W3StringsStorage.MagicOf(Key); // Derived from the language key
 
     /// <summary>
