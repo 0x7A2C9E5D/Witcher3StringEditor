@@ -1,10 +1,10 @@
-namespace Witcher3StringEditor.Cluster;
+namespace Witcher3StringEditor.Cluster.Runtime;
 
 /// <summary>
 ///     Process-wide leadership state of the local Raft node. Services that own resources shared
 ///     by all instances, such as the settings file, ask this contract before writing.
 /// </summary>
-internal interface IClusterLeadership
+public interface IClusterLeadership
 {
     /// <summary>
     ///     Gets a value indicating whether this instance currently owns the shared resources.
@@ -22,7 +22,7 @@ internal interface IClusterLeadership
 /// <summary>
 ///     Process-wide leadership state of the local Raft node.
 /// </summary>
-internal sealed class ClusterLeadership : IClusterLeadership
+public sealed class ClusterLeadership : IClusterLeadership
 {
     /// <summary>
     ///     Resolves the current leadership from the attached cluster runtime

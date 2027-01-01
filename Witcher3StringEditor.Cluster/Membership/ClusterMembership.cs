@@ -1,12 +1,12 @@
 using System.Collections.Concurrent;
-using System.IO;
 using System.Net;
 using DotNext.Net.Cluster;
 using DotNext.Net.Cluster.Consensus.Raft;
 using Serilog;
+using Witcher3StringEditor.Cluster.Discovery;
 using Witcher3StringEditor.Shared.Application;
 
-namespace Witcher3StringEditor.Cluster;
+namespace Witcher3StringEditor.Cluster.Membership;
 
 /// <summary>
 ///     Keeps the Raft membership in sync with the live instance registry and self-heals a node

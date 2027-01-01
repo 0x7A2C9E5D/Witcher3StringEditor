@@ -1,13 +1,13 @@
 using System.Collections.Concurrent;
-using System.IO;
 using System.IO.Pipes;
 using System.Text;
 using System.Text.Json;
 using DotNext.Net.Cluster.Consensus.Raft;
 using Serilog;
+using Witcher3StringEditor.Cluster.Records;
 using Witcher3StringEditor.Shared.Application;
 
-namespace Witcher3StringEditor.Cluster;
+namespace Witcher3StringEditor.Cluster.Replication;
 
 /// <summary>
 ///     Queues local record mutations and replicates them. The Raft leader appends to its own log;

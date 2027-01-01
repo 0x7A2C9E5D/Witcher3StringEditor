@@ -1,12 +1,12 @@
-using System.IO;
 using System.Net;
 using DotNext.Net.Cluster;
 using DotNext.Net.Cluster.Consensus.Raft;
 using DotNext.Net.Cluster.Consensus.Raft.StateMachine;
 using Serilog;
+using Witcher3StringEditor.Cluster.Records;
 using Witcher3StringEditor.Shared.Application;
 
-namespace Witcher3StringEditor.Cluster;
+namespace Witcher3StringEditor.Cluster.Raft;
 
 /// <summary>
 ///     Creates and owns the Raft node and its write-ahead log for one application instance.

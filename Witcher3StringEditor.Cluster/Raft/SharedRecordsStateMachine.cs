@@ -1,11 +1,11 @@
 using System.Buffers;
-using System.IO;
 using System.Text.Json;
 using DotNext.IO;
 using DotNext.Net.Cluster.Consensus.Raft.StateMachine;
 using Serilog;
+using Witcher3StringEditor.Cluster.Records;
 
-namespace Witcher3StringEditor.Cluster;
+namespace Witcher3StringEditor.Cluster.Raft;
 
 /// <summary>
 ///     Raft state machine that materializes replicated record mutations into two maps and

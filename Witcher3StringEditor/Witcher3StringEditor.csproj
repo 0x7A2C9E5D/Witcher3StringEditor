@@ -26,7 +26,6 @@
     <ItemGroup>
         <PackageReference Include="CommunityToolkit.Diagnostics" Version="8.4.2"/>
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2"/>
-        <PackageReference Include="DotNext.Net.Cluster" Version="6.18.1"/>
         <PackageReference Include="HanumanInstitute.MvvmDialogs.Wpf" Version="2.4.0"/>
         <PackageReference Include="iNKORE.UI.WPF.Modern" Version="0.11.0"/>
         <PackageReference Include="LinkDotNet.BuildInformation" Version="2.3.0"/>
@@ -47,6 +46,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\Witcher3StringEditor.Cluster\Witcher3StringEditor.Cluster.csproj"/>
         <ProjectReference Include="..\Witcher3StringEditor.Locales\Witcher3StringEditor.Locales.csproj"/>
         <ProjectReference Include="..\Witcher3StringEditor.Contracts\Witcher3StringEditor.Contracts.csproj"/>
         <ProjectReference Include="..\Witcher3StringEditor.Dialogs\Witcher3StringEditor.Dialogs.csproj"/>

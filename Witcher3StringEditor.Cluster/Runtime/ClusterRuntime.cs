@@ -2,13 +2,18 @@ using System.Net;
 using System.Net.Sockets;
 using DotNext.Net.Cluster;
 using Serilog;
+using Witcher3StringEditor.Cluster.Discovery;
+using Witcher3StringEditor.Cluster.Membership;
+using Witcher3StringEditor.Cluster.Raft;
+using Witcher3StringEditor.Cluster.Records;
+using Witcher3StringEditor.Cluster.Replication;
 
-namespace Witcher3StringEditor.Cluster;
+namespace Witcher3StringEditor.Cluster.Runtime;
 
 /// <summary>
 ///     Owns the lifecycle of the local Raft cluster used for shared record replication.
 /// </summary>
-internal interface IClusterRuntime
+public interface IClusterRuntime
 {
     /// <summary>
     ///     Starts the local cluster and begins replicating shared records.
@@ -23,13 +28,25 @@ internal interface IClusterRuntime
 }
 
 /// <summary>
+///     Receiver of the local record mutations that must be replicated.
+/// </summary>
+public interface ISharedRecordPublisher
+{
+    /// <summary>
+    ///     Queues a local record mutation for replication.
+    /// </summary>
+    /// <param name="command">The record mutation to replicate</param>
+    void Publish(SharedRecordCommand command);
+}
+
+/// <summary>
 ///     Composes the Raft node host, record replicator and membership manager into one runtime.
 ///     Orchestration only: each concern lives in its own component.
 /// </summary>
 /// <param name="state">The coordinator that owns the replicated shared records</param>
 /// <param name="registry">The registry of live application instances</param>
 /// <param name="leadership">The process-wide leadership state</param>
-internal sealed class ClusterRuntime(
+public sealed class ClusterRuntime(
     ISharedRecordsCoordinator state,
     IInstanceRegistry registry,
     IClusterLeadership leadership) : IClusterRuntime, ISharedRecordPublisher, IDisposable

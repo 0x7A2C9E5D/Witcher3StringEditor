@@ -1,4 +1,5 @@
 <Solution>
+    <Project Path="Witcher3StringEditor.Cluster/Witcher3StringEditor.Cluster.csproj"/>
     <Project Path="Witcher3StringEditor.Contracts/Witcher3StringEditor.Contracts.csproj"/>
     <Project Path="Witcher3StringEditor.Dialogs/Witcher3StringEditor.Dialogs.csproj"/>
     <Project Path="Witcher3StringEditor.Locales/Witcher3StringEditor.Locales.csproj"/>

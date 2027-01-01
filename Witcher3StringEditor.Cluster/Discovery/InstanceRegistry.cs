@@ -1,29 +1,15 @@
 using System.Diagnostics;
-using System.IO;
 using System.Text.Json;
 using Serilog;
 using Witcher3StringEditor.Shared.Application;
 
-namespace Witcher3StringEditor.Cluster;
-
-/// <summary>
-///     Metadata describing one running instance of the application.
-/// </summary>
-/// <param name="InstanceId">The unique identifier of the instance</param>
-/// <param name="Address">The endpoint peers use to reach the instance</param>
-/// <param name="ProcessId">The operating-system process identifier</param>
-/// <param name="UpdatedAtUtc">The time of the last registration heartbeat</param>
-internal sealed record InstanceRegistration(
-    Guid InstanceId,
-    string Address,
-    int ProcessId,
-    DateTime UpdatedAtUtc);
+namespace Witcher3StringEditor.Cluster.Discovery;
 
 /// <summary>
 ///     Maintains a metadata-only registry of running instances so that new processes can find
 ///     peers to join. No application records are ever written to this registry.
 /// </summary>
-internal interface IInstanceRegistry : IDisposable
+public interface IInstanceRegistry : IDisposable
 {
     /// <summary>
     ///     Registers the current instance under the address peers use to reach it.
@@ -49,7 +35,7 @@ internal interface IInstanceRegistry : IDisposable
 ///     Maintains a metadata-only registry of running instances so that new processes can find
 ///     peers to join. No application records are ever written to this registry.
 /// </summary>
-internal sealed class InstanceRegistry : IInstanceRegistry
+public sealed class InstanceRegistry : IInstanceRegistry
 {
     private const string FileName = "instances.json";
     private static readonly TimeSpan StaleAfter = TimeSpan.FromMinutes(5);

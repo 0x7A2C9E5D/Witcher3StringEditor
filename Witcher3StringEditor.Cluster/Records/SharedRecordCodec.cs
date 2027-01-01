@@ -3,7 +3,7 @@ using Serilog;
 using Witcher3StringEditor.Contracts.Backups;
 using Witcher3StringEditor.Contracts.RecentFiles;
 
-namespace Witcher3StringEditor.Cluster;
+namespace Witcher3StringEditor.Cluster.Records;
 
 /// <summary>
 ///     Serializable payload of a recently opened file stored in the replicated log.
@@ -12,7 +12,7 @@ namespace Witcher3StringEditor.Cluster;
 /// <param name="OpenedTime">The time the file was opened</param>
 /// <param name="IsMarked">Whether the entry is marked as a favorite</param>
 /// <param name="IsDeleted">Whether the entry is a tombstone</param>
-internal sealed record RecentFilePayload(
+public sealed record RecentFilePayload(
     string FilePath,
     DateTime OpenedTime,
     bool IsMarked,
@@ -27,7 +27,7 @@ internal sealed record RecentFilePayload(
 /// <param name="BackupPath">The path of the backup file</param>
 /// <param name="BackupTime">The time the backup was created</param>
 /// <param name="IsDeleted">Whether the entry is a tombstone</param>
-internal sealed record BackupPayload(
+public sealed record BackupPayload(
     string FileName,
     string Hash,
     string OriginPath,
@@ -40,7 +40,7 @@ internal sealed record BackupPayload(
 /// </summary>
 /// <param name="RecentFiles">The encoded recent file entries</param>
 /// <param name="Backups">The encoded backup entries</param>
-internal sealed record SharedRecordsSnapshot(
+public sealed record SharedRecordsSnapshot(
     IReadOnlyDictionary<string, string> RecentFiles,
     IReadOnlyDictionary<string, string> Backups);
 
@@ -51,14 +51,14 @@ internal sealed record SharedRecordsSnapshot(
 /// <param name="Key">The normalized key of the record</param>
 /// <param name="Value">The encoded record value</param>
 /// <param name="IsBackup">True for a backup record, false for a recent file</param>
-internal sealed record SharedRecordCommand(string Key, string Value, bool IsBackup);
+public sealed record SharedRecordCommand(string Key, string Value, bool IsBackup);
 
 /// <summary>
 ///     Conflict resolution metadata of an encoded record.
 /// </summary>
 /// <param name="Timestamp">The business time of the record or its deletion</param>
 /// <param name="IsDeleted">Whether the record is a tombstone</param>
-internal readonly record struct SharedRecordVersion(long Timestamp, bool IsDeleted)
+public readonly record struct SharedRecordVersion(long Timestamp, bool IsDeleted)
 {
     /// <summary>
     ///     Returns <see langword="true" /> when this version supersedes <paramref name="other" />.
@@ -77,7 +77,7 @@ internal readonly record struct SharedRecordVersion(long Timestamp, bool IsDelet
 ///     Encodes and decodes shared records into the payloads exchanged between instances.
 ///     The application settings iw3StringSerializer is left untouched.
 /// </summary>
-internal static class SharedRecordCodec
+public static class SharedRecordCodec
 {
     private const string RecentPrefix = "recent:";
     private const string BackupPrefix = "backup:";
