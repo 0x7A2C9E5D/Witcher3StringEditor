@@ -7,7 +7,7 @@ namespace Witcher3StringEditor.Serialization.W3Strings.Container;
 /// <summary>
 ///     Builds a <see cref="W3StringsContainer" /> from a list of string items.
 /// </summary>
-internal static class W3StringsBuilder
+internal static class W3StringsContainerBuilder
 {
     /// <summary>
     ///     Builds a container from the given items, or null when they cannot be written.

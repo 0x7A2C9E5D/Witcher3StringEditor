@@ -58,7 +58,7 @@ public class W3StringsSerializer(IBackupService backupService) : W3StringSeriali
         // that cannot be written leaves the destination exactly as it was. What makes an item
         // unusable is a rule of the format, so it is not decided here. The builder logs every
         // anomaly it refuses the container for itself, one line per anomaly.
-        var container = W3StringsBuilder.Build(
+        var container = W3StringsContainerBuilder.Build(
             w3StringItems,
             options.TargetW3Language.Key); // The language key is what every id and text is obfuscated by
         if (container is null) return null; // The reasons are in the log, one per anomaly
