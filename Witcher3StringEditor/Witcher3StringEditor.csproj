@@ -42,7 +42,7 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Syncfusion.SfGrid.WPF" Version="36.1.30"/>
+        <PackageReference Include="Syncfusion.SfGrid.WPF" Version="36.1.32"/>
         <PackageReference Include="ZeroQL" Version="8.0.0"/>
     </ItemGroup>
 
