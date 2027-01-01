@@ -264,7 +264,7 @@ internal sealed class W3StringsStorage
     /// <summary>
     ///     Lays the stored form of a container out for writing.
     /// </summary>
-    /// <param name="file">The container to lay out, whose entries the slots are recorded on.</param>
+    /// <param name="container">The container to lay out, whose entries the slots are recorded on.</param>
     /// <param name="version">The version to write it with.</param>
     /// <returns>The stored form of the container, ready to be written out.</returns>
     /// <exception cref="W3StringsException">Thrown when the language key is not one this build knows.</exception>
@@ -273,13 +273,13 @@ internal sealed class W3StringsStorage
     ///     exactly what the texts need. The block of offsets and lengths sits before the buffer, which is
     ///     why the whole layout is known before the first byte is written.
     /// </remarks>
-    public static W3StringsStorage Of(W3StringsFile file, uint version)
+    public static W3StringsStorage Of(W3StringsContainer container, uint version)
     {
         var written = WrittenVersion(version); // The older generation is always written as 162
         var unit = OffsetUnitSize(written); // The bytes one character takes in that version
 
         uint cursor = 0;
-        foreach (var entry in file.Strings)
+        foreach (var entry in container.Strings)
         {
             entry.Length = (uint)StoredText.EncodedLength(entry.Value, unit);
             entry.Offset = cursor;
@@ -289,11 +289,11 @@ internal sealed class W3StringsStorage
         return new W3StringsStorage
         {
             Version = written,
-            Key = file.Key,
-            Magic = file.Magic, // Every id and text is obfuscated with it
+            Key = container.Key,
+            Magic = container.Magic, // Every id and text is obfuscated with it
             BufferUnits = cursor, // The buffer holds exactly what the texts and their terminators take
-            Entries = file.Strings,
-            Keys = file.Keys
+            Entries = container.Strings,
+            Keys = container.Keys
         };
     }
 

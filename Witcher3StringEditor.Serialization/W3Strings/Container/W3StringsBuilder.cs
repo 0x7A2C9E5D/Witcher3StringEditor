@@ -5,7 +5,7 @@ using Witcher3StringEditor.Contracts.W3Strings;
 namespace Witcher3StringEditor.Serialization.W3Strings.Container;
 
 /// <summary>
-///     Builds a <see cref="W3StringsFile" /> from a list of string items.
+///     Builds a <see cref="W3StringsContainer" /> from a list of string items.
 /// </summary>
 internal static class W3StringsBuilder
 {
@@ -18,27 +18,27 @@ internal static class W3StringsBuilder
     /// <remarks>
     ///     The version is not asked for here: it is chosen when the container is written.
     /// </remarks>
-    public static W3StringsFile? Build(IReadOnlyList<IW3StringItem> items, uint key)
+    public static W3StringsContainer? Build(IReadOnlyList<IW3StringItem> items, uint key)
     {
         // A container with duplicate string ids is refused, so no container is built
         if (HasDuplicateStrIds(items)) return null;
-        var file = new W3StringsFile { Key = key }; // The container the items are added to
+        var container = new W3StringsContainer { Key = key }; // The container the items are added to
         // Every item is added; any invalid item rejects the whole container
-        return items.Any(item => !ProcessItem(item, file)) ? null : file;
+        return items.Any(item => !ProcessItem(item, container)) ? null : container;
     }
 
     /// <summary>
     ///     Parses the id of an item and adds its entries to the container.
     /// </summary>
     /// <param name="item">The item to process.</param>
-    /// <param name="file">The container to add the item to.</param>
+    /// <param name="container">The container to add the item to.</param>
     /// <returns>True if the item is valid.</returns>
-    private static bool ProcessItem(IW3StringItem item, W3StringsFile file)
+    private static bool ProcessItem(IW3StringItem item, W3StringsContainer container)
     {
         // The string id has to be a 32-bit unsigned integer
         if (uint.TryParse(item.StrId, out var id))
         {
-            ResolveKeyAndAddEntry(file, id, item); // Resolve the key first, then add the entries
+            ResolveKeyAndAddEntry(container, id, item); // Resolve the key first, then add the entries
             return true;
         }
 
@@ -50,49 +50,49 @@ internal static class W3StringsBuilder
     /// <summary>
     ///     Resolves the key of an item and adds its entries to the container.
     /// </summary>
-    /// <param name="file">The container to add the entries to.</param>
+    /// <param name="container">The container to add the entries to.</param>
     /// <param name="id">The id of the entries.</param>
     /// <param name="item">The item to add the entries for.</param>
-    private static void ResolveKeyAndAddEntry(W3StringsFile file, uint id, IW3StringItem item)
+    private static void ResolveKeyAndAddEntry(W3StringsContainer container, uint id, IW3StringItem item)
     {
         ResolveKey(item); // Normalize the key the item is written with
-        AddEntry(file, id, item); // Add the item's entries under the parsed id
+        AddEntry(container, id, item); // Add the item's entries under the parsed id
     }
 
     /// <summary>
     ///     Adds the string entry of an item, and its key entry when it carries a key.
     /// </summary>
-    /// <param name="file">The container to add the entries to.</param>
+    /// <param name="container">The container to add the entries to.</param>
     /// <param name="id">The id of the entries.</param>
     /// <param name="item">The item to add the entries for.</param>
-    private static void AddEntry(W3StringsFile file, uint id, IW3StringItem item)
+    private static void AddEntry(W3StringsContainer container, uint id, IW3StringItem item)
     {
         // An item with no key gets no key entry: writing one with a hash of zero would leave an entry no
         // key can resolve to.
-        if (GetCarriedKeyHash(item) is > 0) AddKeyEntry(file, id, item);
-        AddStringEntry(file, id, item);
+        if (GetCarriedKeyHash(item) is > 0) AddKeyEntry(container, id, item);
+        AddStringEntry(container, id, item);
     }
 
     /// <summary>
     ///     Adds the string entry of an item to the container.
     /// </summary>
-    /// <param name="file">The container to add the entry to.</param>
+    /// <param name="container">The container to add the entry to.</param>
     /// <param name="id">The id of the entry.</param>
     /// <param name="item">The item to add the entry for.</param>
-    private static void AddStringEntry(W3StringsFile file, uint id, IW3StringItem item)
+    private static void AddStringEntry(W3StringsContainer container, uint id, IW3StringItem item)
     {
-        file.Strings.Add(CreateStringEntry(id, item)); // The text entry of the item
+        container.Strings.Add(CreateStringEntry(id, item)); // The text entry of the item
     }
 
     /// <summary>
     ///     Adds the key entry of an item to the container.
     /// </summary>
-    /// <param name="file">The container to add the entry to.</param>
+    /// <param name="container">The container to add the entry to.</param>
     /// <param name="id">The id of the entry.</param>
     /// <param name="item">The item to add the entry for.</param>
-    private static void AddKeyEntry(W3StringsFile file, uint id, IW3StringItem item)
+    private static void AddKeyEntry(W3StringsContainer container, uint id, IW3StringItem item)
     {
-        file.Keys.Add(CreateKeyEntry(id, item)); // The localization key entry of the item
+        container.Keys.Add(CreateKeyEntry(id, item)); // The localization key entry of the item
     }
 
     /// <summary>

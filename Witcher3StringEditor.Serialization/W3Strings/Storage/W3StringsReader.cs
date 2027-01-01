@@ -24,7 +24,7 @@ internal static class W3StringsReader
     ///     The texts are fetched one at a time, in the order they occupy the buffer, so the container is never
     ///     held whole: only the decoded texts are kept.
     /// </remarks>
-    public static W3StringsFile ToContainer(this W3StringsStorage storage, Stream input)
+    public static W3StringsContainer ToContainer(this W3StringsStorage storage, Stream input)
     {
         try
         {
@@ -76,9 +76,9 @@ internal static class W3StringsReader
     /// <param name="storage">The stored form the container is read from.</param>
     /// <param name="storedTexts">The stored bytes of every text, in entry order.</param>
     /// <returns>The container.</returns>
-    private static W3StringsFile Assemble(W3StringsStorage storage, byte[][] storedTexts)
+    private static W3StringsContainer Assemble(W3StringsStorage storage, byte[][] storedTexts)
     {
-        var file = new W3StringsFile { Key = storage.Key };
+        var container = new W3StringsContainer { Key = storage.Key };
 
         // The id is decoded and the text fetched, turning each entry of the block into the entry the
         // container holds. Where a text sits and how long it was said to be stayed on the entry.
@@ -87,14 +87,14 @@ internal static class W3StringsReader
             var entry = storage.Entries[i];
             entry.Id = storage.IdOf(entry);
             entry.Value = storage.TextOf(entry, storedTexts[i]);
-            file.Strings.Add(entry);
+            container.Strings.Add(entry);
         }
 
         // The key ids are decoded the same way the string ids are.
         foreach (var key in storage.Keys)
-            file.Keys.Add(new W3KeyEntry { KeyHash = key.KeyHash, Id = storage.IdOf(key) });
+            container.Keys.Add(new W3KeyEntry { KeyHash = key.KeyHash, Id = storage.IdOf(key) });
 
-        return file;
+        return container;
     }
 
     /// <summary>

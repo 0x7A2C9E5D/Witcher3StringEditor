@@ -10,7 +10,7 @@ namespace Witcher3StringEditor.Serialization.W3Strings.Container;
 ///     <see cref="W3StringsStorage" />.
 /// </remarks>
 /// <exception cref="W3StringsException">Thrown when the container is not one this build knows.</exception>
-internal sealed class W3StringsFile
+internal sealed class W3StringsContainer
 {
     /// <summary>
     ///     The full 32-bit language key the container is written with.
