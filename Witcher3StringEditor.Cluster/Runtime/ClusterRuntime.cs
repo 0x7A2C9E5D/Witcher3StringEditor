@@ -11,35 +11,6 @@ using Witcher3StringEditor.Cluster.Replication;
 namespace Witcher3StringEditor.Cluster.Runtime;
 
 /// <summary>
-///     Owns the lifecycle of the local Raft cluster used for shared record replication.
-/// </summary>
-public interface IClusterRuntime
-{
-    /// <summary>
-    ///     Starts the local cluster and begins replicating shared records.
-    /// </summary>
-    void Start();
-
-    /// <summary>
-    ///     Flushes pending records and stops the local cluster.
-    /// </summary>
-    /// <returns>A task that represents the asynchronous stop operation</returns>
-    Task StopAsync();
-}
-
-/// <summary>
-///     Receiver of the local record mutations that must be replicated.
-/// </summary>
-public interface ISharedRecordPublisher
-{
-    /// <summary>
-    ///     Queues a local record mutation for replication.
-    /// </summary>
-    /// <param name="command">The record mutation to replicate</param>
-    void Publish(SharedRecordCommand command);
-}
-
-/// <summary>
 ///     Composes the Raft node host, record replicator and membership manager into one runtime.
 ///     Orchestration only: each concern lives in its own component.
 /// </summary>

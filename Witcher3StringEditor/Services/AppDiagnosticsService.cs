@@ -9,17 +9,6 @@ namespace Witcher3StringEditor.Services;
 /// <summary>
 ///     Provides application diagnostics functionality
 /// </summary>
-internal interface IAppDiagnosticsService
-{
-    /// <summary>
-    ///     Logs information about the application startup
-    /// </summary>
-    void LogStartupInfo();
-}
-
-/// <summary>
-///     Provides application diagnostics functionality
-/// </summary>
 /// <param name="appSettings">The application settings providing the selected language.</param>
 /// <param name="cultureResolver">The resolver providing the supported cultures.</param>
 internal class AppDiagnosticsService(

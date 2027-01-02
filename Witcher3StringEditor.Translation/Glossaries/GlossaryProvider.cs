@@ -3,22 +3,6 @@ using System.Globalization;
 namespace Witcher3StringEditor.Glossaries;
 
 /// <summary>
-///     A service that provides glossary information and entries.
-/// </summary>
-public interface IGlossaryProvider
-{
-    /// <summary>
-    ///     Gets the glossary information for the specified file path.
-    /// </summary>
-    Task<GlossaryInfo> GetGlossaryInfo(string filePath);
-
-    /// <summary>
-    ///     Gets the entries for the specified glossary.
-    /// </summary>
-    Task<Dictionary<string, string>> GetEntries(GlossaryInfo glossary);
-}
-
-/// <summary>
 ///     A glossary provider for custom format glossary files
 ///     File format:
 ///     Line 1: ;Dictionary Name|SourceLang|TargetLang
